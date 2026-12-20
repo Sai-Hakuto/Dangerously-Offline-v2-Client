@@ -1,21 +1,22 @@
-# Dangerously Offline · Client
+<div align="center">
 
-A launcher and client tools for a certain space game.
+<img src="Client/launcher-ui/src-tauri/icons/128x128.png" width="76" alt="">
 
-## Build
+# Dangerously Offline
 
-Use Windows, the .NET 10 SDK, Node.js 24 and pnpm 11.
+An offline launcher for a certain space game.
 
-```sh
-git submodule update --init --recursive
-dotnet build -c Release
-dotnet test -c Release --no-build
-cd Client/launcher-ui
-pnpm install --frozen-lockfile
-pnpm test
-pnpm build
-```
+[Releases](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases) · [Server](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Server) · [World data](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data)
 
-Run `pnpm dev` for the browser preview. The desktop shell uses Tauri and the .NET launcher host. This source edition excludes the game and the native game adapter.
+</div>
 
-[Server](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Server) · [Licence](LICENSE) · [Notices](NOTICES.md)
+## Windows · Alpha
+
+| Edition | Installation | Download |
+| --- | --- | --- |
+| **Web Setup** | Small installer. Download the files or select a matching local archive. | Coming soon |
+| **Standalone** | Full package for offline installation. | Coming soon |
+
+Both editions require your own compatible game installation.
+
+[Build from source](BUILD.md) · [Licence](LICENSE) · [Notices](NOTICES.md)
