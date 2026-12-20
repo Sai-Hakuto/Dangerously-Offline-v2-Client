@@ -14,8 +14,8 @@ An offline launcher for a certain space game.
 
 | Edition | Installation | Download |
 | --- | --- | --- |
-| **Web Setup** | Download the files or select a matching local ZIP. | [EXE · 17.5 MB](https://dangerously-offline.online/downloads/app/edo-web-703e6b13/EDO-Web-Setup.exe) |
-| **Standalone** | Full package for offline installation. | [ZIP · 2.14 GB](https://dangerously-offline.online/updates/alpha/packages/EDO-alpha-703e6b13.zip) |
+| **Web Setup** | Download the files or select a matching local ZIP. | [EXE · 17.5 MB](https://dangerously-offline.online/downloads/app/edo-web-52c3937c/EDO-Web-Setup.exe) |
+| **Standalone** | Full package for offline installation. | [ZIP · 2.14 GB](https://dangerously-offline.online/updates/alpha/packages/EDO-alpha-52c3937c.zip) |
 
 **Required** · Game 4.5.0.2 (337764)
 
