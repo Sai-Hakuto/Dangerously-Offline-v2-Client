@@ -1,0 +1,40 @@
+[package]
+name = "edo-launcher"
+version = "0.1.0"
+description = "EDO Launcher (Tauri shell around the edo-launcher-host sidecar)"
+authors = ["EDO"]
+edition = "2021"
+
+[lib]
+name = "edo_launcher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Plain HTTP to the sidecar on 127.0.0.1 only: no TLS stack.
+ureq = { version = "2", default-features = false, features = ["json"] }
+getrandom = "0.2"
+# Windows Credential Manager (generic credentials, per Windows user).
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

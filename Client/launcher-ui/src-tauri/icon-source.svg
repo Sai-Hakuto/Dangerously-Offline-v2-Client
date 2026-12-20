@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title>EDO</title>
+  <defs>
+    <radialGradient id="space" cx=".3" cy=".32" r=".86">
+      <stop stop-color="#182630"/><stop offset=".45" stop-color="#0c1119"/><stop offset=".85" stop-color="#06080e"/><stop offset="1" stop-color="#151219"/>
+    </radialGradient>
+    <radialGradient id="night" cx=".45" cy=".54" r=".56">
+      <stop stop-color="#050710"/><stop offset=".65" stop-color="#080d13"/><stop offset=".86" stop-color="#12212d"/>
+      <stop offset=".94" stop-color="#314957"/><stop offset=".984" stop-color="#a5d0d9"/><stop offset="1" stop-color="#567482"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="1" y1="0" x2="0" y2="0">
+      <stop stop-color="#ffd7b5" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffd7b5" stop-opacity=".05"/>
+    </linearGradient>
+    <radialGradient id="engine">
+      <stop stop-color="#dff6ff"/>
+      <stop offset=".3" stop-color="#62d0ff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#62d0ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="copper" x1=".1" y1=".95" x2=".85" y2="0">
+      <stop stop-color="#da782c"/><stop offset=".25" stop-color="#ffbc74"/><stop offset=".44" stop-color="#d3732b"/>
+      <stop offset=".76" stop-color="#ffc685"/><stop offset=".94" stop-color="#f79847"/><stop offset="1" stop-color="#fff1c6"/>
+    </linearGradient>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="#050912" stop-opacity="0"/><stop offset=".27" stop-color="#070910" stop-opacity=".36"/>
+      <stop offset=".61" stop-color="#070910" stop-opacity=".9"/><stop offset=".79" stop-color="#08090c" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#07090e" stop-opacity=".94"/>
+    </linearGradient>
+    <linearGradient id="white" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".8" stop-color="#f6faff"/><stop offset="1" stop-color="#d8e3ec"/></linearGradient>
+    <radialGradient id="beacon"><stop stop-color="#fff"/><stop offset=".12" stop-color="#fff1c9"/><stop offset=".32" stop-color="#ffc595" stop-opacity=".65"/><stop offset="1" stop-color="#fa8031" stop-opacity="0"/></radialGradient>
+    <clipPath id="round"><circle cx="256" cy="256" r="255.5"/></clipPath>
+    <filter id="soft" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="4"/></filter>
+    <path id="wing" d="M169 102 234 152 234 170 246 184 256 192 256 230 217 195 211 182 200 178 199 168 189 161 186 149 176 137Z"/>
+    <ellipse id="track" cx="256" cy="256" rx="274" ry="125" transform="rotate(-36 256 256)"/>
+    <g id="stars" fill="#d9efff"><circle cx="65" cy="180" r="1.4"/><circle cx="140" cy="90" r=".95"/><circle cx="218" cy="65" r="1.7"/><circle cx="188" cy="80" r=".65"/><circle cx="137" cy="137" r=".7"/><circle cx="113" cy="172" r="1.2"/><circle cx="82" cy="250" r=".9"/><circle cx="46" cy="221" r="1.1"/><circle cx="101" cy="281" r="1.5"/><circle cx="96" cy="314" r=".8"/><circle cx="62" cy="302" r=".6"/><circle cx="109" cy="205" r=".9"/></g>
+  </defs>
+  <g clip-path="url(#round)">
+    <circle cx="256" cy="256" r="256" fill="url(#space)"/>
+    <use href="#stars"/><use href="#stars" transform="rotate(90 256 256)"/><use href="#stars" transform="rotate(180 256 256)"/>
+    <circle cx="325" cy="293" r="250" fill="url(#night)" opacity=".93"/>
+    <path d="M86 282C88 91 284-12 445 73" stroke="#b2dbe6" stroke-width="4" fill="none" opacity=".35" filter="url(#soft)"/>
+    <path d="M82 244C102 98 243 8 395 54" stroke="#8aadbd" fill="none" stroke-width="1.6"/>
+    <path d="M0 0H512V512H0Z" fill="url(#fade)"/>
+    <use href="#stars" transform="rotate(220 256 256)" opacity=".65"/>
+    <use href="#stars" transform="rotate(279 256 256)" opacity=".45"/>
+    <!-- The same wedge, rim and exhaust as the launcher scene on the front page. -->
+    <g transform="translate(107 153) scale(.89) rotate(-5 188 58)">
+      <path d="M0 64 150 40 288 34 340 46 372 58 340 70 288 80 150 84Z" fill="#040308"/>
+      <path d="M150 40 232 22 318 30 340 46 288 34Z" fill="#0a0810"/>
+      <path d="M0 64 150 40 232 22 318 30 340 46 372 58" fill="none" stroke="url(#rim)" stroke-width="1.6"/>
+      <ellipse cx="376" cy="58" rx="30" ry="11" fill="url(#engine)"/>
+    </g>
+    <use href="#track" fill="none" stroke="#f19b4f" stroke-width="2.7"/>
+    <use href="#track" fill="none" stroke="#f79833" stroke-width="7" opacity=".24" filter="url(#soft)"/>
+    <circle cx="256" cy="256" r="234" fill="none" stroke="url(#copper)" stroke-width="5.5"/>
+    <circle cx="256" cy="256" r="233" fill="none" stroke="#fd883e" stroke-width="8" opacity=".27" filter="url(#soft)"/>
+    <path d="M26 327a241 241 0 0 0 136 151M304 20a241 241 0 0 1 132 76" stroke="#f39a50" fill="none" stroke-width="1.4"/>
+    <g transform="translate(429 98)"><circle r="32" fill="url(#beacon)"/><path d="M-30 0 0-1.6 30 0 0 1.6Z" fill="#fff6de"/><circle r="7" fill="#fff8ef"/></g>
+    <g fill="url(#white)">
+      <use href="#wing"/><use href="#wing" transform="translate(512) scale(-1 1)"/>
+      <path d="m242 156 14 7 14-7v17l-14 12-14-12Z"/>
+      <path fill-rule="evenodd" d="M139 260H204V274H156V290H199V304H156V320H204V335H139Z M220 260H252Q291 260 291 297.5T252 335H220Z M237 275V320H252Q273 320 273 297.5T252 275Z M342 258C367 258 382 272 382 297.5S367 337 342 337 302 323 302 297.5 317 258 342 258Z M342 273Q320 273 320 297.5T342 322 364 297.5 342 273Z" transform="translate(-5 0)"/>
+    </g>
+  </g>
+</svg>

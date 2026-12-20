@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsPackable>false</IsPackable><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Version="17.14.1" Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Version="2.9.3" Include="xunit" />
+    <PackageReference Version="3.1.4" Include="xunit.runner.visualstudio" />
+    <ProjectReference Include="../../../ServerSource/Client/DangerouslyOffline.Client/DangerouslyOffline.Client.csproj"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,94 @@
+/* Galaxy map: launcher concept A tokens (tokens.css) with an orange holographic HUD on the map. Every token has a fallback so the
+   standalone export (testing_tools/director-v2/render_galaxy.mjs bundles only this file) looks the same without tokens.css. */
+.gd-tabs{display:flex;align-items:center;gap:10px}.gd-tabs .gd-open{font-size:13px;color:#80d7fa;padding:5px 14px;height:28px}
+.gd,.gd *{box-sizing:border-box}
+.gd{
+ --gd-hud:var(--hud,#ff7a1a);--gd-hud-b:var(--hud-bright,#ffb36b);--gd-hud-soft:var(--hud-soft,rgba(255,122,26,.14));
+ --gd-hud-line:var(--hud-line,rgba(255,122,26,.38));--gd-on-hud:var(--on-hud,#1a0a00);
+ --gd-ink:var(--text,#eef0f7);--gd-sub:var(--secondary,#adb3c7);--gd-dim:var(--tertiary,#9ca2b7);
+ --gd-base:var(--canvas,#07060c);--gd-panel:var(--surface-solid,#16131f);--gd-raised:var(--raised,rgba(255,255,255,.05));
+ --gd-hover:var(--hover,rgba(255,255,255,.08));--gd-line:var(--stroke-dim,rgba(255,255,255,.09));--gd-stroke:var(--stroke,rgba(255,255,255,.16));
+ --gd-focus:var(--focus,#62d0ff);--gd-ok:var(--accent,#62d0ff);--gd-bad:var(--danger,#ff8a94);
+ --gd-font:var(--font,"Onest","Segoe UI",system-ui,sans-serif);--gd-display:var(--font-display,"Unbounded","Onest","Segoe UI",sans-serif);
+ --gd-mono:var(--mono,"JetBrains Mono","Cascadia Mono",Consolas,monospace);
+ --gd-r:var(--r-sm,8px);--gd-ease:var(--ease,cubic-bezier(.2,.7,.3,1));--gd-t:var(--t,.14s);
+ position:fixed;inset:0;z-index:9900;display:grid;grid-template-rows:56px minmax(0,1fr);color:var(--gd-ink);background:var(--gd-base);
+ font:14px/1.45 var(--gd-font);letter-spacing:0;text-align:left;user-select:none
+}
+.gd header,.gd nav,.gd footer,.gd-key,.gd-legend{display:flex;align-items:center;gap:10px}
+.gd header{border-bottom:1px solid var(--gd-hud-line);padding:0 20px;background:linear-gradient(180deg,#120f1a,#0b0910)}
+.gd header b{font:600 15px var(--gd-display);letter-spacing:.16em;text-transform:uppercase;color:var(--gd-hud);margin-right:6px}
+.gd header span{margin-right:auto;color:var(--gd-sub);font:12.5px var(--gd-mono);font-variant-numeric:tabular-nums}
+.gd strong{color:var(--gd-hud-b);font:600 11px var(--gd-display);letter-spacing:.12em;text-transform:uppercase}
+.gd button,.gd select,.gd input{font:inherit;color:inherit;display:block;border:1px solid var(--gd-stroke);background:var(--gd-raised);border-radius:var(--gd-r);
+ min-width:0;max-width:100%;padding:7px 10px;line-height:1.3;cursor:pointer;letter-spacing:normal;text-transform:none;
+ transition:background var(--gd-t) var(--gd-ease),border-color var(--gd-t) var(--gd-ease),color var(--gd-t) var(--gd-ease)}
+.gd button:hover:not(:disabled),.gd select:hover{color:#fff;background:var(--gd-hover);border-color:var(--gd-hud-line)}
+.gd .is-active{color:#fff;background:var(--gd-hud-soft);border-color:var(--gd-hud)}
+.gd :focus-visible{outline:2px solid var(--gd-focus);outline-offset:1px}
+.gd button:disabled{opacity:.5;cursor:default}.gd option{background:var(--gd-panel)}.gd input{cursor:text;user-select:text}
+.gd .gd-load{margin:auto;max-width:520px;text-align:center;overflow-wrap:anywhere;color:var(--gd-sub)}
+.gd-main{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) clamp(295px,29vw,420px)}
+.gd-left{min-height:0;display:flex;flex-direction:column;min-width:0}.gd nav{padding:10px 12px;gap:6px;font-size:13px;background:#0b0910}
+.gd-search{position:relative;flex:1;min-width:125px}.gd-search input{width:100%}
+.gd-search>div{position:absolute;top:40px;width:max(100%,240px);z-index:4;background:var(--gd-panel);border:1px solid var(--gd-hud-line);
+ box-shadow:var(--float-shadow,0 18px 48px rgba(0,0,0,.55));border-radius:var(--gd-r);padding:6px}
+.gd-search button,.gd aside .gd-link{background:transparent;border:0;text-align:left;width:100%;font-size:13px}
+
+/* Map: deep space, a faint vignette, the HUD on top. */
+.gd-map{position:relative;flex:1;min-height:100px;overflow:hidden;
+ background:radial-gradient(ellipse 80% 70% at 50% 45%,#0d0c17 0%,#06050b 70%,#030307 100%);border-top:1px solid var(--gd-line)}
+.gd-map::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(0,0,0,.75)}
+.gd-plot,.gd canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.gd canvas:active{cursor:grabbing}.gd canvas:focus-visible{outline:2px solid var(--gd-focus);outline-offset:-3px}
+.gd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gd-hud{position:absolute;left:14px;top:12px;display:grid;gap:1px;padding:7px 12px 8px 11px;pointer-events:none;z-index:1;
+ border-left:2px solid var(--gd-hud);background:linear-gradient(90deg,#1f130d,#0b0910 85%);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.gd-hud b{font:600 11px var(--gd-display);letter-spacing:.14em;text-transform:uppercase;color:var(--gd-hud)}
+.gd-hud span{font:12px var(--gd-mono);color:var(--gd-ink);font-variant-numeric:tabular-nums}.gd-hud span+span{color:var(--gd-sub);font-size:11.5px}
+.gd-status{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+ pointer-events:none;z-index:1;border-top:1px solid var(--gd-hud-line);background:#09070e;
+ font:12px var(--gd-mono);color:var(--gd-sub);font-variant-numeric:tabular-nums}
+.gd-scale{display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:var(--gd-hud-b);font-size:11px}
+.gd .gd-scale i{display:block;height:6px;width:80px;margin:0;border-radius:0;border:1.5px solid var(--gd-hud);border-top:0;order:2}
+.gd-tip{position:absolute;display:grid;gap:1px;max-width:230px;background:rgba(14,11,20,.94);border:1px solid var(--gd-hud-line);border-left:2px solid var(--gd-hud);
+ box-shadow:0 6px 20px rgba(0,0,0,.6);padding:5px 10px 6px;pointer-events:none;z-index:2}
+.gd-tip[hidden]{display:none}.gd-tip b{font-weight:600;font-size:13px;color:#fff;overflow-wrap:anywhere}.gd-tip span{font:11px var(--gd-mono);color:var(--gd-hud-b)}
+.gd-tools{position:absolute;right:12px;top:12px;display:grid;gap:4px;font-size:12px;z-index:1}
+.gd-tools button{background:#0b0910;border-color:var(--gd-hud-line);color:var(--gd-hud-b);text-align:center;min-width:34px;
+ font-weight:600;letter-spacing:.04em}
+.gd-tools button:hover:not(:disabled){background:#2a170b;border-color:var(--gd-hud);color:#fff}
+.gd-key{position:absolute;bottom:42px;left:12px;flex-wrap:wrap;background:#0b0910;border:1px solid var(--gd-line);border-radius:var(--gd-r);
+ padding:5px 10px;font-size:12px;color:var(--gd-sub);pointer-events:none;z-index:1}
+.gd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;flex-shrink:0}
+/* Live systems: the canvas shapes (filled square = own colony, dashed square = under construction, triangle = NPC change). */
+.gd i.gd-live-mine{border-radius:0;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.9}
+.gd i.gd-live-building{border-radius:0;background:transparent!important;border:1.5px dashed currentColor;width:9px;height:9px}
+.gd i.gd-live-npc{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);width:9px;height:9px}
+.gd-live-stage{display:inline-block;margin:0 0 8px;padding:2px 8px;border:1px solid currentColor;font:600 10.5px var(--gd-display);letter-spacing:.12em;text-transform:uppercase}
+.gd-meter{height:4px;background:var(--gd-line);margin:4px 0 8px}.gd-meter b{display:block;height:100%;background:currentColor}
+.gd-legend{flex-wrap:wrap;padding:7px 10px;gap:4px;font-size:12px;justify-content:center;border-top:1px solid var(--gd-line);background:#0b0910}
+.gd-legend button,.gd-legend span{font-size:12px;background:transparent;border:1px solid transparent;padding:3px 7px;color:var(--gd-sub)}
+.gd footer{font-size:13px;padding:6px 14px;background:#0b0910;border-top:1px solid var(--gd-line)}
+.gd footer b{font:600 12px var(--gd-mono);color:var(--gd-hud-b);white-space:nowrap}.gd footer span{font:12px var(--gd-mono);color:var(--gd-sub)}
+.gd footer input{flex:1;cursor:pointer;accent-color:var(--gd-hud);padding:0;border:0;background:transparent}.gd footer button{font-size:12px;color:var(--gd-hud-b)}
+
+/* Side panel: launcher card language. */
+.gd aside{overflow-y:auto;padding:18px 18px 24px;border-left:1px solid var(--gd-hud-line);min-height:0;background:linear-gradient(160deg,#17131f,#0d0b13);scrollbar-width:thin}
+.gd aside small{display:block;color:var(--gd-dim);font:12px var(--gd-mono);overflow-wrap:anywhere}
+.gd h2{font:600 21px/1.2 var(--gd-display);overflow-wrap:anywhere;margin:4px 0 8px;color:#fff}
+.gd h3{margin:0 0 10px;font:600 11.5px var(--gd-display);letter-spacing:.14em;text-transform:uppercase;color:var(--gd-hud)}
+.gd-permit{display:inline-block;margin:0 0 8px;padding:2px 8px;border:1px solid var(--gd-hud);color:var(--gd-hud-b);font:600 10.5px var(--gd-display);letter-spacing:.12em;text-transform:uppercase}
+.gd p{margin:5px 0 9px;overflow-wrap:anywhere}.gd aside section,.gd details{padding-top:15px;border-top:1px solid var(--gd-line);margin-top:16px}
+.gd aside select,.gd aside button:not(.gd-link){width:100%;margin:7px 0;font-size:13px}.gd summary{cursor:pointer;color:var(--gd-sub)}
+.gd aside .gd-primary{padding:10px;background:var(--gd-hud);border-color:var(--gd-hud);color:var(--gd-on-hud);font-weight:650;letter-spacing:.03em}
+.gd aside .gd-primary:hover:not(:disabled){background:var(--gd-hud-b);color:var(--gd-on-hud)}
+.gd aside .gd-link:hover:not(:disabled){background:var(--gd-hover)}
+.gd-error,.gd-success{padding:10px;background:rgba(255,138,148,.12);color:#ffb3bc;border-radius:var(--gd-r);border:1px solid rgba(255,138,148,.3)}
+.gd-success{background:rgba(98,208,255,.10);color:#a8e6ff;border-color:rgba(98,208,255,.3)}
+.gd-bar{display:grid;grid-template-columns:95px 1fr 30px;align-items:center;gap:6px;font-size:12px;color:var(--gd-sub)}
+.gd-bar{font-variant-numeric:tabular-nums}.gd meter{width:100%;height:8px}.gd meter::-webkit-meter-bar{background:rgba(255,255,255,.07);border:0;border-radius:0}
+.gd meter::-webkit-meter-optimum-value{background:var(--gd-hud)}
+@media(max-width:780px){.gd{grid-template-rows:auto minmax(0,1fr)}.gd header,.gd nav{flex-wrap:wrap;padding:7px;font-size:12px}.gd-main{display:flex;flex-direction:column;overflow:auto}
+ .gd-left{min-height:565px}.gd aside{flex:none;overflow:visible;border-left:0;border-top:1px solid var(--gd-hud-line)}.gd header b{font-size:13px}.gd-key{gap:4px}.gd footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.gd button,.gd select,.gd input{transition:none}}

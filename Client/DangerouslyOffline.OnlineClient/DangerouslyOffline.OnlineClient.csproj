@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+
+
+  <PropertyGroup Label="Target"><TargetFramework>net10.0</TargetFramework><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+
+  <ItemGroup Label="Projects"><ProjectReference Include="../../ServerSource/Local/DangerouslyOffline.Core/DangerouslyOffline.Core.csproj" /></ItemGroup>
+
+</Project>

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "EDO Launcher main window: core plus set-title (the title names the launcher package and the server). All launcher commands are app commands (sidecar_info, vault_*, play, ...).",
+  "windows": ["main"],
+  "permissions": ["core:default", "core:window:allow-set-title"]
+}

@@ -1,0 +1,103 @@
+/* EDO Launcher design tokens: concept A «Кино» (owner choice 2026-12-01; mockup in concepts/A-cinematic/).
+ *
+ * A full-bleed space scene (assets/backdrop.webp + live SVG stars and ship), frosted-glass cards, a big commander name, one cool
+ * accent (ion blue) on a warm plum nebula. Dark only. Names keep the launcher's earlier token names (--canvas, --surface, --text,
+ * --secondary, --tertiary, --accent, ...), so components only map onto them.
+ *
+ * Contrast (WCAG 2.x, text over a card composited over the scene; testing_tools/launcher-ui-shots/glass_contrast.py checks every
+ * pair over white, light-blue and black desktops): every text colour here is >= 4.5:1 on --surface, --raised and --hover;
+ * --on-accent on --accent 10.5:1. --stroke* and --hair are decoration only (no text on them).
+ *
+ * Fonts (self-hosted, SIL OFL 1.1, src/fonts): Unbounded (display: the commander name, «Играть», card titles),
+ * Onest (body), JetBrains Mono (hosts, fingerprints, paths, builds, numbers).
+ */
+
+:root {
+  /* ---- Layers ---- */
+  --canvas: #07060C;                      /* window base under the scene */
+  --surface: rgba(17, 14, 26, .80);       /* glass cards (with backdrop-filter blur) */
+  --surface-solid: #16131F;               /* dialogs, toasts, menus: opaque */
+  --raised: rgba(255, 255, 255, .05);     /* wells, quiet rows */
+  --hover: rgba(255, 255, 255, .08);
+  --pressed: rgba(255, 255, 255, .12);
+  --scrim: rgba(5, 4, 10, .68);
+
+  /* ---- Text ---- */
+  --text: #EEF0F7;
+  --secondary: #ADB3C7;                   /* labels, sub-lines */
+  --tertiary: #9CA2B7;                    /* hints, captions (still AA on a hover row over a white desktop) */
+  --bright: #FFFFFF;
+
+  /* ---- Accent: ion blue, the one hue for «Играть», selection, live and done ---- */
+  --accent: #62D0FF;
+  --accent-hover: #86DCFF;
+  --accent-pressed: #45BDEB;
+  --accent-soft: rgba(98, 208, 255, .12);
+  --on-accent: #04161F;
+
+  /* ---- Status ---- */
+  --cyan: var(--accent);                  /* "live / OK" = the accent */
+  --cyan-soft: var(--accent-soft);
+  --success: var(--accent);
+  --warning: #FFD27A;
+  --danger: #FF8A94;
+  --danger-soft: rgba(255, 138, 148, .10);
+  --warning-soft: rgba(255, 210, 122, .10);
+  --success-soft: var(--accent-soft);
+  --on-status: #1A0A0D;
+
+  /* ---- Galaxy map HUD (map only; the launcher accent stays ion blue). #FF7A1A on --canvas 7.6:1 ---- */
+  --hud: #FF7A1A;
+  --hud-bright: #FFB36B;
+  --hud-soft: rgba(255, 122, 26, .14);
+  --hud-line: rgba(255, 122, 26, .38);
+  --on-hud: #1A0A00;
+
+  /* ---- Lines (few; decoration only) ---- */
+  --stroke: rgba(255, 255, 255, .16);
+  --stroke-strong: rgba(255, 255, 255, .32);
+  --stroke-dim: rgba(255, 255, 255, .09);
+  --hair: rgba(255, 255, 255, .07);
+  --rule: 1px;
+  --rule-strong: 2px;
+
+  /* ---- Focus: a plain 2 px ion outline, no glow ---- */
+  --focus: #62D0FF;
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus);
+
+  /* ---- Type ---- */
+  --font: "Onest", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Unbounded", "Onest", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --track-caps: .16em;                    /* small uppercase display labels (card titles) */
+
+  --fs-micro: 11px;
+  --fs-small: 12.5px;
+  --fs-body: 14px;
+  --fs-label: 13px;
+  --fs-h2: 18px;
+  --fs-hero: 64px;
+  --lh: 1.45;
+
+  /* ---- Spacing ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+
+  /* ---- Shape: soft radii, no chamfers or brackets ---- */
+  --r-sm: 8px;
+  --r-row: 10px;
+  --r-btn: 12px;
+  --r-card: 18px;
+  --r-sheet: 20px;
+  --r-pill: 999px;
+
+  /* ---- Glass ---- */
+  --blur: blur(22px) saturate(1.15);
+  --float-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  --t: .14s;
+
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) { :root { --t: 0s; } }

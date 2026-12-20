@@ -1,0 +1,3 @@
+[submodule "ServerSource"]
+	path = ServerSource
+	url = ../Dangerously-Offline-v2-Server.git

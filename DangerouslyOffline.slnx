@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Client/DangerouslyOffline.Launcher.Core/DangerouslyOffline.Launcher.Core.csproj" />
+  <Project Path="Client/DangerouslyOffline.Launcher.Host/DangerouslyOffline.Launcher.Host.csproj" />
+  <Project Path="Client/DangerouslyOffline.Launcher/DangerouslyOffline.Launcher.csproj" />
+  <Project Path="Client/DangerouslyOffline.OnlineClient/DangerouslyOffline.OnlineClient.csproj" />
+  <Project Path="Client/DangerouslyOffline.ManagementClient/DangerouslyOffline.ManagementClient.csproj" />
+  <Project Path="Client/Tests/DangerouslyOffline.Client.Tests/DangerouslyOffline.Client.Tests.csproj" />
+</Solution>

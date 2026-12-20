@@ -1,0 +1,7267 @@
+{
+ "_about": "EDO UI catalogue (launcher, lt). Fill only the \"lt\" field of each entry with the Lithuanian translation of \"key\" (\"ru\"/\"en\" are context; \"where\" is the source location). Keep leading/trailing spaces, line breaks and every placeholder exactly ({0}, {1:N0} when format is composite; %d, %s, %.1f, %% when format is printf; same order). An empty value falls back to English, then Russian. Regenerate with: py testing_tools/i18n/extract.py write launcher",
+ "schema": 1,
+ "surface": "launcher",
+ "language": "lt",
+ "keyLanguage": "ru",
+ "entries": [
+  {
+   "key": "Odyssey · единый лимит категории",
+   "ru": "Odyssey · единый лимит категории",
+   "en": "Odyssey · shared category limit",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3769"
+   ]
+  },
+  {
+   "key": "Боевые миссии на поверхности, охота на пиратов и награды операций.",
+   "ru": "Боевые миссии на поверхности, охота на пиратов и награды операций.",
+   "en": "Ground combat missions, pirate hunting and operation rewards.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3714"
+   ]
+  },
+  {
+   "key": "В EDO за избыток материалов из наград Powerplay начисляется ARX.",
+   "ru": "В EDO за избыток материалов из наград Powerplay начисляется ARX.",
+   "en": "In EDO, excess materials from Powerplay rewards earn ARX.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3713"
+   ]
+  },
+  {
+   "key": "В космосе",
+   "ru": "В космосе",
+   "en": "In space",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3823"
+   ]
+  },
+  {
+   "key": "Введите название или нажмите «Найти» для текущей системы.",
+   "ru": "Введите название или нажмите «Найти» для текущей системы.",
+   "en": "Enter a name or select Find to see the current system.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3834"
+   ]
+  },
+  {
+   "key": "Данные",
+   "ru": "Данные",
+   "en": "Data",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3706"
+   ]
+  },
+  {
+   "key": "Доступно после выхода из игры",
+   "ru": "Доступно после выхода из игры",
+   "en": "Available after closing the game",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3914",
+    "Client/launcher-ui/src/App.tsx:5452"
+   ]
+  },
+  {
+   "key": "За раз можно изменить до 512 материалов.",
+   "ru": "За раз можно изменить до 512 материалов.",
+   "en": "You can edit up to 512 materials at once.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3918"
+   ]
+  },
+  {
+   "key": "Закодированные",
+   "ru": "Закодированные",
+   "en": "Encoded",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3705"
+   ]
+  },
+  {
+   "key": "Заполнить категорию",
+   "ru": "Заполнить категорию",
+   "en": "Fill category",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3766"
+   ]
+  },
+  {
+   "key": "Изменения пилота сохранены",
+   "ru": "Изменения пилота сохранены",
+   "en": "Pilot changes saved",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5657"
+   ]
+  },
+  {
+   "key": "Изменить пилота",
+   "ru": "Изменить пилота",
+   "en": "Edit pilot",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5452"
+   ]
+  },
+  {
+   "key": "Изучена",
+   "ru": "Изучена",
+   "en": "Explored",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3856"
+   ]
+  },
+  {
+   "key": "Имя должно содержать от 3 до 32 символов, начинаться и заканчиваться буквой или цифрой. Допустимы одиночные пробелы и . _ ' -",
+   "ru": "Имя должно содержать от 3 до 32 символов, начинаться и заканчиваться буквой или цифрой. Допустимы одиночные пробелы и . _ ' -",
+   "en": "Use 3–32 characters, starting and ending with a letter or digit. Single spaces and . _ ' - are allowed.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3915"
+   ]
+  },
+  {
+   "key": "Инженеры · лимит у каждого материала свой",
+   "ru": "Инженеры · лимит у каждого материала свой",
+   "en": "Engineering · each material has its own limit",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3769"
+   ]
+  },
+  {
+   "key": "Карточка командира обновится при следующем входе.",
+   "ru": "Карточка командира обновится при следующем входе.",
+   "en": "The commander card will refresh the next time you sign in.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5662",
+    "Client/launcher-ui/src/App.tsx:5663"
+   ]
+  },
+  {
+   "key": "Категория",
+   "ru": "Категория",
+   "en": "Category",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3759"
+   ]
+  },
+  {
+   "key": "Компоненты",
+   "ru": "Компоненты",
+   "en": "Assets",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3706"
+   ]
+  },
+  {
+   "key": "Кредиты",
+   "ru": "Кредиты",
+   "en": "Credits",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3710"
+   ]
+  },
+  {
+   "key": "Макс.",
+   "ru": "Макс.",
+   "en": "Max.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3783"
+   ]
+  },
+  {
+   "key": "Максимум для этой позиции",
+   "ru": "Максимум для этой позиции",
+   "en": "Maximum for this item",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3782"
+   ]
+  },
+  {
+   "key": "Материалы",
+   "ru": "Материалы",
+   "en": "Materials",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3928"
+   ]
+  },
+  {
+   "key": "Монеты наёмника",
+   "ru": "Монеты наёмника",
+   "en": "Mercenary coins",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3710"
+   ]
+  },
+  {
+   "key": "Навигация",
+   "ru": "Навигация",
+   "en": "Navigation",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3928"
+   ]
+  },
+  {
+   "key": "Нажмите на название, чтобы переместить пилота. «Открыть» добавляет систему на карту и выдаёт пропуск, если он нужен.",
+   "ru": "Нажмите на название, чтобы переместить пилота. «Открыть» добавляет систему на карту и выдаёт пропуск, если он нужен.",
+   "en": "Select a name to move your pilot. Unlock adds the system to the map and grants a permit if required.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3861"
+   ]
+  },
+  {
+   "key": "Назвать «Test Pilot»",
+   "ru": "Назвать «Test Pilot»",
+   "en": "Use “Test Pilot”",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3722"
+   ]
+  },
+  {
+   "key": "Найдите систему, чтобы выбрать станцию. Сервер проверит размер посадочной площадки.",
+   "ru": "Найдите систему, чтобы выбрать станцию. Сервер проверит размер посадочной площадки.",
+   "en": "Find a system to select a station. The server checks the landing pad size.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3828"
+   ]
+  },
+  {
+   "key": "Найти",
+   "ru": "Найти",
+   "en": "Find",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3817"
+   ]
+  },
+  {
+   "key": "Найти систему",
+   "ru": "Найти систему",
+   "en": "Find a system",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3812"
+   ]
+  },
+  {
+   "key": "Не сохранять",
+   "ru": "Не сохранять",
+   "en": "Discard",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3947"
+   ]
+  },
+  {
+   "key": "Неверный ответ сервера.",
+   "ru": "Неверный ответ сервера.",
+   "en": "Invalid server response.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3889",
+    "Client/launcher-ui/src/App.tsx:3903",
+    "Client/launcher-ui/src/App.tsx:3910"
+   ]
+  },
+  {
+   "key": "Несохранённые изменения пилота будут потеряны.",
+   "ru": "Несохранённые изменения пилота будут потеряны.",
+   "en": "You will lose your unsaved pilot changes.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3946"
+   ]
+  },
+  {
+   "key": "Ничего не найдено",
+   "ru": "Ничего не найдено",
+   "en": "No matches",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3773",
+    "Client/launcher-ui/src/App.tsx:3834"
+   ]
+  },
+  {
+   "key": "Открыта",
+   "ru": "Открыта",
+   "en": "Unlocked",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3845"
+   ]
+  },
+  {
+   "key": "Открытые системы",
+   "ru": "Открытые системы",
+   "en": "Unlocked systems",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3851"
+   ]
+  },
+  {
+   "key": "Открыть",
+   "ru": "Открыть",
+   "en": "Unlock",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3845"
+   ]
+  },
+  {
+   "key": "Отменить изменения?",
+   "ru": "Отменить изменения?",
+   "en": "Discard changes?",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3946"
+   ]
+  },
+  {
+   "key": "Перед сохранением сервер создаст резервную копию.",
+   "ru": "Перед сохранением сервер создаст резервную копию.",
+   "en": "The server will create a backup before saving.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3938"
+   ]
+  },
+  {
+   "key": "Пилот",
+   "ru": "Пилот",
+   "en": "Pilot",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3928"
+   ]
+  },
+  {
+   "key": "Поиск материала",
+   "ru": "Поиск материала",
+   "en": "Find a material",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3764"
+   ]
+  },
+  {
+   "key": "Превышен лимит категории «{0}».",
+   "ru": "Превышен лимит категории «{0}».",
+   "en": "The “{0}” category is over its limit.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3919"
+   ]
+  },
+  {
+   "key": "При смене корабля пилот окажется на его стоянке, если не выбрать другое место.",
+   "ru": "При смене корабля пилот окажется на его стоянке, если не выбрать другое место.",
+   "en": "Switching ships moves you to the ship’s berth unless you select another location.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3729"
+   ]
+  },
+  {
+   "key": "Проверьте количество материалов. Нужны целые числа от нуля до лимита.",
+   "ru": "Проверьте количество материалов. Нужны целые числа от нуля до лимита.",
+   "en": "Check material quantities. Use whole numbers from zero to the limit.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3917"
+   ]
+  },
+  {
+   "key": "Проверьте корабль и место на вкладке «Навигация».",
+   "ru": "Проверьте корабль и место на вкладке «Навигация».",
+   "en": "Check your ship and location under Navigation.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3920"
+   ]
+  },
+  {
+   "key": "Проверьте суммы на вкладке «Пилот». Нужны целые числа в указанных пределах.",
+   "ru": "Проверьте суммы на вкладке «Пилот». Нужны целые числа в указанных пределах.",
+   "en": "Check the balances under Pilot. Use whole numbers within the limits shown.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3916"
+   ]
+  },
+  {
+   "key": "Промышленные",
+   "ru": "Промышленные",
+   "en": "Manufactured",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3705"
+   ]
+  },
+  {
+   "key": "Пропуск",
+   "ru": "Пропуск",
+   "en": "Permit",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3856"
+   ]
+  },
+  {
+   "key": "Результаты поиска",
+   "ru": "Результаты поиска",
+   "en": "Search results",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3831"
+   ]
+  },
+  {
+   "key": "Сервер отклонил запрос.",
+   "ru": "Сервер отклонил запрос.",
+   "en": "The server rejected the request.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3880"
+   ]
+  },
+  {
+   "key": "Сырьё",
+   "ru": "Сырьё",
+   "en": "Raw",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3705"
+   ]
+  },
+  {
+   "key": "Текущий корабль",
+   "ru": "Текущий корабль",
+   "en": "Current ship",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3725"
+   ]
+  },
+  {
+   "key": "Тест режим",
+   "ru": "Тест режим",
+   "en": "Test mode",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3926",
+    "Client/launcher-ui/src/App.tsx:5449"
+   ]
+  },
+  {
+   "key": "Товары",
+   "ru": "Товары",
+   "en": "Goods",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3706"
+   ]
+  },
+  {
+   "key": "Торговля, миссии и исследования.",
+   "ru": "Торговля, миссии и исследования.",
+   "en": "Trade, missions and exploration.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3712"
+   ]
+  },
+  {
+   "key": "Настройки",
+   "ru": "Настройки",
+   "en": "Settings",
+   "lt": "Nustatymai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2324",
+    "Client/launcher-ui/src/App.tsx:5211"
+   ]
+  },
+  {
+   "key": "Открывать свёрнутым",
+   "ru": "Открывать свёрнутым",
+   "en": "Open minimized",
+   "lt": "Atverti suskleistą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2366"
+   ]
+  },
+  {
+   "key": "В демо-режиме пакеты не добавляются",
+   "ru": "В демо-режиме пакеты не добавляются",
+   "en": "Packages are not added in demo mode",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1284"
+   ]
+  },
+  {
+   "key": "На сервере есть игроки: применить можно, когда все выйдут",
+   "ru": "На сервере есть игроки: применить можно, когда все выйдут",
+   "en": "Players are on the server: apply when everyone has left",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1301",
+    "Client/launcher-ui/src/App.tsx:2493"
+   ]
+  },
+  {
+   "key": "Сначала шаг 1: {0}",
+   "ru": "Сначала шаг 1: {0}",
+   "en": "Step 1 first: {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1403"
+   ]
+  },
+  {
+   "key": "Установка своего сервера появится в следующей версии. Сейчас можно подключиться к существующему серверу.",
+   "ru": "Установка своего сервера появится в следующей версии. Сейчас можно подключиться к существующему серверу.",
+   "en": "Installing your own server comes in the next version. For now, connect to an existing server.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1408"
+   ]
+  },
+  {
+   "key": "Нужен пароль.",
+   "ru": "Нужен пароль.",
+   "en": "A password is required.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1418"
+   ]
+  },
+  {
+   "key": "health и onboarding отвечают, отпечаток {0}…{1}",
+   "ru": "health и onboarding отвечают, отпечаток {0}…{1}",
+   "en": "health and onboarding answer, fingerprint {0}…{1}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1429"
+   ]
+  },
+  {
+   "key": "Ярлык в этой сборке не создаётся.",
+   "ru": "Ярлык в этой сборке не создаётся.",
+   "en": "This build does not create shortcuts.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1435"
+   ]
+  },
+  {
+   "key": "Закрыть",
+   "ru": "Закрыть",
+   "en": "Close",
+   "lt": "Uždaryti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1666",
+    "Client/launcher-ui/src/App.tsx:3017",
+    "Client/launcher-ui/src/App.tsx:3056",
+    "Client/launcher-ui/src/App.tsx:3458",
+    "Client/launcher-ui/src/App.tsx:4053",
+    "Client/launcher-ui/src/App.tsx:4072"
+   ]
+  },
+  {
+   "key": "Играть",
+   "ru": "Играть",
+   "en": "Play",
+   "lt": "Žaisti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1855",
+    "Client/launcher-ui/src/App.tsx:1859",
+    "Client/launcher-ui/src/App.tsx:1860",
+    "Client/launcher-ui/src/App.tsx:1861"
+   ]
+  },
+  {
+   "key": "Остановка…",
+   "ru": "Остановка…",
+   "en": "Stopping…",
+   "lt": "Stabdoma…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1856",
+    "Client/launcher-ui/src/App.tsx:1877"
+   ]
+  },
+  {
+   "key": "Остановить",
+   "ru": "Остановить",
+   "en": "Stop",
+   "lt": "Sustabdyti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1857"
+   ]
+  },
+  {
+   "key": "Запуск…",
+   "ru": "Запуск…",
+   "en": "Starting…",
+   "lt": "Paleidžiama…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1858",
+    "Client/launcher-ui/src/App.tsx:1880"
+   ]
+  },
+  {
+   "key": "Ждём, пока игра закроется",
+   "ru": "Ждём, пока игра закроется",
+   "en": "Waiting for the game to close",
+   "lt": "Laukiame, kol žaidimas bus uždarytas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1877"
+   ]
+  },
+  {
+   "key": "Остановка",
+   "ru": "Остановка",
+   "en": "Stopping",
+   "lt": "Stabdymas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1877"
+   ]
+  },
+  {
+   "key": "Игра идёт",
+   "ru": "Игра идёт",
+   "en": "Game running",
+   "lt": "Žaidimas veikia",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1878",
+    "Client/launcher-ui/src/App.tsx:3268"
+   ]
+  },
+  {
+   "key": "Запуск",
+   "ru": "Запуск",
+   "en": "Starting",
+   "lt": "Paleidimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1880",
+    "Client/launcher-ui/src/App.tsx:3132",
+    "Client/launcher-ui/src/App.tsx:5109"
+   ]
+  },
+  {
+   "key": "Проверка",
+   "ru": "Проверка",
+   "en": "Check",
+   "lt": "Tikrinimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1884",
+    "Client/launcher-ui/src/App.tsx:3127",
+    "Client/launcher-ui/src/App.tsx:3557"
+   ]
+  },
+  {
+   "key": "Проверка…",
+   "ru": "Проверка…",
+   "en": "Checking…",
+   "lt": "Tikrinama…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1884",
+    "Client/launcher-ui/src/App.tsx:4497",
+    "Client/launcher-ui/src/App.tsx:5087"
+   ]
+  },
+  {
+   "key": "Запуск не удался",
+   "ru": "Запуск не удался",
+   "en": "Launch failed",
+   "lt": "Paleidimas nepavyko",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1886",
+    "Client/launcher-ui/src/App.tsx:3179"
+   ]
+  },
+  {
+   "key": "Игра не запущена",
+   "ru": "Игра не запущена",
+   "en": "Game not running",
+   "lt": "Žaidimas nepaleistas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1886",
+    "Client/launcher-ui/src/App.tsx:1889",
+    "Client/launcher-ui/src/App.tsx:1891",
+    "Client/launcher-ui/src/App.tsx:1892",
+    "Client/launcher-ui/src/App.tsx:1893",
+    "Client/launcher-ui/src/App.tsx:1894"
+   ]
+  },
+  {
+   "key": "Подробности в журнале",
+   "ru": "Подробности в журнале",
+   "en": "See details in the log",
+   "lt": "Išsamiau žurnale",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1886"
+   ]
+  },
+  {
+   "key": "Запуск отменён",
+   "ru": "Запуск отменён",
+   "en": "Launch cancelled",
+   "lt": "Paleidimas atšauktas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1888",
+    "Client/launcher-ui/src/App.tsx:4825"
+   ]
+  },
+  {
+   "key": "Сессия завершена",
+   "ru": "Сессия завершена",
+   "en": "Session ended",
+   "lt": "Sesija baigta",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1888"
+   ]
+  },
+  {
+   "key": "Игра закрыта",
+   "ru": "Игра закрыта",
+   "en": "The game was closed",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1889"
+   ]
+  },
+  {
+   "key": "Код выхода {0}",
+   "ru": "Код выхода {0}",
+   "en": "Exit code {0}",
+   "lt": "Išėjimo kodas {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1889"
+   ]
+  },
+  {
+   "key": "Зарегистрируйтесь на сервере или добавьте профиль",
+   "ru": "Зарегистрируйтесь на сервере или добавьте профиль",
+   "en": "Register on a server or add a profile",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1891"
+   ]
+  },
+  {
+   "key": "Нет профиля",
+   "ru": "Нет профиля",
+   "en": "No profile",
+   "lt": "Profilio nėra",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1891"
+   ]
+  },
+  {
+   "key": "Проверяем сохранение пилота…",
+   "ru": "Проверяем сохранение пилота…",
+   "en": "Checking the pilot save…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1892"
+   ]
+  },
+  {
+   "key": "Нажмите «Проверить» в карточке «Сохранение пилота»",
+   "ru": "Нажмите «Проверить» в карточке «Сохранение пилота»",
+   "en": "Press «Check» in the «Pilot save» card",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1893"
+   ]
+  },
+  {
+   "key": "Сохранение пилота не проверено",
+   "ru": "Сохранение пилота не проверено",
+   "en": "Pilot save not checked",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1893"
+   ]
+  },
+  {
+   "key": "Сохранение пилота не найдено",
+   "ru": "Сохранение пилота не найдено",
+   "en": "No pilot save found",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1894"
+   ]
+  },
+  {
+   "key": "Установите официальную игру и создайте персонажа, или укажите папку с журналами",
+   "ru": "Установите официальную игру и создайте персонажа, или укажите папку с журналами",
+   "en": "Install the official game and create a character, or point to the journals folder",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1894"
+   ]
+  },
+  {
+   "key": "{0} · нажмите «Играть»",
+   "ru": "{0} · нажмите «Играть»",
+   "en": "{0} · press “Play”",
+   "lt": "{0} · spustelėkite „Žaisti“",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1895"
+   ]
+  },
+  {
+   "key": "Готов к запуску",
+   "ru": "Готов к запуску",
+   "en": "Ready to launch",
+   "lt": "Paruošta paleisti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1895"
+   ]
+  },
+  {
+   "key": " · ревизия {0}",
+   "ru": " · ревизия {0}",
+   "en": " · revision {0}",
+   "lt": " · revizija {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1973"
+   ]
+  },
+  {
+   "key": "Запущен из {0}{1}",
+   "ru": "Запущен из {0}{1}",
+   "en": "Started from {0}{1}",
+   "lt": "Paleista iš {0}{1}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1973"
+   ]
+  },
+  {
+   "key": "Лаунчер",
+   "ru": "Лаунчер",
+   "en": "Launcher",
+   "lt": "Paleidiklis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1976"
+   ]
+  },
+  {
+   "key": "Профили",
+   "ru": "Профили",
+   "en": "Profiles",
+   "lt": "Profiliai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1979"
+   ]
+  },
+  {
+   "key": "Профилей пока нет.",
+   "ru": "Профилей пока нет.",
+   "en": "No profiles yet.",
+   "lt": "Profilių dar nėra.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1980"
+   ]
+  },
+  {
+   "key": "Игра запущена",
+   "ru": "Игра запущена",
+   "en": "Game is running",
+   "lt": "Žaidimas paleistas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1990",
+    "Client/launcher-ui/src/App.tsx:3533",
+    "Client/launcher-ui/src/App.tsx:5101"
+   ]
+  },
+  {
+   "key": "Настройка",
+   "ru": "Настройка",
+   "en": "Setup",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1996",
+    "Client/launcher-ui/src/App.tsx:5160"
+   ]
+  },
+  {
+   "key": "Регистрация на сервере",
+   "ru": "Регистрация на сервере",
+   "en": "Register on the server",
+   "lt": "Registracija serveryje",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1997",
+    "Client/launcher-ui/src/App.tsx:4050",
+    "Client/launcher-ui/src/App.tsx:5161"
+   ]
+  },
+  {
+   "key": "Новый профиль",
+   "ru": "Новый профиль",
+   "en": "New profile",
+   "lt": "Naujas profilis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:1998",
+    "Client/launcher-ui/src/App.tsx:3455",
+    "Client/launcher-ui/src/App.tsx:5162"
+   ]
+  },
+  {
+   "key": "Офлайн-профиль работает без сервера",
+   "ru": "Офлайн-профиль работает без сервера",
+   "en": "Offline profile works without a server",
+   "lt": "Neprisijungiamasis profilis veikia be serverio",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2012"
+   ]
+  },
+  {
+   "key": "Сервер не нужен",
+   "ru": "Сервер не нужен",
+   "en": "No server needed",
+   "lt": "Serveris nereikalingas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2014"
+   ]
+  },
+  {
+   "key": "Проверяем сервер…",
+   "ru": "Проверяем сервер…",
+   "en": "Checking server…",
+   "lt": "Tikriname serverį…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2023"
+   ]
+  },
+  {
+   "key": "Сервер не отвечает",
+   "ru": "Сервер не отвечает",
+   "en": "Server not responding",
+   "lt": "Serveris neatsako",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2031"
+   ]
+  },
+  {
+   "key": "игрок",
+   "ru": "игрок",
+   "en": "player",
+   "lt": "žaidėjas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2036",
+    "Client/launcher-ui/src/App.tsx:2315"
+   ]
+  },
+  {
+   "key": "игрока",
+   "ru": "игрока",
+   "en": "players",
+   "lt": "žaidėjo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2036",
+    "Client/launcher-ui/src/App.tsx:2315"
+   ]
+  },
+  {
+   "key": "игроков",
+   "ru": "игроков",
+   "en": "players",
+   "lt": "žaidėjų",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2036",
+    "Client/launcher-ui/src/App.tsx:2315"
+   ]
+  },
+  {
+   "key": "протокол {0}",
+   "ru": "протокол {0}",
+   "en": "protocol {0}",
+   "lt": "protokolas {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2037"
+   ]
+  },
+  {
+   "key": "в сети",
+   "ru": "в сети",
+   "en": "online",
+   "lt": "prisijungę",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2042"
+   ]
+  },
+  {
+   "key": "Сервер не ответил, показаны сохранённые данные",
+   "ru": "Сервер не ответил, показаны сохранённые данные",
+   "en": "Server did not respond, showing saved data",
+   "lt": "Serveris neatsakė, rodomi išsaugoti duomenys",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2058"
+   ]
+  },
+  {
+   "key": "данные на",
+   "ru": "данные на",
+   "en": "data as of",
+   "lt": "duomenys iš",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2058"
+   ]
+  },
+  {
+   "key": "Профиль запускает клиент из {0}, а не из папки этого лаунчера.",
+   "ru": "Профиль запускает клиент из {0}, а не из папки этого лаунчера.",
+   "en": "The profile launches the client from {0}, not from this launcher's folder.",
+   "lt": "Profilis paleidžia klientą iš {0}, o ne iš šio paleidiklio aplanko.",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2060"
+   ]
+  },
+  {
+   "key": "клиент из другого пакета",
+   "ru": "клиент из другого пакета",
+   "en": "client from another package",
+   "lt": "klientas iš kito paketo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2060"
+   ]
+  },
+  {
+   "key": "Профиль",
+   "ru": "Профиль",
+   "en": "Profile",
+   "lt": "Profilis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2064",
+    "Client/launcher-ui/src/App.tsx:2879",
+    "Client/launcher-ui/src/App.tsx:4018",
+    "Client/launcher-ui/src/App.tsx:4060",
+    "Client/launcher-ui/src/App.tsx:5197"
+   ]
+  },
+  {
+   "key": "Корабль",
+   "ru": "Корабль",
+   "en": "Ship",
+   "lt": "Laivas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2069",
+    "Client/launcher-ui/src/App.tsx:4011"
+   ]
+  },
+  {
+   "key": "Где",
+   "ru": "Где",
+   "en": "Location",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2071"
+   ]
+  },
+  {
+   "key": "в доке",
+   "ru": "в доке",
+   "en": "docked",
+   "lt": "doke",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2072"
+   ]
+  },
+  {
+   "key": "в полёте",
+   "ru": "в полёте",
+   "en": "in flight",
+   "lt": "skrydyje",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2072"
+   ]
+  },
+  {
+   "key": "Баланс",
+   "ru": "Баланс",
+   "en": "Balance",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2075"
+   ]
+  },
+  {
+   "key": "Данные командира появятся после первого входа",
+   "ru": "Данные командира появятся после первого входа",
+   "en": "Commander data will appear after the first login",
+   "lt": "Komandyro duomenys atsiras po pirmo prisijungimo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2080"
+   ]
+  },
+  {
+   "key": "Вход",
+   "ru": "Вход",
+   "en": "Login",
+   "lt": "Prisijungimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2103"
+   ]
+  },
+  {
+   "key": "Пароль устарел",
+   "ru": "Пароль устарел",
+   "en": "Password outdated",
+   "lt": "Slaptažodis pasenęs",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2105"
+   ]
+  },
+  {
+   "key": "Пароль сохранён",
+   "ru": "Пароль сохранён",
+   "en": "Password saved",
+   "lt": "Slaptažodis išsaugotas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2106",
+    "Client/launcher-ui/src/App.tsx:2135"
+   ]
+  },
+  {
+   "key": "почта не указана",
+   "ru": "почта не указана",
+   "en": "email not set",
+   "lt": "el. paštas nenurodytas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2112"
+   ]
+  },
+  {
+   "key": "Сохранённый пароль не подошёл",
+   "ru": "Сохранённый пароль не подошёл",
+   "en": "Saved password was rejected",
+   "lt": "Išsaugotas slaptažodis netiko",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2119",
+    "Client/launcher-ui/src/App.tsx:4822"
+   ]
+  },
+  {
+   "key": "Сервер его не принял — возможно, пароль сменили. Введите новый: после удачного входа он сохранится вместо старого.",
+   "ru": "Сервер его не принял — возможно, пароль сменили. Введите новый: после удачного входа он сохранится вместо старого.",
+   "en": "The server did not accept it. The password may have been changed. Enter a new one: after a successful login it will replace the old one.",
+   "lt": "Serveris jo nepriėmė — galbūt slaptažodis pakeistas. Įveskite naują: po sėkmingo prisijungimo jis bus išsaugotas vietoj seno.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2120"
+   ]
+  },
+  {
+   "key": "Ввести заново",
+   "ru": "Ввести заново",
+   "en": "Enter again",
+   "lt": "Įvesti iš naujo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2122"
+   ]
+  },
+  {
+   "key": "Забыть",
+   "ru": "Забыть",
+   "en": "Forget",
+   "lt": "Pamiršti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2123",
+    "Client/launcher-ui/src/App.tsx:2131",
+    "Client/launcher-ui/src/App.tsx:5202"
+   ]
+  },
+  {
+   "key": "Пароль",
+   "ru": "Пароль",
+   "en": "Password",
+   "lt": "Slaptažodis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2130",
+    "Client/launcher-ui/src/App.tsx:3964",
+    "Client/launcher-ui/src/App.tsx:4009",
+    "Client/launcher-ui/src/App.tsx:4334"
+   ]
+  },
+  {
+   "key": "Новый пароль",
+   "ru": "Новый пароль",
+   "en": "New password",
+   "lt": "Naujas slaptažodis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2135"
+   ]
+  },
+  {
+   "key": "Пароль от сервера",
+   "ru": "Пароль от сервера",
+   "en": "Server password",
+   "lt": "Serverio slaptažodis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2135"
+   ]
+  },
+  {
+   "key": "Показать",
+   "ru": "Показать",
+   "en": "Show",
+   "lt": "Rodyti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2139",
+    "Client/launcher-ui/src/App.tsx:3902"
+   ]
+  },
+  {
+   "key": "Показать пароль",
+   "ru": "Показать пароль",
+   "en": "Show password",
+   "lt": "Rodyti slaptažodį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2139",
+    "Client/launcher-ui/src/App.tsx:3902",
+    "Client/launcher-ui/src/App.tsx:4335"
+   ]
+  },
+  {
+   "key": "Скрыть",
+   "ru": "Скрыть",
+   "en": "Hide",
+   "lt": "Slėpti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2139",
+    "Client/launcher-ui/src/App.tsx:3902"
+   ]
+  },
+  {
+   "key": "Скрыть пароль",
+   "ru": "Скрыть пароль",
+   "en": "Hide password",
+   "lt": "Slėpti slaptažodį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2139",
+    "Client/launcher-ui/src/App.tsx:3902",
+    "Client/launcher-ui/src/App.tsx:4335"
+   ]
+  },
+  {
+   "key": "Можно не вводить — лаунчер возьмёт сохранённый.",
+   "ru": "Можно не вводить — лаунчер возьмёт сохранённый.",
+   "en": "You can leave this empty — the launcher will use the saved one.",
+   "lt": "Galite neįvesti — paleidiklis paims išsaugotą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2145"
+   ]
+  },
+  {
+   "key": "Пароль уходит только на ваш сервер.",
+   "ru": "Пароль уходит только на ваш сервер.",
+   "en": "The password is sent only to your server.",
+   "lt": "Slaptažodis siunčiamas tik į jūsų serverį.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2145"
+   ]
+  },
+  {
+   "key": "Запомнить пароль",
+   "ru": "Запомнить пароль",
+   "en": "Remember password",
+   "lt": "Prisiminti slaptažodį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2150",
+    "Client/launcher-ui/src/App.tsx:2152",
+    "Client/launcher-ui/src/App.tsx:4030",
+    "Client/launcher-ui/src/App.tsx:4032"
+   ]
+  },
+  {
+   "key": "Хранится в Windows, зашифрован для вашей учётной записи. Сохраняется, только если сервер его принял.",
+   "ru": "Хранится в Windows, зашифрован для вашей учётной записи. Сохраняется, только если сервер его принял.",
+   "en": "Stored in Windows, encrypted for your user account. Saved only if the server accepted it.",
+   "lt": "Saugomas Windows sistemoje, užšifruotas jūsų paskyrai. Išsaugomas tik tada, jei serveris jį priėmė.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2153"
+   ]
+  },
+  {
+   "key": "Esc занят: он закрывает окна терминала.",
+   "ru": "Esc занят: он закрывает окна терминала.",
+   "en": "Esc is taken: it closes terminal windows.",
+   "lt": "Esc užimtas: jis uždaro terminalo langus.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2170"
+   ]
+  },
+  {
+   "key": "Эта клавиша не подходит.",
+   "ru": "Эта клавиша не подходит.",
+   "en": "This key is not allowed.",
+   "lt": "Šis klavišas netinka.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2172"
+   ]
+  },
+  {
+   "key": "Буквы, цифры и цифровой блок нужны терминалу и игре: добавьте Shift, Ctrl или Alt.",
+   "ru": "Буквы, цифры и цифровой блок нужны терминалу и игре: добавьте Shift, Ctrl или Alt.",
+   "en": "Letters, digits and the number pad are needed by the terminal and the game: add Shift, Ctrl or Alt.",
+   "lt": "Raidėms, skaitmenims ir skaitmenų klaviatūrai reikia terminalui ir žaidimui: pridėkite Shift, Ctrl arba Alt.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2174"
+   ]
+  },
+  {
+   "key": "Alt+F4 закрывает игру.",
+   "ru": "Alt+F4 закрывает игру.",
+   "en": "Alt+F4 closes the game.",
+   "lt": "Alt+F4 uždaro žaidimą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2175"
+   ]
+  },
+  {
+   "key": "Ctrl+Alt+Delete занято системой.",
+   "ru": "Ctrl+Alt+Delete занято системой.",
+   "en": "Ctrl+Alt+Delete is reserved by the system.",
+   "lt": "Ctrl+Alt+Delete naudoja sistema.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2176"
+   ]
+  },
+  {
+   "key": "Клавиша терминала: нажмите, затем клавишу",
+   "ru": "Клавиша терминала: нажмите, затем клавишу",
+   "en": "Terminal key: press, then the key",
+   "lt": "Terminalo klavišas: spustelėkite, tada klavišą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2195"
+   ]
+  },
+  {
+   "key": "Нажмите клавишу…",
+   "ru": "Нажмите клавишу…",
+   "en": "Press a key…",
+   "lt": "Paspauskite klavišą…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2196"
+   ]
+  },
+  {
+   "key": "Сбросить на F10",
+   "ru": "Сбросить на F10",
+   "en": "Reset to F10",
+   "lt": "Atstatyti į F10",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2197"
+   ]
+  },
+  {
+   "key": ". Работает внутри этого запуска; в папку игры ничего не ставится.",
+   "ru": ". Работает внутри этого запуска; в папку игры ничего не ставится.",
+   "en": ". Runs inside this launch; nothing is installed into the game folder.",
+   "lt": ". Veikia tik šiame paleidime; į žaidimo aplanką nieko neįrašoma.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2229"
+   ]
+  },
+  {
+   "key": "Кошелёк, иски, репутация и миссии с сервера поверх игры, клавиша ",
+   "ru": "Кошелёк, иски, репутация и миссии с сервера поверх игры, клавиша ",
+   "en": "Wallet, claims, reputation and missions from the server on top of the game, key ",
+   "lt": "Piniginė, ieškiniai, reputacija ir misijos iš serverio virš žaidimo, klavišas ",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2229"
+   ]
+  },
+  {
+   "key": "Терминал командира (",
+   "ru": "Терминал командира (",
+   "en": "Commander terminal (",
+   "lt": "Komandyro terminalas (",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2234"
+   ]
+  },
+  {
+   "key": "Терминал командира ({0})",
+   "ru": "Терминал командира ({0})",
+   "en": "Commander terminal ({0})",
+   "lt": "Komandyro terminalas ({0})",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2236"
+   ]
+  },
+  {
+   "key": "Клавиша {0}",
+   "ru": "Клавиша {0}",
+   "en": "Key {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2237"
+   ]
+  },
+  {
+   "key": "Настроить",
+   "ru": "Настроить",
+   "en": "Settings",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2240"
+   ]
+  },
+  {
+   "key": "Клавиша",
+   "ru": "Клавиша",
+   "en": "Key",
+   "lt": "Klavišas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2250"
+   ]
+  },
+  {
+   "key": "Цвет",
+   "ru": "Цвет",
+   "en": "Color",
+   "lt": "Spalva",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2252"
+   ]
+  },
+  {
+   "key": "Цвет терминала",
+   "ru": "Цвет терминала",
+   "en": "Terminal color",
+   "lt": "Terminalo spalva",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2254"
+   ]
+  },
+  {
+   "key": "Как в игре",
+   "ru": "Как в игре",
+   "en": "As in game",
+   "lt": "Kaip žaidime",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2256",
+    "Client/launcher-ui/src/App.tsx:2875"
+   ]
+  },
+  {
+   "key": "Свой цвет",
+   "ru": "Свой цвет",
+   "en": "Custom color",
+   "lt": "Savo spalva",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2258",
+    "Client/launcher-ui/src/App.tsx:2261"
+   ]
+  },
+  {
+   "key": "На весь экран",
+   "ru": "На весь экран",
+   "en": "Full screen",
+   "lt": "Visame ekrane",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2266"
+   ]
+  },
+  {
+   "key": "Открывать терминал на весь экран игры",
+   "ru": "Открывать терминал на весь экран игры",
+   "en": "Open the terminal full screen over the game",
+   "lt": "Atidaryti terminalą visame žaidimo ekrane",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2266"
+   ]
+  },
+  {
+   "key": "Прозрачность",
+   "ru": "Прозрачность",
+   "en": "Transparency",
+   "lt": "Skaidrumas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2267"
+   ]
+  },
+  {
+   "key": "Прозрачность панели",
+   "ru": "Прозрачность панели",
+   "en": "Panel transparency",
+   "lt": "Skydelio skaidrumas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2268"
+   ]
+  },
+  {
+   "key": "Масштаб",
+   "ru": "Масштаб",
+   "en": "Scale",
+   "lt": "Mastelis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2270"
+   ]
+  },
+  {
+   "key": "Масштаб интерфейса",
+   "ru": "Масштаб интерфейса",
+   "en": "Interface scale",
+   "lt": "Sąsajos mastelis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2271"
+   ]
+  },
+  {
+   "key": "Строки развёртки",
+   "ru": "Строки развёртки",
+   "en": "Scan lines",
+   "lt": "Skenavimo eilutės",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2273"
+   ]
+  },
+  {
+   "key": "Красная метка на кнопке терминала",
+   "ru": "Красная метка на кнопке терминала",
+   "en": "Red mark on the terminal button",
+   "lt": "Raudonas ženklas ant terminalo mygtuko",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2274"
+   ]
+  },
+  {
+   "key": "Метка повестки",
+   "ru": "Метка повестки",
+   "en": "Agenda mark",
+   "lt": "Darbotvarkės žymė",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2274"
+   ]
+  },
+  {
+   "key": "Короткие суммы",
+   "ru": "Короткие суммы",
+   "en": "Short amounts",
+   "lt": "Trumpos sumos",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2275"
+   ]
+  },
+  {
+   "key": "«Как в игре»: цвет считается из настроек HUD этого профиля (GraphicsConfigurationOverride.xml) при каждом запуске; слишком тёмный цвет терминал осветлит, чтобы текст читался. Вид, изменённый в игре (вкладка «Вид», полный экран, свёрнутая полоска), сохраняется сюда после выхода из игры.",
+   "ru": "«Как в игре»: цвет считается из настроек HUD этого профиля (GraphicsConfigurationOverride.xml) при каждом запуске; слишком тёмный цвет терминал осветлит, чтобы текст читался. Вид, изменённый в игре (вкладка «Вид», полный экран, свёрнутая полоска), сохраняется сюда после выхода из игры.",
+   "en": "“As in game”: the color is calculated from this profile's HUD settings (GraphicsConfigurationOverride.xml) at each launch; a color that is too dark is lightened so the text stays readable. Looks changed in game (the View tab, full screen, collapsed strip) are saved here after you exit the game.",
+   "lt": "„Kaip žaidime“: spalva apskaičiuojama iš šio profilio HUD nustatymų (GraphicsConfigurationOverride.xml) kiekvieno paleidimo metu; per tamsią spalvą terminalas paryškins, kad tekstas būtų skaitomas. Vaizdas, pakeistas žaidime (skirtukas „Rodinys“, visas ekranas, sutraukta juosta), po žaidimo išjungimo išsaugomas čia.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2278"
+   ]
+  },
+  {
+   "key": "Галактика",
+   "ru": "Галактика",
+   "en": "Galaxy",
+   "lt": "Galaktika",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2288"
+   ]
+  },
+  {
+   "key": "Инженеры",
+   "ru": "Инженеры",
+   "en": "Engineers",
+   "lt": "Inžinieriai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2288"
+   ]
+  },
+  {
+   "key": "Миссии",
+   "ru": "Миссии",
+   "en": "Missions",
+   "lt": "Misijos",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2288"
+   ]
+  },
+  {
+   "key": "Носители",
+   "ru": "Носители",
+   "en": "Carriers",
+   "lt": "Lėktuvnešiai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2288"
+   ]
+  },
+  {
+   "key": "Режиссёр событий",
+   "ru": "Режиссёр событий",
+   "en": "Event director",
+   "lt": "Įvykių režisierius",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2288"
+   ]
+  },
+  {
+   "key": "Экономика",
+   "ru": "Экономика",
+   "en": "Economy",
+   "lt": "Ekonomika",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2288"
+   ]
+  },
+  {
+   "key": "Данные сервера",
+   "ru": "Данные сервера",
+   "en": "Server data",
+   "lt": "Serverio duomenys",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2289"
+   ]
+  },
+  {
+   "key": "Диагностика",
+   "ru": "Диагностика",
+   "en": "Diagnostics",
+   "lt": "Diagnostika",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2289"
+   ]
+  },
+  {
+   "key": "Магазин",
+   "ru": "Магазин",
+   "en": "Shop",
+   "lt": "Parduotuvė",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2289"
+   ]
+  },
+  {
+   "key": "Правосудие",
+   "ru": "Правосудие",
+   "en": "Justice",
+   "lt": "Teisingumas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2289"
+   ]
+  },
+  {
+   "key": "Таргоиды",
+   "ru": "Таргоиды",
+   "en": "Thargoids",
+   "lt": "Thargoid'ai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2289"
+   ]
+  },
+  {
+   "key": "Настройки применены, сервер перезапущен.",
+   "ru": "Настройки применены, сервер перезапущен.",
+   "en": "Settings applied, server restarted.",
+   "lt": "Nustatymai pritaikyti, serveris paleistas iš naujo.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2292"
+   ]
+  },
+  {
+   "key": "Сервер не поднялся с новыми настройками. Прежние настройки восстановлены.",
+   "ru": "Сервер не поднялся с новыми настройками. Прежние настройки восстановлены.",
+   "en": "The server did not start with the new settings. The previous settings were restored.",
+   "lt": "Serveris nepakilo su naujais nustatymais. Ankstesni nustatymai atkurti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2293"
+   ]
+  },
+  {
+   "key": "Откат не удался: сервер не запустился. Нужна проверка на сервере.",
+   "ru": "Откат не удался: сервер не запустился. Нужна проверка на сервере.",
+   "en": "Rollback failed: the server did not start. Check on the server.",
+   "lt": "Atšaukti nepavyko: serveris nepaleistas. Reikia patikrinti serveryje.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2294"
+   ]
+  },
+  {
+   "key": "Сервер отказался применять настройки. Ничего не изменено.",
+   "ru": "Сервер отказался применять настройки. Ничего не изменено.",
+   "en": "The server refused to apply the settings. Nothing was changed.",
+   "lt": "Serveris atsisakė taikyti nustatymus. Nieko nepakeista.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2295"
+   ]
+  },
+  {
+   "key": "Помощник на сервере не ответил. Ничего не изменено.",
+   "ru": "Помощник на сервере не ответил. Ничего не изменено.",
+   "en": "The helper on the server did not respond. Nothing was changed.",
+   "lt": "Serverio pagalbininkas neatsakė. Nieko nepakeista.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2296"
+   ]
+  },
+  {
+   "key": "Сервер не ответил вовремя после запуска.",
+   "ru": "Сервер не ответил вовремя после запуска.",
+   "en": "The server did not respond in time after the start.",
+   "lt": "Serveris po paleidimo neatsakė laiku.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2299"
+   ]
+  },
+  {
+   "key": "Служба не запустилась.",
+   "ru": "Служба не запустилась.",
+   "en": "The service did not start.",
+   "lt": "Tarnyba nepaleista.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2299"
+   ]
+  },
+  {
+   "key": "На сервере появился игрок.",
+   "ru": "На сервере появился игрок.",
+   "en": "A player appeared on the server.",
+   "lt": "Serveryje atsirado žaidėjas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2300"
+   ]
+  },
+  {
+   "key": "Файлы на сервере изменены вручную и не совпадают с проверенным манифестом.",
+   "ru": "Файлы на сервере изменены вручную и не совпадают с проверенным манифестом.",
+   "en": "Files on the server were changed by hand and do not match the verified manifest.",
+   "lt": "Serverio failai pakeisti rankiniu būdu ir neatitinka patikrinto manifesto.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2300"
+   ]
+  },
+  {
+   "key": "Значение не прошло проверку на сервере.",
+   "ru": "Значение не прошло проверку на сервере.",
+   "en": "The value did not pass the check on the server.",
+   "lt": "Reikšmė neperėjo serverio patikros.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2301"
+   ]
+  },
+  {
+   "key": "Изменились файлы данных сервера.",
+   "ru": "Изменились файлы данных сервера.",
+   "en": "The server's data files changed.",
+   "lt": "Pasikeitė serverio duomenų failai.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2301"
+   ]
+  },
+  {
+   "key": "Проверка на сервере не пройдена.",
+   "ru": "Проверка на сервере не пройдена.",
+   "en": "The server check failed.",
+   "lt": "Serverio patikra neišlaikyta.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2301"
+   ]
+  },
+  {
+   "key": "Настройка не разрешена.",
+   "ru": "Настройка не разрешена.",
+   "en": "This setting is not allowed.",
+   "lt": "Nustatymas neleidžiamas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2302"
+   ]
+  },
+  {
+   "key": "Применение прервалось.",
+   "ru": "Применение прервалось.",
+   "en": "Applying was interrupted.",
+   "lt": "Taikymas nutrūko.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2302"
+   ]
+  },
+  {
+   "key": "Сервер не отвечал.",
+   "ru": "Сервер не отвечал.",
+   "en": "The server did not respond.",
+   "lt": "Serveris neatsakė.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2302"
+   ]
+  },
+  {
+   "key": "Файлы настроек изменились после сохранения.",
+   "ru": "Файлы настроек изменились после сохранения.",
+   "en": "The settings files changed after saving.",
+   "lt": "Nustatymų failai pasikeitė po išsaugojimo.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2302"
+   ]
+  },
+  {
+   "key": "Запрос устарел: сервер перезапускался или ждать пришлось слишком долго. Повторите.",
+   "ru": "Запрос устарел: сервер перезапускался или ждать пришлось слишком долго. Повторите.",
+   "en": "The request is outdated: the server restarted or the wait was too long. Try again.",
+   "lt": "Užklausa pasenusi: serveris buvo paleistas iš naujo arba laukta per ilgai. Bandykite dar kartą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2303"
+   ]
+  },
+  {
+   "key": "Помощник на сервере настроен на другую службу. Нужна проверка на сервере.",
+   "ru": "Помощник на сервере настроен на другую службу. Нужна проверка на сервере.",
+   "en": "The helper on the server is set up for another service. Check on the server.",
+   "lt": "Serverio pagalbininkas sukonfigūruotas kitai tarnybai. Reikia patikrinti serveryje.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2303"
+   ]
+  },
+  {
+   "key": "Сервер перезапущен. Настройки не менялись.",
+   "ru": "Сервер перезапущен. Настройки не менялись.",
+   "en": "Server restarted. Settings were not changed.",
+   "lt": "Serveris paleistas iš naujo. Nustatymai nepakeisti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2306"
+   ]
+  },
+  {
+   "key": "Сервер не поднялся после перезапуска. Настройки не менялись, откатывать нечего. Нужна проверка на сервере.",
+   "ru": "Сервер не поднялся после перезапуска. Настройки не менялись, откатывать нечего. Нужна проверка на сервере.",
+   "en": "The server did not come back after the restart. Settings were not changed, so there is nothing to roll back. Check on the server.",
+   "lt": "Serveris po paleidimo iš naujo nepakilo. Nustatymai nepakeisti, atšaukti nėra ko. Reikia patikrinti serveryje.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2307"
+   ]
+  },
+  {
+   "key": "Перезапуск не завершился как положено, но сервер работает. Настройки не менялись.",
+   "ru": "Перезапуск не завершился как положено, но сервер работает. Настройки не менялись.",
+   "en": "The restart did not finish cleanly, but the server is running. Settings were not changed.",
+   "lt": "Paleidimas iš naujo nebaigtas tinkamai, bet serveris veikia. Nustatymai nepakeisti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2308"
+   ]
+  },
+  {
+   "key": "Перезапуск не выполнен. Настройки не менялись.",
+   "ru": "Перезапуск не выполнен. Настройки не менялись.",
+   "en": "Restart not done. Settings were not changed.",
+   "lt": "Paleidimas iš naujo neįvykdytas. Nustatymai nepakeisti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2309"
+   ]
+  },
+  {
+   "key": "Помощник на сервере не ответил. Перезапуск не выполнен.",
+   "ru": "Помощник на сервере не ответил. Перезапуск не выполнен.",
+   "en": "The helper on the server did not respond. Restart not done.",
+   "lt": "Serverio pagalbininkas neatsakė. Paleidimas iš naujo neįvykdytas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2310"
+   ]
+  },
+  {
+   "key": "Перезапуск прервался.",
+   "ru": "Перезапуск прервался.",
+   "en": "Restart was interrupted.",
+   "lt": "Paleidimas iš naujo nutrūko.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2312"
+   ]
+  },
+  {
+   "key": "Служба не остановилась.",
+   "ru": "Служба не остановилась.",
+   "en": "The service did not stop.",
+   "lt": "Tarnyba nesustojo.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2312"
+   ]
+  },
+  {
+   "key": "Сервер перезапускается. Подождите.",
+   "ru": "Сервер перезапускается. Подождите.",
+   "en": "Server is restarting. Please wait.",
+   "lt": "Serveris paleidžiamas iš naujo. Palaukite.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2319",
+    "Client/launcher-ui/src/App.tsx:2759"
+   ]
+  },
+  {
+   "key": "Сервер применяет настройки и перезапускается. Подождите.",
+   "ru": "Сервер применяет настройки и перезапускается. Подождите.",
+   "en": "Server is applying settings and restarting. Please wait.",
+   "lt": "Serveris taiko nustatymus ir paleidžiamas iš naujo. Palaukite.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2319",
+    "Client/launcher-ui/src/App.tsx:2759"
+   ]
+  },
+  {
+   "key": "Файлы настроек изменились после сохранения. Эти изменения устарели: сохраните их заново или сбросьте.",
+   "ru": "Файлы настроек изменились после сохранения. Эти изменения устарели: сохраните их заново или сбросьте.",
+   "en": "The settings files changed after saving. These changes are outdated: save them again or reset them.",
+   "lt": "Nustatymų failai pasikeitė po išsaugojimo. Šie pakeitimai pasenę: išsaugokite juos iš naujo arba atstatykite.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2320"
+   ]
+  },
+  {
+   "key": "Применение недоступно: на сервере не установлен помощник. Значения можно смотреть и проверять.",
+   "ru": "Применение недоступно: на сервере не установлен помощник. Значения можно смотреть и проверять.",
+   "en": "Applying is unavailable: the helper is not installed on the server. You can view and check the values.",
+   "lt": "Taikymas nepasiekiamas: serveryje neįdiegtas pagalbininkas. Reikšmes galima peržiūrėti ir tikrinti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2321"
+   ]
+  },
+  {
+   "key": "Контракт настроек на сервере не совпадает с этой сборкой. Применение недоступно до обновления сервера.",
+   "ru": "Контракт настроек на сервере не совпадает с этой сборкой. Применение недоступно до обновления сервера.",
+   "en": "The settings contract on the server does not match this build. Applying is unavailable until the server is updated.",
+   "lt": "Serverio nustatymų sutartis nesutampa su šia versija. Taikymas nepasiekiamas, kol nebus atnaujintas serveris.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2322"
+   ]
+  },
+  {
+   "key": "На сервере {0}. Изменения ждут: применить можно, когда все выйдут.",
+   "ru": "На сервере {0}. Изменения ждут: применить можно, когда все выйдут.",
+   "en": "On the server: {0}. Changes are waiting: they can be applied when everyone has left.",
+   "lt": "Serveryje {0}. Pakeitimai laukia: taikyti galima, kai visi išeis.",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2323"
+   ]
+  },
+  {
+   "key": "Сервер уже применяет настройки или перезапускается.",
+   "ru": "Сервер уже применяет настройки или перезапускается.",
+   "en": "The server is already applying settings or restarting.",
+   "lt": "Serveris jau taiko nustatymus arba paleidžiamas iš naujo.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2331"
+   ]
+  },
+  {
+   "key": "Перезапуск недоступен: на сервере не установлен помощник.",
+   "ru": "Перезапуск недоступен: на сервере не установлен помощник.",
+   "en": "Restart unavailable: the helper is not installed on the server.",
+   "lt": "Paleidimas iš naujo nepasiekiamas: serveryje neįdiegtas pagalbininkas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2332"
+   ]
+  },
+  {
+   "key": "Перезапуск недоступен: на сервере {0}. Можно, когда все выйдут.",
+   "ru": "Перезапуск недоступен: на сервере {0}. Можно, когда все выйдут.",
+   "en": "Restart unavailable: on the server {0}. Possible when everyone has left.",
+   "lt": "Paleidimas iš naujo nepasiekiamas: serveryje {0}. Galima, kai visi išeis.",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2333"
+   ]
+  },
+  {
+   "key": "Этот сервер не умеет перезапускаться из лаунчера. Нужно обновить сервер.",
+   "ru": "Этот сервер не умеет перезапускаться из лаунчера. Нужно обновить сервер.",
+   "en": "This server cannot restart from the launcher. The server needs to be updated.",
+   "lt": "Šis serveris negali paleisti iš naujo iš paleidiklio. Reikia atnaujinti serverį.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2334"
+   ]
+  },
+  {
+   "key": "не задано",
+   "ru": "не задано",
+   "en": "not set",
+   "lt": "nenustatyta",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2355",
+    "Client/launcher-ui/src/App.tsx:2383"
+   ]
+  },
+  {
+   "key": "{0} кр",
+   "ru": "{0} кр",
+   "en": "{0} cr",
+   "lt": "{0} Cr",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:236"
+   ]
+  },
+  {
+   "key": "Текущий путь",
+   "ru": "Текущий путь",
+   "en": "Current path",
+   "lt": "Dabartinis kelias",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2364"
+   ]
+  },
+  {
+   "key": "Не задано",
+   "ru": "Не задано",
+   "en": "Not set",
+   "lt": "Nenustatyta",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2365",
+    "Client/launcher-ui/src/App.tsx:2371"
+   ]
+  },
+  {
+   "key": "По умолчанию ({0})",
+   "ru": "По умолчанию ({0})",
+   "en": "Default ({0})",
+   "lt": "Numatytasis ({0})",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2365"
+   ]
+  },
+  {
+   "key": "По умолчанию: {0}",
+   "ru": "По умолчанию: {0}",
+   "en": "Default: {0}",
+   "lt": "Numatyta: {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2371"
+   ]
+  },
+  {
+   "key": "от {0} до {1}",
+   "ru": "от {0} до {1}",
+   "en": "from {0} to {1}",
+   "lt": "nuo {0} iki {1}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2377"
+   ]
+  },
+  {
+   "key": "ждёт применения",
+   "ru": "ждёт применения",
+   "en": "waiting to apply",
+   "lt": "laukia pritaikymo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2381"
+   ]
+  },
+  {
+   "key": "изменено",
+   "ru": "изменено",
+   "en": "changed",
+   "lt": "pakeista",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2381"
+   ]
+  },
+  {
+   "key": " Допустимо: {0}.",
+   "ru": " Допустимо: {0}.",
+   "en": " Allowed: {0}.",
+   "lt": " Leistina: {0}.",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2382"
+   ]
+  },
+  {
+   "key": " По умолчанию: {0}.",
+   "ru": " По умолчанию: {0}.",
+   "en": " Default: {0}.",
+   "lt": " Numatyta: {0}.",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2382"
+   ]
+  },
+  {
+   "key": "Сейчас на сервере:",
+   "ru": "Сейчас на сервере:",
+   "en": "Currently on the server:",
+   "lt": "Dabar serveryje:",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2383"
+   ]
+  },
+  {
+   "key": "Если выбрать значение вместо пути, путь останется только в резервной копии на сервере.",
+   "ru": "Если выбрать значение вместо пути, путь останется только в резервной копии на сервере.",
+   "en": "If you choose a value instead of a path, the path will remain only in the server's backup copy.",
+   "lt": "Jei pasirinksite reikšmę vietoj kelio, kelias liks tik serverio atsarginėje kopijoje.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2384"
+   ]
+  },
+  {
+   "key": "Меняется только на сервере.",
+   "ru": "Меняется только на сервере.",
+   "en": "Changes only on the server.",
+   "lt": "Keičiama tik serveryje.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2385"
+   ]
+  },
+  {
+   "key": "{0} КБ",
+   "ru": "{0} КБ",
+   "en": "{0} KB",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2395"
+   ]
+  },
+  {
+   "key": "{0} МБ",
+   "ru": "{0} МБ",
+   "en": "{0} MB",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2395"
+   ]
+  },
+  {
+   "key": "пакет",
+   "ru": "пакет",
+   "en": "package",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2396"
+   ]
+  },
+  {
+   "key": "пакета",
+   "ru": "пакета",
+   "en": "packages",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2396"
+   ]
+  },
+  {
+   "key": "пакетов",
+   "ru": "пакетов",
+   "en": "packages",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2396"
+   ]
+  },
+  {
+   "key": "Без модов (сток).",
+   "ru": "Без модов (сток).",
+   "en": "No mods (stock).",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2401"
+   ]
+  },
+  {
+   "key": "Моды сервера недоступны",
+   "ru": "Моды сервера недоступны",
+   "en": "Server mods are unavailable",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2433"
+   ]
+  },
+  {
+   "key": "Введите пароль на вкладке «Запуск».",
+   "ru": "Введите пароль на вкладке «Запуск».",
+   "en": "Enter the password on the Starting tab.",
+   "lt": "Įveskite slaptažodį skirtuke „Paleidimas“.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2434",
+    "Client/launcher-ui/src/App.tsx:2626"
+   ]
+  },
+  {
+   "key": "Сервер не принял сохранённый пароль. Введите новый на вкладке «Запуск».",
+   "ru": "Сервер не принял сохранённый пароль. Введите новый на вкладке «Запуск».",
+   "en": "The server rejected the saved password. Enter a new one on the Starting tab.",
+   "lt": "Serveris nepriėmė išsaugoto slaptažodžio. Įveskite naują skirtuke „Paleidimas“.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2435",
+    "Client/launcher-ui/src/App.tsx:2627"
+   ]
+  },
+  {
+   "key": "Сервер не ответил",
+   "ru": "Сервер не ответил",
+   "en": "The server did not respond",
+   "lt": "Serveris neatsakė",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2436",
+    "Client/launcher-ui/src/App.tsx:2631"
+   ]
+  },
+  {
+   "key": "Проверяем пакеты…",
+   "ru": "Проверяем пакеты…",
+   "en": "Checking the packages…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2462"
+   ]
+  },
+  {
+   "key": "Пакет {0} {1} добавлен",
+   "ru": "Пакет {0} {1} добавлен",
+   "en": "Package {0} {1} added",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2466"
+   ]
+  },
+  {
+   "key": "Собираем моды на этом ПК…",
+   "ru": "Собираем моды на этом ПК…",
+   "en": "Building the mods on this PC…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2472"
+   ]
+  },
+  {
+   "key": "Отправляем на сервер…",
+   "ru": "Отправляем на сервер…",
+   "en": "Sending to the server…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2476"
+   ]
+  },
+  {
+   "key": "Отправляем пакет {0} из {1}…",
+   "ru": "Отправляем пакет {0} из {1}…",
+   "en": "Sending package {0} of {1}…",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2479"
+   ]
+  },
+  {
+   "key": "Сохраняем набор в ожидание…",
+   "ru": "Сохраняем набор в ожидание…",
+   "en": "Saving the set as pending…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2482"
+   ]
+  },
+  {
+   "key": "Набор модов ждёт применения",
+   "ru": "Набор модов ждёт применения",
+   "en": "The mod set is waiting to be applied",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2483"
+   ]
+  },
+  {
+   "key": "Отменяем…",
+   "ru": "Отменяем…",
+   "en": "Cancelling…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2485"
+   ]
+  },
+  {
+   "key": "Ожидающий набор отменён",
+   "ru": "Ожидающий набор отменён",
+   "en": "The pending set was cancelled",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2486"
+   ]
+  },
+  {
+   "key": "Применяем…",
+   "ru": "Применяем…",
+   "en": "Applying…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2490"
+   ]
+  },
+  {
+   "key": "Применено, ревизия {0}",
+   "ru": "Применено, ревизия {0}",
+   "en": "Applied, revision {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2494"
+   ]
+  },
+  {
+   "key": "Моды сервера",
+   "ru": "Моды сервера",
+   "en": "Server mods",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2499",
+    "Client/launcher-ui/src/App.tsx:2507"
+   ]
+  },
+  {
+   "key": "Повторить",
+   "ru": "Повторить",
+   "en": "Retry",
+   "lt": "Kartoti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2501",
+    "Client/launcher-ui/src/App.tsx:2562",
+    "Client/launcher-ui/src/App.tsx:2685",
+    "Client/launcher-ui/src/App.tsx:2767",
+    "Client/launcher-ui/src/App.tsx:3059",
+    "Client/launcher-ui/src/App.tsx:3895"
+   ]
+  },
+  {
+   "key": "Читаем моды сервера…",
+   "ru": "Читаем моды сервера…",
+   "en": "Reading the server's mods…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2501"
+   ]
+  },
+  {
+   "key": "Активный набор: ревизия {0}",
+   "ru": "Активный набор: ревизия {0}",
+   "en": "Active set: revision {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2510"
+   ]
+  },
+  {
+   "key": "экспериментальные",
+   "ru": "экспериментальные",
+   "en": "experimental",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2510",
+    "Client/launcher-ui/src/App.tsx:2518"
+   ]
+  },
+  {
+   "key": "{0}, {1}. Игроки получают его сами при «Играть».",
+   "ru": "{0}, {1}. Игроки получают его сами при «Играть».",
+   "en": "{0}, {1}. Players get it automatically when they press Play.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2511"
+   ]
+  },
+  {
+   "key": "Ждёт применения: ревизия {0}",
+   "ru": "Ждёт применения: ревизия {0}",
+   "en": "Waiting to be applied: revision {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2518"
+   ]
+  },
+  {
+   "key": "{0}, {1}.",
+   "ru": "{0}, {1}.",
+   "en": "{0}, {1}.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2519"
+   ]
+  },
+  {
+   "key": "На сервере {0}: применить можно, когда все выйдут.",
+   "ru": "На сервере {0}: применить можно, когда все выйдут.",
+   "en": "{0} on the server: apply when everyone has left.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2520"
+   ]
+  },
+  {
+   "key": "Сервер не перезапускается: моды только визуальные.",
+   "ru": "Сервер не перезапускается: моды только визуальные.",
+   "en": "The server does not restart: the mods are visual only.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2520"
+   ]
+  },
+  {
+   "key": "Отменить",
+   "ru": "Отменить",
+   "en": "Cancel",
+   "lt": "Atšaukti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2523",
+    "Client/launcher-ui/src/App.tsx:2779"
+   ]
+  },
+  {
+   "key": "Применить",
+   "ru": "Применить",
+   "en": "Apply",
+   "lt": "Pritaikyti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2524",
+    "Client/launcher-ui/src/App.tsx:2564",
+    "Client/launcher-ui/src/App.tsx:2747",
+    "Client/launcher-ui/src/App.tsx:2784"
+   ]
+  },
+  {
+   "key": "Пакеты на этом ПК",
+   "ru": "Пакеты на этом ПК",
+   "en": "Packages on this PC",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2531"
+   ]
+  },
+  {
+   "key": "Только визуальные моды (.edomod с texture.replace). Отметьте пакеты нового набора; пустой набор вернёт сервер к стоку.",
+   "ru": "Только визуальные моды (.edomod с texture.replace). Отметьте пакеты нового набора; пустой набор вернёт сервер к стоку.",
+   "en": "Visual mods only (.edomod with texture.replace). Tick the packages of the new set; an empty set returns the server to stock.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2532"
+   ]
+  },
+  {
+   "key": "Добавить .edomod…",
+   "ru": "Добавить .edomod…",
+   "en": "Add .edomod…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2535"
+   ]
+  },
+  {
+   "key": "Пропущен {0}: {1}",
+   "ru": "Пропущен {0}: {1}",
+   "en": "Skipped {0}: {1}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2545"
+   ]
+  },
+  {
+   "key": "Библиотека модов пуста",
+   "ru": "Библиотека модов пуста",
+   "en": "Your mod library is empty",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2546",
+    "Client/launcher-ui/src/App.tsx:4496"
+   ]
+  },
+  {
+   "key": "Новый набор: {0}, {1}",
+   "ru": "Новый набор: {0}, {1}",
+   "en": "New set: {0}, {1}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2550"
+   ]
+  },
+  {
+   "key": "Больше 256 МБ: уменьшите набор.",
+   "ru": "Больше 256 МБ: уменьшите набор.",
+   "en": "Over 256 MB: make the set smaller.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2551"
+   ]
+  },
+  {
+   "key": ", есть экспериментальные (игроки один раз подтвердят)",
+   "ru": ", есть экспериментальные (игроки один раз подтвердят)",
+   "en": ", some are experimental (players confirm once)",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2552"
+   ]
+  },
+  {
+   "key": "Проверено на этом ПК: файлов игры {0}{1}.",
+   "ru": "Проверено на этом ПК: файлов игры {0}{1}.",
+   "en": "Checked on this PC: {0} game files{1}.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2552"
+   ]
+  },
+  {
+   "key": "Сначала «Проверить»: моды соберутся на этом ПК, на сервер ничего не уходит.",
+   "ru": "Сначала «Проверить»: моды соберутся на этом ПК, на сервер ничего не уходит.",
+   "en": "Press «Check» first: the mods are built on this PC, nothing is sent to the server.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2553"
+   ]
+  },
+  {
+   "key": "Проверить",
+   "ru": "Проверить",
+   "en": "Check",
+   "lt": "Patikrinti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2557",
+    "Client/launcher-ui/src/App.tsx:2822",
+    "Client/launcher-ui/src/App.tsx:4233",
+    "Client/launcher-ui/src/App.tsx:4257",
+    "Client/launcher-ui/src/App.tsx:5087"
+   ]
+  },
+  {
+   "key": "Сохранить в ожидание",
+   "ru": "Сохранить в ожидание",
+   "en": "Save as pending",
+   "lt": "Išsaugoti laukimui",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2558",
+    "Client/launcher-ui/src/App.tsx:2780"
+   ]
+  },
+  {
+   "key": "Применить набор модов?",
+   "ru": "Применить набор модов?",
+   "en": "Apply the mod set?",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2564"
+   ]
+  },
+  {
+   "key": "Ревизия {0}: {1}.",
+   "ru": "Ревизия {0}: {1}.",
+   "en": "Revision {0}: {1}.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2565"
+   ]
+  },
+  {
+   "key": "Сервер не перезапускается. Игроки получат новый набор при следующем «Играть».",
+   "ru": "Сервер не перезапускается. Игроки получат новый набор при следующем «Играть».",
+   "en": "The server does not restart. Players get the new set at their next Play.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2566"
+   ]
+  },
+  {
+   "key": "Настройки сервера недоступны",
+   "ru": "Настройки сервера недоступны",
+   "en": "Server settings unavailable",
+   "lt": "Serverio nustatymai nepasiekiami",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2621"
+   ]
+  },
+  {
+   "key": "Сервер не принял пароль",
+   "ru": "Сервер не принял пароль",
+   "en": "The server did not accept the password",
+   "lt": "Serveris nepriėmė slaptažodžio",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2628"
+   ]
+  },
+  {
+   "key": "Слишком много запросов. Повторите через {0} с",
+   "ru": "Слишком много запросов. Повторите через {0} с",
+   "en": "Too many requests. Try again in {0} s",
+   "lt": "Per daug užklausų. Bandykite dar kartą po {0} s",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2638"
+   ]
+  },
+  {
+   "key": "Запрос на перезапуск не дошёл до сервера. Попробуйте ещё раз.",
+   "ru": "Запрос на перезапуск не дошёл до сервера. Попробуйте ещё раз.",
+   "en": "The restart request did not reach the server. Please try again.",
+   "lt": "Užklausa paleisti iš naujo nepasiekė serverio. Bandykite dar kartą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2662"
+   ]
+  },
+  {
+   "key": "Запрос на применение не дошёл до сервера. Изменения ждут, попробуйте ещё раз.",
+   "ru": "Запрос на применение не дошёл до сервера. Изменения ждут, попробуйте ещё раз.",
+   "en": "The apply request did not reach the server. Changes are waiting, please try again.",
+   "lt": "Užklausa pritaikyti nepasiekė serverio. Pakeitimai laukia, bandykite dar kartą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2662"
+   ]
+  },
+  {
+   "key": "Сервер не вернулся после перезапуска и не сообщил результат. Настройки не менялись. Нужна проверка на сервере.",
+   "ru": "Сервер не вернулся после перезапуска и не сообщил результат. Настройки не менялись. Нужна проверка на сервере.",
+   "en": "The server did not come back after the restart and did not report a result. Settings were not changed. Check on the server.",
+   "lt": "Serveris po paleidimo iš naujo negrįžo ir rezultato nepranešė. Nustatymai nepakeisti. Reikia patikrinti serverį.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2675"
+   ]
+  },
+  {
+   "key": "Сервер не сообщил результат. Обновите вкладку позже и проверьте, применились ли настройки.",
+   "ru": "Сервер не сообщил результат. Обновите вкладку позже и проверьте, применились ли настройки.",
+   "en": "The server did not report a result. Refresh this tab later and check whether the settings were applied.",
+   "lt": "Serveris nepranešė rezultato. Vėliau atnaujinkite skirtuką ir patikrinkite, ar nustatymai pritaikyti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2676"
+   ]
+  },
+  {
+   "key": "Читаем настройки сервера…",
+   "ru": "Читаем настройки сервера…",
+   "en": "Reading server settings…",
+   "lt": "Skaitome serverio nustatymus…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2684"
+   ]
+  },
+  {
+   "key": "Изменения сохранены и ждут применения",
+   "ru": "Изменения сохранены и ждут применения",
+   "en": "Changes saved and waiting to be applied",
+   "lt": "Pakeitimai išsaugoti ir laukia pritaikymo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2711"
+   ]
+  },
+  {
+   "key": "Ожидающие изменения сброшены",
+   "ru": "Ожидающие изменения сброшены",
+   "en": "Pending changes discarded",
+   "lt": "Laukiantys pakeitimai atmesti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2716"
+   ]
+  },
+  {
+   "key": "На сервере есть игроки: изменения ждут",
+   "ru": "На сервере есть игроки: изменения ждут",
+   "en": "Players are on the server: changes are waiting",
+   "lt": "Serveryje yra žaidėjų: pakeitimai laukia",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2728"
+   ]
+  },
+  {
+   "key": "Ждут применения: {0}",
+   "ru": "Ждут применения: {0}",
+   "en": "Waiting to apply: {0}",
+   "lt": "Laukia pritaikymo: {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2742"
+   ]
+  },
+  {
+   "key": "Ожидающих изменений нет",
+   "ru": "Ожидающих изменений нет",
+   "en": "No pending changes",
+   "lt": "Laukiančių pakeitimų nėra",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2742"
+   ]
+  },
+  {
+   "key": "Сервер перезапускается только когда никто не играет. Изменения проверяются сразу, а применяются после нажатия «Применить».",
+   "ru": "Сервер перезапускается только когда никто не играет. Изменения проверяются сразу, а применяются после нажатия «Применить».",
+   "en": "The server restarts only when nobody is playing. Changes are checked right away and applied after you press “Apply”.",
+   "lt": "Serveris paleidžiamas iš naujo tik tada, kai niekas nežaidžia. Pakeitimai tikrinami iš karto, o taikomi paspaudus „Pritaikyti“.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2743"
+   ]
+  },
+  {
+   "key": "Сбросить",
+   "ru": "Сбросить",
+   "en": "Reset",
+   "lt": "Atmesti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2746"
+   ]
+  },
+  {
+   "key": "Сначала сохраните изменения",
+   "ru": "Сначала сохраните изменения",
+   "en": "Save the changes first",
+   "lt": "Pirmiausia išsaugokite pakeitimus",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2747"
+   ]
+  },
+  {
+   "key": "Перезапуск сервера",
+   "ru": "Перезапуск сервера",
+   "en": "Server restart",
+   "lt": "Serverio paleidimas iš naujo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2752"
+   ]
+  },
+  {
+   "key": "Перезапуск без изменения настроек. Доступен, только когда никто не играет.",
+   "ru": "Перезапуск без изменения настроек. Доступен, только когда никто не играет.",
+   "en": "Restart without changing settings. Available only when nobody is playing.",
+   "lt": "Paleidimas iš naujo be nustatymų keitimo. Galima tik tada, kai niekas nežaidžia.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2753"
+   ]
+  },
+  {
+   "key": "Перезапустить сервер",
+   "ru": "Перезапустить сервер",
+   "en": "Restart server",
+   "lt": "Paleisti serverį iš naujo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2756"
+   ]
+  },
+  {
+   "key": "Последний перезапуск: сервер поднялся,",
+   "ru": "Последний перезапуск: сервер поднялся,",
+   "en": "Last restart: the server came up,",
+   "lt": "Paskutinis paleidimas iš naujo: serveris pakilo,",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2765"
+   ]
+  },
+  {
+   "key": "Последнее применение: настройки применены,",
+   "ru": "Последнее применение: настройки применены,",
+   "en": "Last apply: settings applied,",
+   "lt": "Paskutinis pritaikymas: nustatymai pritaikyti,",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2766"
+   ]
+  },
+  {
+   "key": "Несохранённых изменений:",
+   "ru": "Несохранённых изменений:",
+   "en": "Unsaved changes:",
+   "lt": "Neišsaugotų pakeitimų:",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2778"
+   ]
+  },
+  {
+   "key": "Применить и перезапустить?",
+   "ru": "Применить и перезапустить?",
+   "en": "Apply and restart?",
+   "lt": "Pritaikyti ir paleisti iš naujo?",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2784"
+   ]
+  },
+  {
+   "key": ". Сервер перезапустится.",
+   "ru": ". Сервер перезапустится.",
+   "en": ". The server will restart.",
+   "lt": ". Serveris bus paleistas iš naujo.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2785"
+   ]
+  },
+  {
+   "key": "Изменений:",
+   "ru": "Изменений:",
+   "en": "Changes:",
+   "lt": "Pakeitimų:",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2785"
+   ]
+  },
+  {
+   "key": "Если сервер не поднимется с новыми настройками, прежние настройки вернутся сами.",
+   "ru": "Если сервер не поднимется с новыми настройками, прежние настройки вернутся сами.",
+   "en": "If the server does not come up with the new settings, the previous settings will be restored automatically.",
+   "lt": "Jei serveris su naujais nustatymais nepakils, grįš ankstesni nustatymai automatiškai.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2786"
+   ]
+  },
+  {
+   "key": "Перезапустить",
+   "ru": "Перезапустить",
+   "en": "Restart",
+   "lt": "Paleisti iš naujo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2790",
+    "Client/launcher-ui/src/App.tsx:4456"
+   ]
+  },
+  {
+   "key": "Перезапустить сервер?",
+   "ru": "Перезапустить сервер?",
+   "en": "Restart the server?",
+   "lt": "Paleisti serverį iš naujo?",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2790"
+   ]
+  },
+  {
+   "key": "Сервер перезапустится. Настройки не изменятся.",
+   "ru": "Сервер перезапустится. Настройки не изменятся.",
+   "en": "The server will restart. Settings will not change.",
+   "lt": "Serveris bus paleistas iš naujo. Nustatymai nepasikeis.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2791"
+   ]
+  },
+  {
+   "key": "{0}Если сервер не поднимется, откатывать будет нечего: вкладка об этом скажет, и понадобится проверка на сервере.",
+   "ru": "{0}Если сервер не поднимется, откатывать будет нечего: вкладка об этом скажет, и понадобится проверка на сервере.",
+   "en": "{0}If the server does not come up, there will be nothing to roll back: this tab will say so, and a check on the server will be needed.",
+   "lt": "{0}Jei serveris nepakils, atšaukti nebus ko: skirtukas tai parodys ir reikės patikrinti serverį.",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2792"
+   ]
+  },
+  {
+   "key": "Ожидающие изменения ({0}) не применятся и останутся в ожидании. ",
+   "ru": "Ожидающие изменения ({0}) не применятся и останутся в ожидании. ",
+   "en": "Pending changes ({0}) will not be applied and will stay pending. ",
+   "lt": "Laukiantys pakeitimai ({0}) nebus pritaikyti ir liks laukiantys. ",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2792"
+   ]
+  },
+  {
+   "key": "Сохранение пилота",
+   "ru": "Сохранение пилота",
+   "en": "Pilot save",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2821"
+   ]
+  },
+  {
+   "key": "Ищем журналы игры…",
+   "ru": "Ищем журналы игры…",
+   "en": "Looking for the game journals…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2825"
+   ]
+  },
+  {
+   "key": "Режим разработчика: проверка сохранения выключена (сборка разработчика).",
+   "ru": "Режим разработчика: проверка сохранения выключена (сборка разработчика).",
+   "en": "Developer override: the save check is off (developer build).",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2828"
+   ]
+  },
+  {
+   "key": "Статус",
+   "ru": "Статус",
+   "en": "Status",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2832"
+   ]
+  },
+  {
+   "key": "Найдено",
+   "ru": "Найдено",
+   "en": "Found",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2833"
+   ]
+  },
+  {
+   "key": "Не найдено",
+   "ru": "Не найдено",
+   "en": "Not found",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2833"
+   ]
+  },
+  {
+   "key": "Командир",
+   "ru": "Командир",
+   "en": "Commander",
+   "lt": "Komandyras",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2834",
+    "Client/launcher-ui/src/App.tsx:3557",
+    "Client/launcher-ui/src/App.tsx:4010",
+    "Client/launcher-ui/src/App.tsx:4059"
+   ]
+  },
+  {
+   "key": "Журналов",
+   "ru": "Журналов",
+   "en": "Journals",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2835"
+   ]
+  },
+  {
+   "key": "последний {0}",
+   "ru": "последний {0}",
+   "en": "newest {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2835"
+   ]
+  },
+  {
+   "key": "Папка",
+   "ru": "Папка",
+   "en": "Folder",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2836"
+   ]
+  },
+  {
+   "key": "· по умолчанию",
+   "ru": "· по умолчанию",
+   "en": "· default",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2837"
+   ]
+  },
+  {
+   "key": "Папка журналов игры",
+   "ru": "Папка журналов игры",
+   "en": "Game journals folder",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2844"
+   ]
+  },
+  {
+   "key": "Сохранить папку",
+   "ru": "Сохранить папку",
+   "en": "Save folder",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2849"
+   ]
+  },
+  {
+   "key": "Отмена",
+   "ru": "Отмена",
+   "en": "Cancel",
+   "lt": "Atšaukti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2850",
+    "Client/launcher-ui/src/App.tsx:3013",
+    "Client/launcher-ui/src/App.tsx:3056",
+    "Client/launcher-ui/src/App.tsx:3491",
+    "Client/launcher-ui/src/App.tsx:3517",
+    "Client/launcher-ui/src/App.tsx:3537"
+   ]
+  },
+  {
+   "key": "Указать папку…",
+   "ru": "Указать папку…",
+   "en": "Choose folder…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2855"
+   ]
+  },
+  {
+   "key": "Папка по умолчанию",
+   "ru": "Папка по умолчанию",
+   "en": "Default folder",
+   "lt": "Numatytasis aplankas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2856",
+    "Client/launcher-ui/src/App.tsx:4025"
+   ]
+  },
+  {
+   "key": "Лаунчер только читает журналы официальной игры и ничего в этой папке не меняет. Имя командира показывается только здесь.",
+   "ru": "Лаунчер только читает журналы официальной игры и ничего в этой папке не меняет. Имя командира показывается только здесь.",
+   "en": "The launcher only reads the official game's journals and never changes this folder. The commander name is shown only here.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2859"
+   ]
+  },
+  {
+   "key": "Изменить профиль",
+   "ru": "Изменить профиль",
+   "en": "Edit profile",
+   "lt": "Keisti profilį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2881",
+    "Client/launcher-ui/src/App.tsx:3455"
+   ]
+  },
+  {
+   "key": "Дублировать",
+   "ru": "Дублировать",
+   "en": "Duplicate",
+   "lt": "Dubliuoti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2882"
+   ]
+  },
+  {
+   "key": "Открыть папку сборки",
+   "ru": "Открыть папку сборки",
+   "en": "Open build folder",
+   "lt": "Atidaryti surinkimo aplanką",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2883"
+   ]
+  },
+  {
+   "key": "Удалить",
+   "ru": "Удалить",
+   "en": "Delete",
+   "lt": "Ištrinti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2885",
+    "Client/launcher-ui/src/App.tsx:5196"
+   ]
+  },
+  {
+   "key": "Офлайн",
+   "ru": "Офлайн",
+   "en": "Offline",
+   "lt": "Neprisijungęs",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2891",
+    "Client/launcher-ui/src/App.tsx:3465",
+    "Client/launcher-ui/src/App.tsx:3477"
+   ]
+  },
+  {
+   "key": "Тип",
+   "ru": "Тип",
+   "en": "Type",
+   "lt": "Tipas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2891",
+    "Client/launcher-ui/src/App.tsx:3463"
+   ]
+  },
+  {
+   "key": "Удалённое соло",
+   "ru": "Удалённое соло",
+   "en": "Remote solo",
+   "lt": "Nuotolinis solo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2891",
+    "Client/launcher-ui/src/App.tsx:3465"
+   ]
+  },
+  {
+   "key": "Язык игры",
+   "ru": "Язык игры",
+   "en": "Game language",
+   "lt": "Žaidimo kalba",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2893",
+    "Client/launcher-ui/src/App.tsx:2897",
+    "Client/launcher-ui/src/App.tsx:3440"
+   ]
+  },
+  {
+   "key": "Один пилот — один язык: он общий для всех серверов этого пилота и применяется при следующем запуске игры.",
+   "ru": "Один пилот — один язык: он общий для всех серверов этого пилота и применяется при следующем запуске игры.",
+   "en": "One pilot, one language: it is shared by all servers of this pilot and applies at the next game launch.",
+   "lt": "Vienas pilotas — viena kalba: ji bendra visiems to piloto serveriams ir taikoma kitą kartą paleidus žaidimą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2895"
+   ]
+  },
+  {
+   "key": "Отпечаток",
+   "ru": "Отпечаток",
+   "en": "Fingerprint",
+   "lt": "Atspaudas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2906",
+    "Client/launcher-ui/src/App.tsx:4006"
+   ]
+  },
+  {
+   "key": "Рабочая папка",
+   "ru": "Рабочая папка",
+   "en": "Working folder",
+   "lt": "Darbo aplankas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2910",
+    "Client/launcher-ui/src/App.tsx:3478"
+   ]
+  },
+  {
+   "key": "Аккаунт",
+   "ru": "Аккаунт",
+   "en": "Account",
+   "lt": "Paskyra",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2911",
+    "Client/launcher-ui/src/App.tsx:3557"
+   ]
+  },
+  {
+   "key": "Клиент EDO",
+   "ru": "Клиент EDO",
+   "en": "EDO client",
+   "lt": "EDO klientas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2919"
+   ]
+  },
+  {
+   "key": "Сервер видит командира в игре. Закройте игру полностью и попробуйте снова через минуту.",
+   "ru": "Сервер видит командира в игре. Закройте игру полностью и попробуйте снова через минуту.",
+   "en": "The server sees the commander in the game. Close the game completely and try again in a minute.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2937"
+   ]
+  },
+  {
+   "key": "На сервере нет сохранения этого командира — переносить нечего.",
+   "ru": "На сервере нет сохранения этого командира — переносить нечего.",
+   "en": "The server has no save for this commander, so there is nothing to move.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2938"
+   ]
+  },
+  {
+   "key": "Сервер не нашёл подходящей станции. Ничего не изменено. Напишите владельцу сервера.",
+   "ru": "Сервер не нашёл подходящей станции. Ничего не изменено. Напишите владельцу сервера.",
+   "en": "The server found no suitable station. Nothing was changed. Contact the server owner.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2939"
+   ]
+  },
+  {
+   "key": "Во флоте нет места для нового Sidewinder (128 кораблей). Ничего не изменено. Продайте корабль или напишите владельцу сервера.",
+   "ru": "Во флоте нет места для нового Sidewinder (128 кораблей). Ничего не изменено. Продайте корабль или напишите владельцу сервера.",
+   "en": "The fleet has no room for a new Sidewinder (128 ships). Nothing was changed. Sell a ship or contact the server owner.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2940"
+   ]
+  },
+  {
+   "key": "Запрос ушёл без номера. Ничего не изменено. Закройте окно и откройте аварийный режим заново.",
+   "ru": "Запрос ушёл без номера. Ничего не изменено. Закройте окно и откройте аварийный режим заново.",
+   "en": "The request was sent without its number. Nothing was changed. Close this window and open alarm mode again.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2941"
+   ]
+  },
+  {
+   "key": "Сервер отказался: новое сохранение не прошло проверку. Ничего не изменено. Напишите владельцу сервера.",
+   "ru": "Сервер отказался: новое сохранение не прошло проверку. Ничего не изменено. Напишите владельцу сервера.",
+   "en": "The server refused: the new save failed its check. Nothing was changed. Contact the server owner.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2942"
+   ]
+  },
+  {
+   "key": "На этом сервере аварийного режима нет.",
+   "ru": "На этом сервере аварийного режима нет.",
+   "en": "This server has no alarm mode.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2943"
+   ]
+  },
+  {
+   "key": "Нужен пароль: введите его в карточке «Вход».",
+   "ru": "Нужен пароль: введите его в карточке «Вход».",
+   "en": "A password is needed: enter it in the Sign-in card.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2944",
+    "Client/launcher-ui/src/App.tsx:2994"
+   ]
+  },
+  {
+   "key": "Сервер не принял сохранённый пароль. Введите новый в карточке «Вход».",
+   "ru": "Сервер не принял сохранённый пароль. Введите новый в карточке «Вход».",
+   "en": "The server rejected the saved password. Enter a new one in the Sign-in card.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2945"
+   ]
+  },
+  {
+   "key": "Сервер не принял пароль.",
+   "ru": "Сервер не принял пароль.",
+   "en": "The server rejected the password.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2946"
+   ]
+  },
+  {
+   "key": "Сервер просит подождать. Попробуйте через минуту.",
+   "ru": "Сервер просит подождать. Попробуйте через минуту.",
+   "en": "The server asks you to wait. Try again in a minute.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2947"
+   ]
+  },
+  {
+   "key": "Сервер не отвечает.",
+   "ru": "Сервер не отвечает.",
+   "en": "The server does not respond.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2948"
+   ]
+  },
+  {
+   "key": "Сервер не понял запрос. Обновите лаунчер.",
+   "ru": "Сервер не понял запрос. Обновите лаунчер.",
+   "en": "The server did not understand the request. Update the launcher.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2949"
+   ]
+  },
+  {
+   "key": "Ошибка на сервере.",
+   "ru": "Ошибка на сервере.",
+   "en": "Server error.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2950"
+   ]
+  },
+  {
+   "key": "Сначала закройте игру: аварийный режим работает только при закрытой игре.",
+   "ru": "Сначала закройте игру: аварийный режим работает только при закрытой игре.",
+   "en": "Close the game first: alarm mode works only while the game is closed.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2956"
+   ]
+  },
+  {
+   "key": "Дождитесь конца проверки или запуска.",
+   "ru": "Дождитесь конца проверки или запуска.",
+   "en": "Wait until the check or the start finishes.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2957"
+   ]
+  },
+  {
+   "key": "Сервер видит командира в игре. Закройте игру полностью; если она уже закрыта, подождите минуту.",
+   "ru": "Сервер видит командира в игре. Закройте игру полностью; если она уже закрыта, подождите минуту.",
+   "en": "The server sees the commander in the game. Close the game completely; if it is already closed, wait a minute.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2958"
+   ]
+  },
+  {
+   "key": "Похоже, командир застрял",
+   "ru": "Похоже, командир застрял",
+   "en": "Your commander seems stuck",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2969"
+   ]
+  },
+  {
+   "key": "Игра {0} раза подряд не дошла до входа в мир. Аварийный режим перенесёт командира на ближайшую надёжную станцию — только после вашего подтверждения.",
+   "ru": "Игра {0} раза подряд не дошла до входа в мир. Аварийный режим перенесёт командира на ближайшую надёжную станцию — только после вашего подтверждения.",
+   "en": "The game failed to enter the world {0} times in a row. Alarm mode moves your commander to the nearest reliable station, only after you confirm.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2970"
+   ]
+  },
+  {
+   "key": "Аварийный режим…",
+   "ru": "Аварийный режим…",
+   "en": "Alarm mode…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2973",
+    "Client/launcher-ui/src/App.tsx:2996"
+   ]
+  },
+  {
+   "key": "Не сейчас",
+   "ru": "Не сейчас",
+   "en": "Not now",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2974"
+   ]
+  },
+  {
+   "key": "Аварийный режим",
+   "ru": "Аварийный режим",
+   "en": "Alarm mode",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2987",
+    "Client/launcher-ui/src/App.tsx:3068",
+    "Client/launcher-ui/src/App.tsx:5096"
+   ]
+  },
+  {
+   "key": "Предлагается",
+   "ru": "Предлагается",
+   "en": "Suggested",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2988"
+   ]
+  },
+  {
+   "key": "Если игра не загружается или всё время вылетает: все миссии снимаются без штрафа, командир оказывается на ближайшей надёжной станции в бесплатном Sidewinder, ваш корабль ждёт там в хранилище.",
+   "ru": "Если игра не загружается или всё время вылетает: все миссии снимаются без штрафа, командир оказывается на ближайшей надёжной станции в бесплатном Sidewinder, ваш корабль ждёт там в хранилище.",
+   "en": "If the game does not load or keeps crashing: all missions are removed without penalty, the commander is put at the nearest reliable station in a free Sidewinder, and your ship waits there in storage.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2991"
+   ]
+  },
+  {
+   "key": "Последний перенос: {0}, {1}",
+   "ru": "Последний перенос: {0}, {1}",
+   "en": "Last rescue: {0}, {1}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2992"
+   ]
+  },
+  {
+   "key": "По умолчанию",
+   "ru": "По умолчанию",
+   "en": "Default",
+   "lt": "Numatytasis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:300"
+   ]
+  },
+  {
+   "key": "Сервер готовит план…",
+   "ru": "Сервер готовит план…",
+   "en": "The server is preparing the plan…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3012"
+   ]
+  },
+  {
+   "key": "План не получен",
+   "ru": "План не получен",
+   "en": "No plan received",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3016"
+   ]
+  },
+  {
+   "key": "Русский",
+   "ru": "Русский",
+   "en": "Russian",
+   "lt": "Rusų",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:302",
+    "Client/launcher-ui/src/App.tsx:2874"
+   ]
+  },
+  {
+   "key": ", в Sidewinder. Можно запускать игру.",
+   "ru": ", в Sidewinder. Можно запускать игру.",
+   "en": ", in a Sidewinder. You can start the game.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3021"
+   ]
+  },
+  {
+   "key": "Командир на станции",
+   "ru": "Командир на станции",
+   "en": "The commander is at",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3021"
+   ]
+  },
+  {
+   "key": "в системе",
+   "ru": "в системе",
+   "en": "in",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3021"
+   ]
+  },
+  {
+   "key": "Сервер уже выполнил этот запрос раньше — повтор ничего не изменил.",
+   "ru": "Сервер уже выполнил этот запрос раньше — повтор ничего не изменил.",
+   "en": "The server had already carried out this request; the repeat changed nothing.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3022"
+   ]
+  },
+  {
+   "key": "Резервная копия сохранения на сервере: {0}",
+   "ru": "Резервная копия сохранения на сервере: {0}",
+   "en": "Save backup on the server: {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3023"
+   ]
+  },
+  {
+   "key": "Готово",
+   "ru": "Готово",
+   "en": "Done",
+   "lt": "Atlikta",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3025",
+    "Client/launcher-ui/src/App.tsx:3125",
+    "Client/launcher-ui/src/App.tsx:4063",
+    "Client/launcher-ui/src/App.tsx:4433"
+   ]
+  },
+  {
+   "key": "груз миссий {0} т",
+   "ru": "груз миссий {0} т",
+   "en": "mission cargo {0} t",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3029"
+   ]
+  },
+  {
+   "key": "пассажиры: {0}",
+   "ru": "пассажиры: {0}",
+   "en": "passengers: {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3030"
+   ]
+  },
+  {
+   "key": "предметы миссий: {0}",
+   "ru": "предметы миссий: {0}",
+   "en": "mission items: {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3031"
+   ]
+  },
+  {
+   "key": " · {0} св. лет",
+   "ru": " · {0} св. лет",
+   "en": " · {0} ly",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3036"
+   ]
+  },
+  {
+   "key": "Куда:",
+   "ru": "Куда:",
+   "en": "Destination:",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3036"
+   ]
+  },
+  {
+   "key": "Активных миссий нет.",
+   "ru": "Активных миссий нет.",
+   "en": "No active missions.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3037"
+   ]
+  },
+  {
+   "key": "Снимаются все миссии ({0}) — без штрафа и без потери репутации.",
+   "ru": "Снимаются все миссии ({0}) — без штрафа и без потери репутации.",
+   "en": "All missions ({0}) are removed, with no fine and no reputation loss.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3037"
+   ]
+  },
+  {
+   "key": "Вместе с ними уходят: {0}.",
+   "ru": "Вместе с ними уходят: {0}.",
+   "en": "Removed with them: {0}.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3038"
+   ]
+  },
+  {
+   "key": "Остаются долг банка и вызовы в суд ({0}): их снять нельзя.",
+   "ru": "Остаются долг банка и вызовы в суд ({0}): их снять нельзя.",
+   "en": "Bank debt and court summons ({0}) stay: they cannot be removed.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3039"
+   ]
+  },
+  {
+   "key": "Ваш {0} отправится в хранилище этой станции, его груз ({1} т) сохранится.",
+   "ru": "Ваш {0} отправится в хранилище этой станции, его груз ({1} т) сохранится.",
+   "en": "Your {0} goes into storage at this station; its cargo ({1} t) is kept.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3041"
+   ]
+  },
+  {
+   "key": "Ваш {0} отправится в хранилище этой станции.",
+   "ru": "Ваш {0} отправится в хранилище этой станции.",
+   "en": "Your {0} goes into storage at this station.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3041"
+   ]
+  },
+  {
+   "key": "Ваш корабль останется где был (он уничтожен или арестован).",
+   "ru": "Ваш корабль останется где был (он уничтожен или арестован).",
+   "en": "Your ship stays where it is (it is destroyed or impounded).",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3042"
+   ]
+  },
+  {
+   "key": "Вы получите бесплатный Sidewinder, пристыкованный там.",
+   "ru": "Вы получите бесплатный Sidewinder, пристыкованный там.",
+   "en": "You get a free Sidewinder, docked there.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3043"
+   ]
+  },
+  {
+   "key": "Перед изменением сервер сделает резервную копию сохранения.",
+   "ru": "Перед изменением сервер сделает резервную копию сохранения.",
+   "en": "The server backs up your save before changing anything.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3044"
+   ]
+  },
+  {
+   "key": "Неизвестно, выполнен ли перенос",
+   "ru": "Неизвестно, выполнен ли перенос",
+   "en": "Unknown whether the rescue was carried out",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3049"
+   ]
+  },
+  {
+   "key": "Перенос не выполнен",
+   "ru": "Перенос не выполнен",
+   "en": "The rescue was not carried out",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3049"
+   ]
+  },
+  {
+   "key": "«Повторить» отправит тот же запрос: сервер не выполнит его дважды.",
+   "ru": "«Повторить» отправит тот же запрос: сервер не выполнит его дважды.",
+   "en": "“Retry” sends the same request: the server never carries it out twice.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3050"
+   ]
+  },
+  {
+   "key": "Перенести командира",
+   "ru": "Перенести командира",
+   "en": "Move the commander",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3059"
+   ]
+  },
+  {
+   "key": "Переносим…",
+   "ru": "Переносим…",
+   "en": "Moving…",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3059"
+   ]
+  },
+  {
+   "key": "Командир перенесён",
+   "ru": "Командир перенесён",
+   "en": "Commander moved",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3068"
+   ]
+  },
+  {
+   "key": "Ничего не изменится, пока вы не нажмёте «Перенести командира».",
+   "ru": "Ничего не изменится, пока вы не нажмёте «Перенести командира».",
+   "en": "Nothing changes until you press “Move the commander”.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3069"
+   ]
+  },
+  {
+   "key": "Ошибка",
+   "ru": "Ошибка",
+   "en": "Error",
+   "lt": "Klaida",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3126"
+   ]
+  },
+  {
+   "key": "Шаг {0} из {1}",
+   "ru": "Шаг {0} из {1}",
+   "en": "Step {0} of {1}",
+   "lt": "Žingsnis {0} iš {1}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3127"
+   ]
+  },
+  {
+   "key": "из",
+   "ru": "из",
+   "en": "of",
+   "lt": "iš",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3128",
+    "Client/launcher-ui/src/App.tsx:3154"
+   ]
+  },
+  {
+   "key": "«Играть» сам проверит файлы, войдёт на сервер и запустит игру. «Проверить» — только проверка.",
+   "ru": "«Играть» сам проверит файлы, войдёт на сервер и запустит игру. «Проверить» — только проверка.",
+   "en": "“Play” will check the files itself, sign in to the server and start the game. “Check” is only a check.",
+   "lt": "„Žaisti“ pats patikrins failus, prisijungs prie serverio ir paleis žaidimą. „Tikrinti“ — tik patikrinimas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3137"
+   ]
+  },
+  {
+   "key": "«Играть» сам проверит файлы и запустит игру. «Проверить» — только проверка.",
+   "ru": "«Играть» сам проверит файлы и запустит игру. «Проверить» — только проверка.",
+   "en": "“Play” will check the files itself and start the game. “Check” is only a check.",
+   "lt": "„Žaisti“ pats patikrins failus ir paleis žaidimą. „Tikrinti“ — tik patikrinimas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3138"
+   ]
+  },
+  {
+   "key": "Офлайн-игра",
+   "ru": "Офлайн-игра",
+   "en": "Offline game",
+   "lt": "Žaidimas neprisijungus",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:314",
+    "Client/launcher-ui/src/App.tsx:2014"
+   ]
+  },
+  {
+   "key": "Подробная проверка",
+   "ru": "Подробная проверка",
+   "en": "Detailed check",
+   "lt": "Išsamus patikrinimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3160"
+   ]
+  },
+  {
+   "key": "Живой сервер",
+   "ru": "Живой сервер",
+   "en": "Live server",
+   "lt": "Gyvas serveris",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:317"
+   ]
+  },
+  {
+   "key": "Живой сервер · 48081",
+   "ru": "Живой сервер · 48081",
+   "en": "Live server · 48081",
+   "lt": "Gyvas serveris · 48081",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:317"
+   ]
+  },
+  {
+   "key": "Тестовый сервер",
+   "ru": "Тестовый сервер",
+   "en": "Test server",
+   "lt": "Testinis serveris",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:318"
+   ]
+  },
+  {
+   "key": "Тестовый сервер · 48091",
+   "ru": "Тестовый сервер · 48091",
+   "en": "Test server · 48091",
+   "lt": "Testinis serveris · 48091",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:318"
+   ]
+  },
+  {
+   "key": "Шаг «",
+   "ru": "Шаг «",
+   "en": "Step “",
+   "lt": "Žingsnis „",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3181"
+   ]
+  },
+  {
+   "key": "Исправьте и нажмите «Играть» ещё раз — подробности в журнале.",
+   "ru": "Исправьте и нажмите «Играть» ещё раз — подробности в журнале.",
+   "en": "Fix it and press “Play” again — details are in the log.",
+   "lt": "Ištaisykite ir dar kartą paspauskite „Žaisti“ — išsamiau žurnale.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3182"
+   ]
+  },
+  {
+   "key": "Открыть журнал",
+   "ru": "Открыть журнал",
+   "en": "Open the log",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3185"
+   ]
+  },
+  {
+   "key": "Сервер {0}{1}",
+   "ru": "Сервер {0}{1}",
+   "en": "Server {0}{1}",
+   "lt": "Serveris {0}{1}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:319"
+   ]
+  },
+  {
+   "key": "Проверка не пройдена",
+   "ru": "Проверка не пройдена",
+   "en": "Check failed",
+   "lt": "Patikrinimas nepavyko",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3194"
+   ]
+  },
+  {
+   "key": "Журнал скопирован",
+   "ru": "Журнал скопирован",
+   "en": "Log copied",
+   "lt": "Žurnalas nukopijuotas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3217"
+   ]
+  },
+  {
+   "key": "Не удалось скопировать журнал",
+   "ru": "Не удалось скопировать журнал",
+   "en": "Could not copy the log",
+   "lt": "Nepavyko nukopijuoti žurnalo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3217"
+   ]
+  },
+  {
+   "key": "Журнал",
+   "ru": "Журнал",
+   "en": "Log",
+   "lt": "Žurnalas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3220",
+    "Client/launcher-ui/src/App.tsx:3223",
+    "Client/launcher-ui/src/App.tsx:3282"
+   ]
+  },
+  {
+   "key": "строк",
+   "ru": "строк",
+   "en": "lines",
+   "lt": "eilučių",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3224"
+   ]
+  },
+  {
+   "key": "строка",
+   "ru": "строка",
+   "en": "line",
+   "lt": "eilutė",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3224"
+   ]
+  },
+  {
+   "key": "строки",
+   "ru": "строки",
+   "en": "lines",
+   "lt": "eilutės",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3224"
+   ]
+  },
+  {
+   "key": "Копировать",
+   "ru": "Копировать",
+   "en": "Copy",
+   "lt": "Kopijuoti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3226"
+   ]
+  },
+  {
+   "key": "Скрыть журнал",
+   "ru": "Скрыть журнал",
+   "en": "Hide log",
+   "lt": "Slėpti žurnalą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3227"
+   ]
+  },
+  {
+   "key": "Журнал пуст. Строки появятся после «Играть» или «Проверить».",
+   "ru": "Журнал пуст. Строки появятся после «Играть» или «Проверить».",
+   "en": "The log is empty. Lines will appear after “Play” or “Check”.",
+   "lt": "Žurnalas tuščias. Eilutės atsiras po „Žaisti“ arba „Tikrinti“.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3231"
+   ]
+  },
+  {
+   "key": "Неизвестная ошибка",
+   "ru": "Неизвестная ошибка",
+   "en": "Unknown error",
+   "lt": "Nežinoma klaida",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:326",
+    "Client/launcher-ui/src/App.tsx:329",
+    "Client/launcher-ui/src/App.tsx:3650"
+   ]
+  },
+  {
+   "key": "Интерфейс",
+   "ru": "Интерфейс",
+   "en": "Interface",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3277"
+   ]
+  },
+  {
+   "key": "Язык интерфейса EDO",
+   "ru": "Язык интерфейса EDO",
+   "en": "EDO interface language",
+   "lt": "EDO sąsajos kalba",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3278"
+   ]
+  },
+  {
+   "key": "Язык интерфейса EDO: лаунчер, терминал в игре и тексты сервера в нём. «Авто»: лаунчер на языке Windows (русский, иначе английский), терминал на языке игры. Терминал переключится при следующем запуске игры.",
+   "ru": "Язык интерфейса EDO: лаунчер, терминал в игре и тексты сервера в нём. «Авто»: лаунчер на языке Windows (русский, иначе английский), терминал на языке игры. Терминал переключится при следующем запуске игры.",
+   "en": "",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3279"
+   ]
+  },
+  {
+   "key": "Язык: авто",
+   "ru": "Язык: авто",
+   "en": "Language: auto",
+   "lt": "Kalba: auto",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3280"
+   ]
+  },
+  {
+   "key": "Введите имя",
+   "ru": "Введите имя",
+   "en": "Enter a name",
+   "lt": "Įveskite pavadinimą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3346"
+   ]
+  },
+  {
+   "key": "Не длиннее 64 символов",
+   "ru": "Не длиннее 64 символов",
+   "en": "No longer than 64 characters",
+   "lt": "Ne ilgiau kaip 64 simboliai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3347"
+   ]
+  },
+  {
+   "key": "Профиль с таким именем уже есть",
+   "ru": "Профиль с таким именем уже есть",
+   "en": "A profile with this name already exists",
+   "lt": "Profilis tokiu pavadinimu jau yra",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3348"
+   ]
+  },
+  {
+   "key": "Введите адрес сервера",
+   "ru": "Введите адрес сервера",
+   "en": "Enter the server address",
+   "lt": "Įveskite serverio adresą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3351",
+    "Client/launcher-ui/src/App.tsx:3613"
+   ]
+  },
+  {
+   "key": "Адрес должен начинаться с https://",
+   "ru": "Адрес должен начинаться с https://",
+   "en": "The address must start with https://",
+   "lt": "Adresas turi prasidėti https://",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3352",
+    "Client/launcher-ui/src/App.tsx:3614"
+   ]
+  },
+  {
+   "key": "Адрес не распознан",
+   "ru": "Адрес не распознан",
+   "en": "Address not recognized",
+   "lt": "Adresas neatpažintas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3353",
+    "Client/launcher-ui/src/App.tsx:3615"
+   ]
+  },
+  {
+   "key": "Введите отпечаток сертификата",
+   "ru": "Введите отпечаток сертификата",
+   "en": "Enter the certificate fingerprint",
+   "lt": "Įveskite sertifikato atspaudą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3355"
+   ]
+  },
+  {
+   "key": "Нужно 64 шестнадцатеричных символа, сейчас {0}",
+   "ru": "Нужно 64 шестнадцатеричных символа, сейчас {0}",
+   "en": "64 hexadecimal characters needed, now {0}",
+   "lt": "Reikia 64 šešioliktainių simbolių, dabar {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3356",
+    "Client/launcher-ui/src/App.tsx:3617"
+   ]
+  },
+  {
+   "key": "Введите почту",
+   "ru": "Введите почту",
+   "en": "Enter the email",
+   "lt": "Įveskite el. paštą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3358",
+    "Client/launcher-ui/src/App.tsx:3627"
+   ]
+  },
+  {
+   "key": "Почта не распознана",
+   "ru": "Почта не распознана",
+   "en": "Email not recognized",
+   "lt": "El. paštas neatpažintas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3359"
+   ]
+  },
+  {
+   "key": "Укажите рабочую папку",
+   "ru": "Укажите рабочую папку",
+   "en": "Specify the working folder",
+   "lt": "Nurodykite darbo aplanką",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3361"
+   ]
+  },
+  {
+   "key": "Нужен полный путь, например D:\\EDO\\workspace",
+   "ru": "Нужен полный путь, например D:\\EDO\\workspace",
+   "en": "A full path is needed, for example D:\\EDO\\workspace",
+   "lt": "Reikia pilno kelio, pavyzdžiui D:\\\\EDO\\\\workspace",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3362"
+   ]
+  },
+  {
+   "key": "Введите ID аккаунта",
+   "ru": "Введите ID аккаунта",
+   "en": "Enter the account ID",
+   "lt": "Įveskite paskyros ID",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3363"
+   ]
+  },
+  {
+   "key": "Только латиница, цифры, точка, дефис и подчёркивание",
+   "ru": "Только латиница, цифры, точка, дефис и подчёркивание",
+   "en": "Latin letters, digits, dot, hyphen and underscore only",
+   "lt": "Tik lotyniškos raidės, skaitmenys, taškas, brūkšnys ir pabraukimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3364"
+   ]
+  },
+  {
+   "key": "Укажите папку сборки",
+   "ru": "Укажите папку сборки",
+   "en": "Specify the build folder",
+   "lt": "Nurodykite surinkimo aplanką",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3366"
+   ]
+  },
+  {
+   "key": "Нужен полный путь, например D:\\EDO\\builds\\rs76",
+   "ru": "Нужен полный путь, например D:\\EDO\\builds\\rs76",
+   "en": "A full path is needed, for example D:\\EDO\\builds\\rs76",
+   "lt": "Reikia pilno kelio, pavyzdžiui D:\\\\EDO\\\\builds\\\\rs76",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3367"
+   ]
+  },
+  {
+   "key": "Укажите путь к EliteDangerous64.exe",
+   "ru": "Укажите путь к EliteDangerous64.exe",
+   "en": "Specify the path to EliteDangerous64.exe",
+   "lt": "Nurodykite kelią iki EliteDangerous64.exe",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3368"
+   ]
+  },
+  {
+   "key": "Нужен полный путь к файлу .exe",
+   "ru": "Нужен полный путь к файлу .exe",
+   "en": "A full path to the .exe file is needed",
+   "lt": "Reikia pilno kelio iki .exe failo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3369"
+   ]
+  },
+  {
+   "key": "Профиль появится в списке вверху",
+   "ru": "Профиль появится в списке вверху",
+   "en": "The profile will appear in the list at the top",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3456"
+   ]
+  },
+  {
+   "key": "Имя",
+   "ru": "Имя",
+   "en": "Name",
+   "lt": "Pavadinimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3461"
+   ]
+  },
+  {
+   "key": "Например, EDO remote RU",
+   "ru": "Например, EDO remote RU",
+   "en": "For example, EDO remote RU",
+   "lt": "Pavyzdžiui, EDO remote RU",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3461"
+   ]
+  },
+  {
+   "key": "Тип профиля",
+   "ru": "Тип профиля",
+   "en": "Profile type",
+   "lt": "Profilio tipas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3464"
+   ]
+  },
+  {
+   "key": "https://сервер:48081/game/",
+   "ru": "https://сервер:48081/game/",
+   "en": "https://server:48081/game/",
+   "lt": "https://serveris:48081/game/",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3470"
+   ]
+  },
+  {
+   "key": "Адрес сервера (HTTPS)",
+   "ru": "Адрес сервера (HTTPS)",
+   "en": "Server address (HTTPS)",
+   "lt": "Serverio adresas (HTTPS)",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3470"
+   ]
+  },
+  {
+   "key": "64 символа 0–9, A–F",
+   "ru": "64 символа 0–9, A–F",
+   "en": "64 characters 0–9, A–F",
+   "lt": "64 simboliai 0–9, A–F",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3471"
+   ]
+  },
+  {
+   "key": "Лаунчер подключится, только если сертификат сервера совпадёт",
+   "ru": "Лаунчер подключится, только если сертификат сервера совпадёт",
+   "en": "The launcher will connect only if the server certificate matches",
+   "lt": "Paleidėjas prisijungs tik tada, jei sutaps serverio sertifikatas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3471"
+   ]
+  },
+  {
+   "key": "Отпечаток сертификата SHA-256",
+   "ru": "Отпечаток сертификата SHA-256",
+   "en": "Certificate fingerprint SHA-256",
+   "lt": "Sertifikato atspaudas SHA-256",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3471"
+   ]
+  },
+  {
+   "key": "Почта",
+   "ru": "Почта",
+   "en": "Email",
+   "lt": "El. paštas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3472",
+    "Client/launcher-ui/src/App.tsx:3961",
+    "Client/launcher-ui/src/App.tsx:4008"
+   ]
+  },
+  {
+   "key": "ID аккаунта",
+   "ru": "ID аккаунта",
+   "en": "Account ID",
+   "lt": "Paskyros ID",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3479"
+   ]
+  },
+  {
+   "key": "Папка сборки",
+   "ru": "Папка сборки",
+   "en": "Build folder",
+   "lt": "Surinkimo aplankas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3484"
+   ]
+  },
+  {
+   "key": "Файл игры (EliteDangerous64.exe)",
+   "ru": "Файл игры (EliteDangerous64.exe)",
+   "en": "Game file (EliteDangerous64.exe)",
+   "lt": "Žaidimo failas (EliteDangerous64.exe)",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3485"
+   ]
+  },
+  {
+   "key": "Пароль здесь не хранится.",
+   "ru": "Пароль здесь не хранится.",
+   "en": "The password is not stored here.",
+   "lt": "Slaptažodis čia nesaugomas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3490"
+   ]
+  },
+  {
+   "key": "Сохранить",
+   "ru": "Сохранить",
+   "en": "Save",
+   "lt": "Išsaugoti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3492"
+   ]
+  },
+  {
+   "key": "Сохраняем…",
+   "ru": "Сохраняем…",
+   "en": "Saving…",
+   "lt": "Saugome…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3492"
+   ]
+  },
+  {
+   "key": "Закрыть лаунчер и",
+   "ru": "Закрыть лаунчер и",
+   "en": "Close the launcher and",
+   "lt": "Uždaryti paleidėjas ir",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3534"
+   ]
+  },
+  {
+   "key": "остановить игру",
+   "ru": "остановить игру",
+   "en": "stop the game",
+   "lt": "sustabdyti žaidimą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3534"
+   ]
+  },
+  {
+   "key": "Остановка штатная: загрузчик закроет игру и сессию. «Свернуть в трей» оставит игру работать, лаунчер будет рядом с часами.",
+   "ru": "Остановка штатная: загрузчик закроет игру и сессию. «Свернуть в трей» оставит игру работать, лаунчер будет рядом с часами.",
+   "en": "A normal stop: the loader will close the game and the session. “Minimize to tray” keeps the game running, and the launcher will sit next to the clock.",
+   "lt": "Sustabdymas įprastas: įkroviklis uždarys žaidimą ir sesiją. „Sumažinti į dėklą“ paliks žaidimą veikti, paleidėjas bus šalia laikrodžio.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3535"
+   ]
+  },
+  {
+   "key": "Свернуть в трей",
+   "ru": "Свернуть в трей",
+   "en": "Minimize to tray",
+   "lt": "Sumažinti į dėklą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3538"
+   ]
+  },
+  {
+   "key": "Остановить и закрыть",
+   "ru": "Остановить и закрыть",
+   "en": "Stop and close",
+   "lt": "Sustabdyti ir uždaryti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3539"
+   ]
+  },
+  {
+   "key": "Старт",
+   "ru": "Старт",
+   "en": "Start",
+   "lt": "Startas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3557",
+    "Client/launcher-ui/src/App.tsx:4012"
+   ]
+  },
+  {
+   "key": "Женский",
+   "ru": "Женский",
+   "en": "Female",
+   "lt": "Moteriška",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3583"
+   ]
+  },
+  {
+   "key": "Мужской",
+   "ru": "Мужской",
+   "en": "Male",
+   "lt": "Vyriška",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3583"
+   ]
+  },
+  {
+   "key": "Не совпадает с отпечатком, который прислал сервер. Не продолжайте — спросите владельца сервера.",
+   "ru": "Не совпадает с отпечатком, который прислал сервер. Не продолжайте — спросите владельца сервера.",
+   "en": "Does not match the fingerprint the server sent. Do not continue — ask the server owner.",
+   "lt": "Nesutampa su serverio atsiųstu atspaudu. Netęskite — paklauskite serverio savininko.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3618"
+   ]
+  },
+  {
+   "key": "Сверьте отпечаток с владельцем и отметьте «Отпечаток совпадает»",
+   "ru": "Сверьте отпечаток с владельцем и отметьте «Отпечаток совпадает»",
+   "en": "Check the fingerprint with the owner and tick “Fingerprint matches”",
+   "lt": "Palyginkite atspaudą su savininku ir pažymėkite „Atspaudas sutampa“",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3619"
+   ]
+  },
+  {
+   "key": "Узнайте отпечаток у сервера или вставьте его от владельца",
+   "ru": "Узнайте отпечаток у сервера или вставьте его от владельца",
+   "en": "Get the fingerprint from the server or paste the one from the owner",
+   "lt": "Sužinokite atspaudą iš serverio arba įklijuokite jį, gautą iš savininko",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3619"
+   ]
+  },
+  {
+   "key": "Введите код приглашения от владельца сервера",
+   "ru": "Введите код приглашения от владельца сервера",
+   "en": "Enter the invite code from the server owner",
+   "lt": "Įveskite serverio savininko pateiktą kvietimo kodą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3622"
+   ]
+  },
+  {
+   "key": "Код не длиннее {0} символов",
+   "ru": "Код не длиннее {0} символов",
+   "en": "The code must be no longer than {0} characters",
+   "lt": "Kodas ne ilgesnis kaip {0} simbolių",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3623"
+   ]
+  },
+  {
+   "key": "Введите почту вида pilot@example.org",
+   "ru": "Введите почту вида pilot@example.org",
+   "en": "Enter an email like pilot@example.org",
+   "lt": "Įveskite el. paštą, pavyzdžiui, pilot@example.org",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3628"
+   ]
+  },
+  {
+   "key": "Придумайте пароль",
+   "ru": "Придумайте пароль",
+   "en": "Choose a password",
+   "lt": "Sugalvokite slaptažodį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3629"
+   ]
+  },
+  {
+   "key": "Слишком короткий пароль: нужно не меньше {0} {1}, сейчас {2}",
+   "ru": "Слишком короткий пароль: нужно не меньше {0} {1}, сейчас {2}",
+   "en": "Password too short: at least {0} {1} needed, now {2}",
+   "lt": "Per trumpas slaptažodis: reikia bent {0} {1}, dabar {2}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3630"
+   ]
+  },
+  {
+   "key": "символа",
+   "ru": "символа",
+   "en": "character",
+   "lt": "simbolio",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3630"
+   ]
+  },
+  {
+   "key": "символов",
+   "ru": "символов",
+   "en": "characters",
+   "lt": "simbolių",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3630",
+    "Client/launcher-ui/src/App.tsx:3979"
+   ]
+  },
+  {
+   "key": "Пароль не длиннее {0} символов",
+   "ru": "Пароль не длиннее {0} символов",
+   "en": "Password must be no longer than {0} characters",
+   "lt": "Slaptažodis ne ilgesnis kaip {0} simbolių",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3631"
+   ]
+  },
+  {
+   "key": "Повторите пароль",
+   "ru": "Повторите пароль",
+   "en": "Repeat the password",
+   "lt": "Pakartokite slaptažodį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3632",
+    "Client/launcher-ui/src/App.tsx:3966"
+   ]
+  },
+  {
+   "key": "Пароли не совпадают",
+   "ru": "Пароли не совпадают",
+   "en": "Passwords do not match",
+   "lt": "Slaptažodžiai nesutampa",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3633"
+   ]
+  },
+  {
+   "key": "Введите имя командира",
+   "ru": "Введите имя командира",
+   "en": "Enter the commander name",
+   "lt": "Įveskite žaidėjo vardą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3636"
+   ]
+  },
+  {
+   "key": "Имя командира: от {0} до {1} символов",
+   "ru": "Имя командира: от {0} до {1} символов",
+   "en": "Commander name: from {0} to {1} characters",
+   "lt": "Žaidėjo vardas: nuo {0} iki {1} simbolių",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3637"
+   ]
+  },
+  {
+   "key": "Можно буквы, цифры, пробел и . _ ' -; первая и последняя — буква или цифра",
+   "ru": "Можно буквы, цифры, пробел и . _ ' -; первая и последняя — буква или цифра",
+   "en": "Letters, digits, space and . _ ' - are allowed; the first and last character must be a letter or digit",
+   "lt": "Galima raidės, skaitmenys, tarpas ir . _ ' -; pirmas ir paskutinis – raidė arba skaitmuo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3638"
+   ]
+  },
+  {
+   "key": "Выберите пол командира",
+   "ru": "Выберите пол командира",
+   "en": "Choose the commander's gender",
+   "lt": "Pasirinkite žaidėjo lytį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3639"
+   ]
+  },
+  {
+   "key": "Выберите доступный корабль",
+   "ru": "Выберите доступный корабль",
+   "en": "Choose an available ship",
+   "lt": "Pasirinkite laisvą laivą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3640"
+   ]
+  },
+  {
+   "key": "Выберите доступное место старта",
+   "ru": "Выберите доступное место старта",
+   "en": "Choose an available starting location",
+   "lt": "Pasirinkite laisvą starto vietą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3641"
+   ]
+  },
+  {
+   "key": "Код приглашения неверный или уже использован",
+   "ru": "Код приглашения неверный или уже использован",
+   "en": "The invite code is wrong or has already been used",
+   "lt": "Kvietimo kodas neteisingas arba jau panaudotas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3652"
+   ]
+  },
+  {
+   "key": "Эта почта уже зарегистрирована",
+   "ru": "Эта почта уже зарегистрирована",
+   "en": "This email is already registered",
+   "lt": "Šis el. paštas jau užregistruotas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3653"
+   ]
+  },
+  {
+   "key": "Это имя командира уже занято",
+   "ru": "Это имя командира уже занято",
+   "en": "This commander name is already taken",
+   "lt": "Šis žaidėjo vardas jau užimtas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3654"
+   ]
+  },
+  {
+   "key": "Сервер недоступен",
+   "ru": "Сервер недоступен",
+   "en": "Server unavailable",
+   "lt": "Serveris nepasiekiamas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3659"
+   ]
+  },
+  {
+   "key": "Слишком много попыток",
+   "ru": "Слишком много попыток",
+   "en": "Too many attempts",
+   "lt": "Per daug bandymų",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3661"
+   ]
+  },
+  {
+   "key": "Не удалось подключиться",
+   "ru": "Не удалось подключиться",
+   "en": "Could not connect",
+   "lt": "Nepavyko prisijungti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3670"
+   ]
+  },
+  {
+   "key": "Регистрация не удалась",
+   "ru": "Регистрация не удалась",
+   "en": "Registration failed",
+   "lt": "Registracija nepavyko",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3670"
+   ]
+  },
+  {
+   "key": "Неверный код приглашения.",
+   "ru": "Неверный код приглашения.",
+   "en": "Invalid invite code.",
+   "lt": "Neteisingas kvietimo kodas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3701"
+   ]
+  },
+  {
+   "key": "Сервер недоступен. Проверьте адрес и сеть.",
+   "ru": "Сервер недоступен. Проверьте адрес и сеть.",
+   "en": "Server unavailable. Check the address and your network.",
+   "lt": "Serveris nepasiekiamas. Patikrinkite adresą ir tinklą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3704"
+   ]
+  },
+  {
+   "key": "Регистрация на этом сервере закрыта. Попросите владельца сервера открыть её.",
+   "ru": "Регистрация на этом сервере закрыта. Попросите владельца сервера открыть её.",
+   "en": "Registration on this server is closed. Ask the server owner to open it.",
+   "lt": "Registracija šiame serveryje uždaryta. Paprašykite serverio savininko ją atidaryti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3707",
+    "Client/launcher-ui/src/App.tsx:3819"
+   ]
+  },
+  {
+   "key": "недоступно",
+   "ru": "недоступно",
+   "en": "unavailable",
+   "lt": "nepasiekiama",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3744"
+   ]
+  },
+  {
+   "key": "Можно повторить.",
+   "ru": "Можно повторить.",
+   "en": "You can try again.",
+   "lt": "Galite bandyti dar kartą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3891"
+   ]
+  },
+  {
+   "key": "Повторить можно через {0} с.",
+   "ru": "Повторить можно через {0} с.",
+   "en": "You can retry in {0} s.",
+   "lt": "Pakartoti galima po {0} s.",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3891"
+   ]
+  },
+  {
+   "key": "Адрес сервера",
+   "ru": "Адрес сервера",
+   "en": "Server address",
+   "lt": "Serverio adresas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3912"
+   ]
+  },
+  {
+   "key": "https://сервер:48081",
+   "ru": "https://сервер:48081",
+   "en": "https://server:48081",
+   "lt": "https://serveris:48081",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3913"
+   ]
+  },
+  {
+   "key": "Адрес даёт владелец сервера. Путь /game/ лаунчер добавит сам.",
+   "ru": "Адрес даёт владелец сервера. Путь /game/ лаунчер добавит сам.",
+   "en": "The server owner gives you the address. The launcher adds the /game/ path itself.",
+   "lt": "Adresą pateikia serverio savininkas. Kelią /game/ paleidimo programa pridės pati.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3914"
+   ]
+  },
+  {
+   "key": "Подключаемся…",
+   "ru": "Подключаемся…",
+   "en": "Connecting…",
+   "lt": "Jungiamasi…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3918",
+    "Client/launcher-ui/src/App.tsx:4041"
+   ]
+  },
+  {
+   "key": "Узнать отпечаток",
+   "ru": "Узнать отпечаток",
+   "en": "Get fingerprint",
+   "lt": "Sužinoti pirštą atspaudą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3918"
+   ]
+  },
+  {
+   "key": "Отпечаток сертификата сервера · SHA-256",
+   "ru": "Отпечаток сертификата сервера · SHA-256",
+   "en": "Server certificate fingerprint · SHA-256",
+   "lt": "Serverio sertifikato pirštų atspaudas · SHA-256",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3923"
+   ]
+  },
+  {
+   "key": "Отпечаток сертификата",
+   "ru": "Отпечаток сертификата",
+   "en": "Certificate fingerprint",
+   "lt": "Sertifikato pirštų atspaudas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3924",
+    "Client/launcher-ui/src/App.tsx:4321"
+   ]
+  },
+  {
+   "key": "Совпадает с отпечатком от владельца ниже",
+   "ru": "Совпадает с отпечатком от владельца ниже",
+   "en": "Matches the fingerprint from the owner below",
+   "lt": "Sutampa su žemiau nurodytu savininko pirštų atspaudu",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3926"
+   ]
+  },
+  {
+   "key": "Сверьте отпечаток с владельцем сервера: все 64 знака должны совпасть.",
+   "ru": "Сверьте отпечаток с владельцем сервера: все 64 знака должны совпасть.",
+   "en": "Check the fingerprint with the server owner: all 64 characters must match.",
+   "lt": "Palyginkite pirštų atspaudą su serverio savininku: visi 64 ženklai turi sutapti.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3929"
+   ]
+  },
+  {
+   "key": "Отпечаток совпадает",
+   "ru": "Отпечаток совпадает",
+   "en": "Fingerprint matches",
+   "lt": "Pirštų atspaudas sutampa",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3933"
+   ]
+  },
+  {
+   "key": "· если он у вас есть",
+   "ru": "· если он у вас есть",
+   "en": "· if you have it",
+   "lt": "· jei jį turite",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3940"
+   ]
+  },
+  {
+   "key": "Или вставьте отпечаток от владельца",
+   "ru": "Или вставьте отпечаток от владельца",
+   "en": "Or paste the fingerprint from the owner",
+   "lt": "Arba įklijuokite savininko pateiktą pirštų atspaudą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3940"
+   ]
+  },
+  {
+   "key": "Отпечаток от владельца",
+   "ru": "Отпечаток от владельца",
+   "en": "Fingerprint from the owner",
+   "lt": "Savininko pirštų atspaudas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3940"
+   ]
+  },
+  {
+   "key": "64 символа 0–9, A–F; пробелы и двоеточия можно",
+   "ru": "64 символа 0–9, A–F; пробелы и двоеточия можно",
+   "en": "64 characters 0–9, A–F; spaces and colons are allowed",
+   "lt": "64 simboliai 0–9, A–F; tarpus ir dvitaškius galima",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3941"
+   ]
+  },
+  {
+   "key": "Лаунчер подключится, только если сертификат сервера совпадёт с этим отпечатком.",
+   "ru": "Лаунчер подключится, только если сертификат сервера совпадёт с этим отпечатком.",
+   "en": "The launcher will connect only if the server certificate matches this fingerprint.",
+   "lt": "Paleidimo programa prisijungs tik tuo atveju, jei serverio sertifikatas sutaps su šiuo pirštų atspaudu.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3942"
+   ]
+  },
+  {
+   "key": "Подключено",
+   "ru": "Подключено",
+   "en": "Connected",
+   "lt": "Prisijungta",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3945"
+   ]
+  },
+  {
+   "key": "Регистрация открыта",
+   "ru": "Регистрация открыта",
+   "en": "Registration open",
+   "lt": "Registracija atidaryta",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3946"
+   ]
+  },
+  {
+   "key": "Регистрация по приглашению",
+   "ru": "Регистрация по приглашению",
+   "en": "Registration by invite",
+   "lt": "Registracija pagal kvietimą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3946"
+   ]
+  },
+  {
+   "key": "на старте",
+   "ru": "на старте",
+   "en": "at start",
+   "lt": "starte",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3947"
+   ]
+  },
+  {
+   "key": "Код приглашения",
+   "ru": "Код приглашения",
+   "en": "Invite code",
+   "lt": "Kvietimo kodas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3951"
+   ]
+  },
+  {
+   "key": "Код от владельца сервера",
+   "ru": "Код от владельца сервера",
+   "en": "Code from the server owner",
+   "lt": "Kodas iš serverio savininko",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3952"
+   ]
+  },
+  {
+   "key": "Один код — одна регистрация.",
+   "ru": "Один код — одна регистрация.",
+   "en": "One code, one registration.",
+   "lt": "Vienas kodas – viena registracija.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3952"
+   ]
+  },
+  {
+   "key": "Это логин на сервере. Письма никто не шлёт.",
+   "ru": "Это логин на сервере. Письма никто не шлёт.",
+   "en": "This is your login on the server. No emails are sent.",
+   "lt": "Tai prisijungimo vardas serveryje. Laiškų niekas nesiunčia.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3962"
+   ]
+  },
+  {
+   "key": "От {0} до {1} символов",
+   "ru": "От {0} до {1} символов",
+   "en": "From {0} to {1} characters",
+   "lt": "Nuo {0} iki {1} simbolių",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3965"
+   ]
+  },
+  {
+   "key": "Пароль уходит только на этот сервер. Лаунчер сохранит его, только если вы попросите на последнем шаге.",
+   "ru": "Пароль уходит только на этот сервер. Лаунчер сохранит его, только если вы попросите на последнем шаге.",
+   "en": "The password is sent only to this server. The launcher will save it only if you ask on the last step.",
+   "lt": "Slaptažodis siunčiamas tik į šį serverį. Paleidimo programa jį išsaugos tik tuo atveju, jei paprašysite paskutiniame žingsnyje.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3969"
+   ]
+  },
+  {
+   "key": "Имя командира",
+   "ru": "Имя командира",
+   "en": "Commander name",
+   "lt": "Žaidėjo vardas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3977"
+   ]
+  },
+  {
+   "key": "Например, Nova Vey",
+   "ru": "Например, Nova Vey",
+   "en": "For example, Nova Vey",
+   "lt": "Pavyzdžiui, Nova Vey",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3978"
+   ]
+  },
+  {
+   "key": ". Имя видят другие игроки.",
+   "ru": ". Имя видят другие игроки.",
+   "en": ". Other players see the name.",
+   "lt": ". Vardą mato kiti žaidėjai.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3979"
+   ]
+  },
+  {
+   "key": ": буквы, цифры, пробел и . _ ' -; первая и последняя — буква или цифра",
+   "ru": ": буквы, цифры, пробел и . _ ' -; первая и последняя — буква или цифра",
+   "en": ": letters, digits, space and . _ ' - are allowed; the first and last character must be a letter or digit",
+   "lt": ": raidės, skaitmenys, tarpas ir . _ ' -; pirmas ir paskutinis – raidė arba skaitmuo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3979"
+   ]
+  },
+  {
+   "key": "От",
+   "ru": "От",
+   "en": "From",
+   "lt": "Nuo",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3979"
+   ]
+  },
+  {
+   "key": "до",
+   "ru": "до",
+   "en": "to",
+   "lt": "iki",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3979"
+   ]
+  },
+  {
+   "key": "Пол",
+   "ru": "Пол",
+   "en": "Gender",
+   "lt": "Lytis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3981"
+   ]
+  },
+  {
+   "key": "Пол командира",
+   "ru": "Пол командира",
+   "en": "Commander gender",
+   "lt": "Žaidėjo lytis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3982"
+   ]
+  },
+  {
+   "key": "Стартовый корабль",
+   "ru": "Стартовый корабль",
+   "en": "Starting ship",
+   "lt": "Starto laivas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3992"
+   ]
+  },
+  {
+   "key": "Где начать",
+   "ru": "Где начать",
+   "en": "Where to start",
+   "lt": "Kur pradėti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3993"
+   ]
+  },
+  {
+   "key": "На счёте при старте:",
+   "ru": "На счёте при старте:",
+   "en": "Balance at start:",
+   "lt": "Sąskaitoje starte:",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3995"
+   ]
+  },
+  {
+   "key": "Приглашение",
+   "ru": "Приглашение",
+   "en": "Invitation",
+   "lt": "Kvietimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4007"
+   ]
+  },
+  {
+   "key": "· не показан",
+   "ru": "· не показан",
+   "en": "· not shown",
+   "lt": "· nerodoma",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4009"
+   ]
+  },
+  {
+   "key": "На счёте",
+   "ru": "На счёте",
+   "en": "Balance",
+   "lt": "Sąskaitoje",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4013"
+   ]
+  },
+  {
+   "key": "· как в «",
+   "ru": "· как в «",
+   "en": "· as in “",
+   "lt": "· kaip «",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4021"
+   ]
+  },
+  {
+   "key": "Сборка",
+   "ru": "Сборка",
+   "en": "Build",
+   "lt": "Surinkimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4021",
+    "Client/launcher-ui/src/App.tsx:4025"
+   ]
+  },
+  {
+   "key": "· поменяете потом в профиле",
+   "ru": "· поменяете потом в профиле",
+   "en": "· you can change it later in the profile",
+   "lt": "· vėliau galėsite pakeisti profilyje",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4025"
+   ]
+  },
+  {
+   "key": "Хранится в Windows, зашифрован для вашей учётной записи. Без этого пароль спросим при запуске.",
+   "ru": "Хранится в Windows, зашифрован для вашей учётной записи. Без этого пароль спросим при запуске.",
+   "en": "Stored in Windows, encrypted for your user account. Without this, we will ask for the password at launch.",
+   "lt": "Saugoma Windows, užšifruota jūsų paskyrai. Be to, slaptažodžio paleidimo metu paklausime.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4033"
+   ]
+  },
+  {
+   "key": "Подключиться",
+   "ru": "Подключиться",
+   "en": "Connect",
+   "lt": "Prisijungti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4041"
+   ]
+  },
+  {
+   "key": "Далее",
+   "ru": "Далее",
+   "en": "Next",
+   "lt": "Toliau",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4042",
+    "Client/launcher-ui/src/App.tsx:4435"
+   ]
+  },
+  {
+   "key": "Зарегистрировать",
+   "ru": "Зарегистрировать",
+   "en": "Register",
+   "lt": "Registruoti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4042"
+   ]
+  },
+  {
+   "key": "Регистрируем…",
+   "ru": "Регистрируем…",
+   "en": "Registering…",
+   "lt": "Registruojama…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4042"
+   ]
+  },
+  {
+   "key": "Новый аккаунт и командир с нуля. Лаунчер сам создаст профиль.",
+   "ru": "Новый аккаунт и командир с нуля. Лаунчер сам создаст профиль.",
+   "en": "New account and commander from scratch. The launcher will create the profile itself.",
+   "lt": "Nauja paskyra ir žaidėjas nuo nulio. Paleidimo programa profilį sukurs pati.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4051"
+   ]
+  },
+  {
+   "key": "зарегистрирован",
+   "ru": "зарегистрирован",
+   "en": "registered",
+   "lt": "užregistruotas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4059"
+   ]
+  },
+  {
+   "key": "создан и выбран вверху.",
+   "ru": "создан и выбран вверху.",
+   "en": "created and selected at the top.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4060"
+   ]
+  },
+  {
+   "key": "Пароль сохранён в Windows — можно сразу нажать «Играть».",
+   "ru": "Пароль сохранён в Windows — можно сразу нажать «Играть».",
+   "en": "Password saved in Windows — you can press “Play” right away.",
+   "lt": "Slaptažodis išsaugotas Windows – galite iš karto spausti «Žaisti».",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4061"
+   ]
+  },
+  {
+   "key": "Пароль не сохранён — введите его при запуске.",
+   "ru": "Пароль не сохранён — введите его при запуске.",
+   "en": "Password not saved — enter it at launch.",
+   "lt": "Slaptažodis neišsaugotas – įveskite jį paleidimo metu.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4062"
+   ]
+  },
+  {
+   "key": "Регистрация на этом сервере закрыта",
+   "ru": "Регистрация на этом сервере закрыта",
+   "en": "Registration on this server is closed",
+   "lt": "Registracija šiame serveryje uždaryta",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4068",
+    "Client/launcher-ui/src/App.tsx:4069"
+   ]
+  },
+  {
+   "key": "Другой сервер",
+   "ru": "Другой сервер",
+   "en": "Other server",
+   "lt": "Kitas serveris",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4071"
+   ]
+  },
+  {
+   "key": "Шаги регистрации",
+   "ru": "Шаги регистрации",
+   "en": "Registration steps",
+   "lt": "Registracijos žingsniai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4077"
+   ]
+  },
+  {
+   "key": "Шаг",
+   "ru": "Шаг",
+   "en": "Step",
+   "lt": "Žingsnis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4098",
+    "Client/launcher-ui/src/App.tsx:4415",
+    "Client/launcher-ui/src/App.tsx:4422"
+   ]
+  },
+  {
+   "key": "из 5",
+   "ru": "из 5",
+   "en": "of 5",
+   "lt": "iš 5",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4098"
+   ]
+  },
+  {
+   "key": "Назад",
+   "ru": "Назад",
+   "en": "Back",
+   "lt": "Atgal",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4099",
+    "Client/launcher-ui/src/App.tsx:4430"
+   ]
+  },
+  {
+   "key": "Закрыть регистрацию?",
+   "ru": "Закрыть регистрацию?",
+   "en": "Close registration?",
+   "lt": "Uždaryti registraciją?",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4110"
+   ]
+  },
+  {
+   "key": "Введённые данные пропадут. Аккаунт на сервере не создан.",
+   "ru": "Введённые данные пропадут. Аккаунт на сервере не создан.",
+   "en": "The data you entered will be lost. The account has not been created on the server.",
+   "lt": "Įvesti duomenys dings. Paskyra serveryje nesukurta.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4111"
+   ]
+  },
+  {
+   "key": "Продолжить",
+   "ru": "Продолжить",
+   "en": "Continue",
+   "lt": "Tęsti",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4113"
+   ]
+  },
+  {
+   "key": "готово",
+   "ru": "готово",
+   "en": "done",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4130"
+   ]
+  },
+  {
+   "key": "ошибка",
+   "ru": "ошибка",
+   "en": "error",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4131"
+   ]
+  },
+  {
+   "key": "закрыто",
+   "ru": "закрыто",
+   "en": "locked",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4132"
+   ]
+  },
+  {
+   "key": "позже",
+   "ru": "позже",
+   "en": "later",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4133"
+   ]
+  },
+  {
+   "key": "сведения",
+   "ru": "сведения",
+   "en": "information",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4134"
+   ]
+  },
+  {
+   "key": "ожидает",
+   "ru": "ожидает",
+   "en": "waiting",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4135"
+   ]
+  },
+  {
+   "key": "Администратор подтверждён. Профиль «{0}» создан, пароль сохранён в Windows.",
+   "ru": "Администратор подтверждён. Профиль «{0}» создан, пароль сохранён в Windows.",
+   "en": "Administrator confirmed. Profile «{0}» created, password saved in Windows.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4208"
+   ]
+  },
+  {
+   "key": "Администратор подтверждён. Профиль «{0}» создан, пароль не сохранён.",
+   "ru": "Администратор подтверждён. Профиль «{0}» создан, пароль не сохранён.",
+   "en": "Administrator confirmed. Profile «{0}» created, password not saved.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4209"
+   ]
+  },
+  {
+   "key": "Проверка не удалась",
+   "ru": "Проверка не удалась",
+   "en": "The check failed",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4213"
+   ]
+  },
+  {
+   "key": "повторите через {0} с",
+   "ru": "повторите через {0} с",
+   "en": "try again in {0} s",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4213"
+   ]
+  },
+  {
+   "key": "Где установлена игра? Нужна версия 2026.12.17.337764 (4.5.0.2). Пока версия не совпадёт, дальше ничего не делается.",
+   "ru": "Где установлена игра? Нужна версия 2026.12.17.337764 (4.5.0.2). Пока версия не совпадёт, дальше ничего не делается.",
+   "en": "Where is the game installed? Version 2026.12.17.337764 (4.5.0.2) is needed. Nothing else happens until the build matches.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4229"
+   ]
+  },
+  {
+   "key": "Папка игры",
+   "ru": "Папка игры",
+   "en": "Game folder",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4230"
+   ]
+  },
+  {
+   "key": "Папка с EliteDangerous64.exe или папка установки (Products\\elite-dangerous-odyssey-64). Steam не изменяется никогда.",
+   "ru": "Папка с EliteDangerous64.exe или папка установки (Products\\elite-dangerous-odyssey-64). Steam не изменяется никогда.",
+   "en": "The folder with EliteDangerous64.exe, or the install folder (Products\\elite-dangerous-odyssey-64). Steam is never modified.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4231"
+   ]
+  },
+  {
+   "key": "Копию игры в папке EDO (шаг 5) сделал EDO Setup; здесь проверяется именно она.",
+   "ru": "Копию игры в папке EDO (шаг 5) сделал EDO Setup; здесь проверяется именно она.",
+   "en": "EDO Setup made the game copy in the EDO folder (step 5); this is the copy checked here.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4241"
+   ]
+  },
+  {
+   "key": "Копирование игры в папку EDO (шаг 5) в EDO Setup не завершено. Запустите EDO Setup ещё раз: он продолжит с места остановки.",
+   "ru": "Копирование игры в папку EDO (шаг 5) в EDO Setup не завершено. Запустите EDO Setup ещё раз: он продолжит с места остановки.",
+   "en": "The game copy into the EDO folder (step 5) did not finish in EDO Setup. Run EDO Setup again: it resumes where it stopped.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4243"
+   ]
+  },
+  {
+   "key": "Копирование игры в отдельную папку EDO (шаг 5) появится в следующей версии. До тех пор лаунчер запускает копию игры, указанную в профиле.",
+   "ru": "Копирование игры в отдельную папку EDO (шаг 5) появится в следующей версии. До тех пор лаунчер запускает копию игры, указанную в профиле.",
+   "en": "Copying the game into a separate EDO folder (step 5) comes in the next version. Until then the launcher runs the game copy set in the profile.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4244"
+   ]
+  },
+  {
+   "key": "Папка журналов официальной игры. Читается только на этом компьютере; имя пилота не попадает в журнал лаунчера.",
+   "ru": "Папка журналов официальной игры. Читается только на этом компьютере; имя пилота не попадает в журнал лаунчера.",
+   "en": "The official game's journals folder. It is read on this PC only; the pilot name never goes into the launcher log.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4252"
+   ]
+  },
+  {
+   "key": "Папка журналов",
+   "ru": "Папка журналов",
+   "en": "Journals folder",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4253"
+   ]
+  },
+  {
+   "key": "Пусто — стандартная папка «Сохранённые игры».",
+   "ru": "Пусто — стандартная папка «Сохранённые игры».",
+   "en": "Empty = the standard Saved Games folder.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4255"
+   ]
+  },
+  {
+   "key": "Найден пилот",
+   "ru": "Найден пилот",
+   "en": "Pilot found",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4259"
+   ]
+  },
+  {
+   "key": "журналов {0}, последний {1}",
+   "ru": "журналов {0}, последний {1}",
+   "en": "{0} journals, newest {1}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4259"
+   ]
+  },
+  {
+   "key": "Где будет сервер",
+   "ru": "Где будет сервер",
+   "en": "Where the server runs",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4267"
+   ]
+  },
+  {
+   "key": "Отдельный Linux-компьютер",
+   "ru": "Отдельный Linux-компьютер",
+   "en": "Separate Linux machine",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4269"
+   ]
+  },
+  {
+   "key": "Установка по SSH. Ключ или пароль только на время установки.",
+   "ru": "Установка по SSH. Ключ или пароль только на время установки.",
+   "en": "Installed over SSH. Key or password only during the install.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4269"
+   ]
+  },
+  {
+   "key": "Без прав администратора: автозапуск для пользователя.",
+   "ru": "Без прав администратора: автозапуск для пользователя.",
+   "en": "No administrator rights: per-user autostart.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4270"
+   ]
+  },
+  {
+   "key": "Этот компьютер (Windows)",
+   "ru": "Этот компьютер (Windows)",
+   "en": "This PC (Windows)",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4270"
+   ]
+  },
+  {
+   "key": "Существующий сервер",
+   "ru": "Существующий сервер",
+   "en": "Existing server",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4279"
+   ]
+  },
+  {
+   "key": "Строка подключения или адрес + отпечаток.",
+   "ru": "Строка подключения или адрес + отпечаток.",
+   "en": "Connection string or address + fingerprint.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4280"
+   ]
+  },
+  {
+   "key": "Адрес и порт",
+   "ru": "Адрес и порт",
+   "en": "Address and port",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4285"
+   ]
+  },
+  {
+   "key": "Отпечаток сертификата (SHA-256)",
+   "ru": "Отпечаток сертификата (SHA-256)",
+   "en": "Certificate fingerprint (SHA-256)",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4286"
+   ]
+  },
+  {
+   "key": "Строка подключения",
+   "ru": "Строка подключения",
+   "en": "Connection string",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4289"
+   ]
+  },
+  {
+   "key": "С сайта сервера, раздел «Подключение». Строка только заполняет поля; сервер проверяется по отпечатку.",
+   "ru": "С сайта сервера, раздел «Подключение». Строка только заполняет поля; сервер проверяется по отпечатку.",
+   "en": "From the server site, «Connection» page. The string only fills in the fields; the server is checked against the fingerprint.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4290"
+   ]
+  },
+  {
+   "key": "Ввести вручную",
+   "ru": "Ввести вручную",
+   "en": "Enter manually",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4293"
+   ]
+  },
+  {
+   "key": "Вставить строку подключения",
+   "ru": "Вставить строку подключения",
+   "en": "Paste a connection string",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4293"
+   ]
+  },
+  {
+   "key": "Проверить сервер",
+   "ru": "Проверить сервер",
+   "en": "Check the server",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4296"
+   ]
+  },
+  {
+   "key": "Этот сервер уже есть в лаунчере с другими данными",
+   "ru": "Этот сервер уже есть в лаунчере с другими данными",
+   "en": "This server is already in the launcher with other data",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4302"
+   ]
+  },
+  {
+   "key": "Было",
+   "ru": "Было",
+   "en": "Before",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4306"
+   ]
+  },
+  {
+   "key": "Старый отпечаток",
+   "ru": "Старый отпечаток",
+   "en": "Old fingerprint",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4308"
+   ]
+  },
+  {
+   "key": "Стало",
+   "ru": "Стало",
+   "en": "Now",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4309"
+   ]
+  },
+  {
+   "key": "Новый отпечаток",
+   "ru": "Новый отпечаток",
+   "en": "New fingerprint",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4311"
+   ]
+  },
+  {
+   "key": "Да, сервер переустановлен / переехал",
+   "ru": "Да, сервер переустановлен / переехал",
+   "en": "Yes, the server was reinstalled / moved",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4314"
+   ]
+  },
+  {
+   "key": "закрыта",
+   "ru": "закрыта",
+   "en": "closed",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4320"
+   ]
+  },
+  {
+   "key": "открыта",
+   "ru": "открыта",
+   "en": "open",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4320"
+   ]
+  },
+  {
+   "key": "регистрация",
+   "ru": "регистрация",
+   "en": "registration",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4320"
+   ]
+  },
+  {
+   "key": "Сервер ответил с этим отпечатком. Сверьте его с сайтом сервера.",
+   "ru": "Сервер ответил с этим отпечатком. Сверьте его с сайтом сервера.",
+   "en": "The server answered with this fingerprint. Compare it with the server site.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4323"
+   ]
+  },
+  {
+   "key": "Сервер сохранён с прошлого раза; в этот раз он ещё не проверялся — проверка на шаге 6.",
+   "ru": "Сервер сохранён с прошлого раза; в этот раз он ещё не проверялся — проверка на шаге 6.",
+   "en": "The server is kept from last time; it has not been checked in this run yet: step 6 checks it.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4324"
+   ]
+  },
+  {
+   "key": "Я администратор этого сервера",
+   "ru": "Я администратор этого сервера",
+   "en": "I am this server's administrator",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4329"
+   ]
+  },
+  {
+   "key": "Почта администратора",
+   "ru": "Почта администратора",
+   "en": "Administrator e-mail",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4333"
+   ]
+  },
+  {
+   "key": "Запомнить пароль в Windows",
+   "ru": "Запомнить пароль в Windows",
+   "en": "Remember the password in Windows",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4338"
+   ]
+  },
+  {
+   "key": "Проверить администратора",
+   "ru": "Проверить администратора",
+   "en": "Check the administrator",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4341"
+   ]
+  },
+  {
+   "key": "Администратор {0} подтверждён, профиль «{1}».",
+   "ru": "Администратор {0} подтверждён, профиль «{1}».",
+   "en": "Administrator {0} confirmed, profile «{1}».",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4344"
+   ]
+  },
+  {
+   "key": "Пилота на этом сервере вы создадите после настройки: откроется регистрация с этим сервером.",
+   "ru": "Пилота на этом сервере вы создадите после настройки: откроется регистрация с этим сервером.",
+   "en": "You create your pilot on this server after setup: registration opens with this server.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4347"
+   ]
+  },
+  {
+   "key": "Загрузка сервера, баз данных и файлов клиента появится в следующей версии.",
+   "ru": "Загрузка сервера, баз данных и файлов клиента появится в следующей версии.",
+   "en": "Downloading the server, databases and client files comes in the next version.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4367"
+   ]
+  },
+  {
+   "key": "Копирование игры в новую папку EDO и установка клиента появятся в следующей версии.",
+   "ru": "Копирование игры в новую папку EDO и установка клиента появятся в следующей версии.",
+   "en": "Copying the game into a new EDO folder and installing the client come in the next version.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4368"
+   ]
+  },
+  {
+   "key": "Проверить всё",
+   "ru": "Проверить всё",
+   "en": "Check everything",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4385"
+   ]
+  },
+  {
+   "key": "Создать ярлык на рабочем столе «EDO»",
+   "ru": "Создать ярлык на рабочем столе «EDO»",
+   "en": "Create the «EDO» desktop shortcut",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4388"
+   ]
+  },
+  {
+   "key": "Ярлык создан: {0}",
+   "ru": "Ярлык создан: {0}",
+   "en": "Shortcut created: {0}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4390"
+   ]
+  },
+  {
+   "key": "Ярлык создаётся только из установленного пакета лаунчера.",
+   "ru": "Ярлык создаётся только из установленного пакета лаунчера.",
+   "en": "A shortcut is made only from the installed launcher package.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4391"
+   ]
+  },
+  {
+   "key": "После «Готово» откроется регистрация пилота на сервере {0}.",
+   "ru": "После «Готово» откроется регистрация пилота на сервере {0}.",
+   "en": "After «Done», pilot registration opens for server {0}.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4392"
+   ]
+  },
+  {
+   "key": "Чек-лист настройки",
+   "ru": "Чек-лист настройки",
+   "en": "Setup checklist",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4403"
+   ]
+  },
+  {
+   "key": "Прогресс хранится в папке лаунчера (setup\\wizard.json, без паролей). Закрыли лаунчер — продолжите отсюда.",
+   "ru": "Прогресс хранится в папке лаунчера (setup\\wizard.json, без паролей). Закрыли лаунчер — продолжите отсюда.",
+   "en": "Progress is kept in the launcher folder (setup\\wizard.json, no passwords). Close the launcher and continue here later.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4404"
+   ]
+  },
+  {
+   "key": "Шаги настройки",
+   "ru": "Шаги настройки",
+   "en": "Setup steps",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4409"
+   ]
+  },
+  {
+   "key": "Лаунчер не может связаться со своей службой. Перезапустите её — профили и сохранённые пароли не пострадают.",
+   "ru": "Лаунчер не может связаться со своей службой. Перезапустите её — профили и сохранённые пароли не пострадают.",
+   "en": "The launcher cannot reach its own service. Restart it — profiles and saved passwords will not be affected.",
+   "lt": "Paleidimo programa negali susisiekti su savo tarnyba. Paleiskite ją iš naujo – profiliai ir išsaugoti slaptažodžiai nenukentės.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4453"
+   ]
+  },
+  {
+   "key": "Перезапускаем…",
+   "ru": "Перезапускаем…",
+   "en": "Restarting…",
+   "lt": "Paleidžiama iš naujo…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4456"
+   ]
+  },
+  {
+   "key": "Менеджер модов недоступен",
+   "ru": "Менеджер модов недоступен",
+   "en": "Mod manager unavailable",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4477"
+   ]
+  },
+  {
+   "key": "Пакет превышает 256 КБ",
+   "ru": "Пакет превышает 256 КБ",
+   "en": "Package exceeds 256 KB",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4478"
+   ]
+  },
+  {
+   "key": "Моды",
+   "ru": "Моды",
+   "en": "Mods",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4484",
+    "Client/launcher-ui/src/App.tsx:5091"
+   ]
+  },
+  {
+   "key": "Добавить .edomod",
+   "ru": "Добавить .edomod",
+   "en": "Add .edomod",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4489"
+   ]
+  },
+  {
+   "key": "Изменения применятся перед запуском игры",
+   "ru": "Изменения применятся перед запуском игры",
+   "en": "Changes will be applied before the game starts",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4497"
+   ]
+  },
+  {
+   "key": "Введите пароль",
+   "ru": "Введите пароль",
+   "en": "Enter the password",
+   "lt": "Įveskite slaptažodį",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4804"
+   ]
+  },
+  {
+   "key": "Сохранённый пароль не подошёл — введите новый",
+   "ru": "Сохранённый пароль не подошёл — введите новый",
+   "en": "The saved password was rejected — enter a new one",
+   "lt": "Išsaugotas slaptažodis netiko – įveskite naują",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4804"
+   ]
+  },
+  {
+   "key": "как в игре",
+   "ru": "как в игре",
+   "en": "as in game",
+   "lt": "kaip žaidime",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4848"
+   ]
+  },
+  {
+   "key": "Язык игры: {0}",
+   "ru": "Язык игры: {0}",
+   "en": "Game language: {0}",
+   "lt": "Žaidimo kalba: {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4849"
+   ]
+  },
+  {
+   "key": "Язык игры: {0} — для {1} серверов этого пилота",
+   "ru": "Язык игры: {0} — для {1} серверов этого пилота",
+   "en": "Game language: {0} — for {1} servers of this pilot",
+   "lt": "Žaidimo kalba: {0} – {1} šio piloto serverių",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4849"
+   ]
+  },
+  {
+   "key": "Проверка пройдена · {0} из {1}",
+   "ru": "Проверка пройдена · {0} из {1}",
+   "en": "Check passed · {0} of {1}",
+   "lt": "Patikrinimas sėkmingas · {0} iš {1}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4862"
+   ]
+  },
+  {
+   "key": "Проверка не пройдена: {0}",
+   "ru": "Проверка не пройдена: {0}",
+   "en": "Check failed: {0}",
+   "lt": "Patikrinimas nepavyko: {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4863"
+   ]
+  },
+  {
+   "key": "Профиль «{0}» создан",
+   "ru": "Профиль «{0}» создан",
+   "en": "Profile “{0}” created",
+   "lt": "Profilis «{0}» sukurtas",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4874"
+   ]
+  },
+  {
+   "key": "Профиль «{0}» сохранён",
+   "ru": "Профиль «{0}» сохранён",
+   "en": "Profile “{0}” saved",
+   "lt": "Profilis «{0}» išsaugotas",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4874"
+   ]
+  },
+  {
+   "key": "Создан профиль «{0}»",
+   "ru": "Создан профиль «{0}»",
+   "en": "Profile “{0}” created",
+   "lt": "Sukurtas profilis «{0}»",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4884"
+   ]
+  },
+  {
+   "key": "Профиль «{0}» удалён",
+   "ru": "Профиль «{0}» удалён",
+   "en": "Profile “{0}” deleted",
+   "lt": "Profilis «{0}» ištrintas",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4896"
+   ]
+  },
+  {
+   "key": "Сохранённый пароль удалён из Windows",
+   "ru": "Сохранённый пароль удалён из Windows",
+   "en": "Saved password removed from Windows",
+   "lt": "Išsaugotas slaptažodis ištrintas iš Windows",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4912"
+   ]
+  },
+  {
+   "key": "Настройка завершена · профиль «{0}» готов к игре",
+   "ru": "Настройка завершена · профиль «{0}» готов к игре",
+   "en": "Setup finished · profile “{0}” is ready to play",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4937"
+   ]
+  },
+  {
+   "key": "Настройка завершена. Аккаунт на сервере {0} — кнопка «Регистрация на сервере».",
+   "ru": "Настройка завершена. Аккаунт на сервере {0} — кнопка «Регистрация на сервере».",
+   "en": "Setup finished. For an account on server {0}, use “Register on the server”.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4938"
+   ]
+  },
+  {
+   "key": "Настройка завершена",
+   "ru": "Настройка завершена",
+   "en": "Setup finished",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4939"
+   ]
+  },
+  {
+   "key": "Командир {0} зарегистрирован",
+   "ru": "Командир {0} зарегистрирован",
+   "en": "Commander {0} registered",
+   "lt": "Žaidėjas {0} užregistruotas",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4945"
+   ]
+  },
+  {
+   "key": "Служба не запустилась. Попробуйте ещё раз.",
+   "ru": "Служба не запустилась. Попробуйте ещё раз.",
+   "en": "The service did not start. Please try again.",
+   "lt": "Tarnyba nepasileido. Bandykite dar kartą.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:4956"
+   ]
+  },
+  {
+   "key": "Подключаемся к службе лаунчера…",
+   "ru": "Подключаемся к службе лаунчера…",
+   "en": "Connecting to the launcher service…",
+   "lt": "Jungiamasi prie paleidimo programos tarnybos…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5035"
+   ]
+  },
+  {
+   "key": "Файл профилей не прочитан",
+   "ru": "Файл профилей не прочитан",
+   "en": "Profile file could not be read",
+   "lt": "Profilių failas nenuskaitytas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5047"
+   ]
+  },
+  {
+   "key": "Не все профили поместились",
+   "ru": "Не все профили поместились",
+   "en": "Not all profiles fit",
+   "lt": "Ne visi profiliai telpa",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5056"
+   ]
+  },
+  {
+   "key": "Дождитесь конца проверки или запуска",
+   "ru": "Дождитесь конца проверки или запуска",
+   "en": "Wait until the check or the start is over",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5091"
+   ]
+  },
+  {
+   "key": "Моды меняются, только когда игра закрыта",
+   "ru": "Моды меняются, только когда игра закрыта",
+   "en": "Mods can be changed only while the game is closed",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5091"
+   ]
+  },
+  {
+   "key": "Перенос застрявшего командира на ближайшую надёжную станцию (с подтверждением)",
+   "ru": "Перенос застрявшего командира на ближайшую надёжную станцию (с подтверждением)",
+   "en": "Moves a stuck commander to the nearest reliable station (asks first)",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5095"
+   ]
+  },
+  {
+   "key": "Процесс EliteDangerous64.exe запущен",
+   "ru": "Процесс EliteDangerous64.exe запущен",
+   "en": "EliteDangerous64.exe process is running",
+   "lt": "Procesas EliteDangerous64.exe paleistas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5100"
+   ]
+  },
+  {
+   "key": "Раздел",
+   "ru": "Раздел",
+   "en": "Section",
+   "lt": "Skyrius",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5108"
+   ]
+  },
+  {
+   "key": "Профилей пока нет",
+   "ru": "Профилей пока нет",
+   "en": "No profiles yet",
+   "lt": "Profilių dar nėra",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5157"
+   ]
+  },
+  {
+   "key": "Новый игрок — зарегистрируйтесь на сервере, лаунчер сам создаст профиль. Уже есть аккаунт — добавьте профиль вручную.",
+   "ru": "Новый игрок — зарегистрируйтесь на сервере, лаунчер сам создаст профиль. Уже есть аккаунт — добавьте профиль вручную.",
+   "en": "New player — register on the server and the launcher will create the profile itself. Already have an account — add the profile manually.",
+   "lt": "Naujas žaidėjas – užsiregistruokite serveryje, paleidimo programa profilį sukurs pati. Paskyra jau yra – pridėkite profilį rankiniu būdu.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5158"
+   ]
+  },
+  {
+   "key": "Понятно",
+   "ru": "Понятно",
+   "en": "Understood",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5184"
+   ]
+  },
+  {
+   "key": "Экспериментальные моды сервера",
+   "ru": "Экспериментальные моды сервера",
+   "en": "The server's experimental mods",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5184"
+   ]
+  },
+  {
+   "key": "Это сообщение показывается один раз для этого сервера. Без согласия играть на нём нельзя.",
+   "ru": "Это сообщение показывается один раз для этого сервера. Без согласия играть на нём нельзя.",
+   "en": "This message is shown once for this server. Without your consent you cannot play on it.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5186"
+   ]
+  },
+  {
+   "key": "Удалить профиль?",
+   "ru": "Удалить профиль?",
+   "en": "Delete profile?",
+   "lt": "Ištrinti profilį?",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5196"
+   ]
+  },
+  {
+   "key": "исчезнет из списка.",
+   "ru": "исчезнет из списка.",
+   "en": "will disappear from the list.",
+   "lt": "dings iš sąrašo.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5197"
+   ]
+  },
+  {
+   "key": "Командир и сохранения на сервере останутся. Сохранённый пароль останется в Windows, пока вы его не забудете.",
+   "ru": "Командир и сохранения на сервере останутся. Сохранённый пароль останется в Windows, пока вы его не забудете.",
+   "en": "The commander and the saves on the server will remain. The saved password will stay in Windows until you forget it.",
+   "lt": "Žaidėjas ir išsaugojimai serveryje liks. Išsaugotas slaptažodis liks Windows, kol jo neužmiršite.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5198"
+   ]
+  },
+  {
+   "key": "Забыть пароль?",
+   "ru": "Забыть пароль?",
+   "en": "Forget password?",
+   "lt": "Pamiršti slaptažodį?",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5202"
+   ]
+  },
+  {
+   "key": "Пароль для",
+   "ru": "Пароль для",
+   "en": "Password for",
+   "lt": "Slaptažodis skirtas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5203"
+   ]
+  },
+  {
+   "key": "будет удалён из Windows.",
+   "ru": "будет удалён из Windows.",
+   "en": "will be removed from Windows.",
+   "lt": "bus ištrintas iš Windows.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5203"
+   ]
+  },
+  {
+   "key": "Профили с той же почтой и сервером тоже перестанут входить сами. При следующем запуске пароль нужно будет ввести.",
+   "ru": "Профили с той же почтой и сервером тоже перестанут входить сами. При следующем запуске пароль нужно будет ввести.",
+   "en": "Profiles with the same email and server will also stop signing in automatically. You will need to enter the password at the next launch.",
+   "lt": "Profiliai su tuo pačiu el. paštu ir serveriu taip pat nebeprisijungs automatiškai. Kitą kartą paleidus reikės įvesti slaptažodį.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5204"
+   ]
+  },
+  {
+   "key": "Служба лаунчера не отвечает",
+   "ru": "Служба лаунчера не отвечает",
+   "en": "Launcher service is not responding",
+   "lt": "Paleidimo programos tarnyba neatsako",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:529",
+    "Client/launcher-ui/src/App.tsx:4452"
+   ]
+  },
+  {
+   "key": "Служба лаунчера ответила ошибкой {0}",
+   "ru": "Служба лаунчера ответила ошибкой {0}",
+   "en": "Launcher service returned error {0}",
+   "lt": "Paleidimo programos tarnyba grąžino klaidą {0}",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:538"
+   ]
+  },
+  {
+   "key": "Зелень",
+   "ru": "Зелень",
+   "en": "Green",
+   "lt": "Žalia",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:69"
+   ]
+  },
+  {
+   "key": "Коралл",
+   "ru": "Коралл",
+   "en": "Coral",
+   "lt": "Koralas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:69"
+   ]
+  },
+  {
+   "key": "Лёд",
+   "ru": "Лёд",
+   "en": "Ice",
+   "lt": "Ledas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:69"
+   ]
+  },
+  {
+   "key": "Серебро",
+   "ru": "Серебро",
+   "en": "Silver",
+   "lt": "Sidabras",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:69"
+   ]
+  },
+  {
+   "key": "Фиолет",
+   "ru": "Фиолет",
+   "en": "Violet",
+   "lt": "Violetinė",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:69"
+   ]
+  },
+  {
+   "key": "Янтарь",
+   "ru": "Янтарь",
+   "en": "Amber",
+   "lt": "Gintaras",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:69"
+   ]
+  },
+  {
+   "key": "Проверка файлов",
+   "ru": "Проверка файлов",
+   "en": "File check",
+   "lt": "Failų patikrinimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:762"
+   ]
+  },
+  {
+   "key": "Сборка, игра и рабочая папка",
+   "ru": "Сборка, игра и рабочая папка",
+   "en": "Build, game and working folder",
+   "lt": "Surinkimas, žaidimas ir darbinis aplankas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:762"
+   ]
+  },
+  {
+   "key": "Сборка, игра и сертификат сервера",
+   "ru": "Сборка, игра и сертификат сервера",
+   "en": "Build, game and server certificate",
+   "lt": "Surinkimas, žaidimas ir serverio sertifikatas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:762"
+   ]
+  },
+  {
+   "key": "Вход на сервер с вашей почтой",
+   "ru": "Вход на сервер с вашей почтой",
+   "en": "Sign-in to the server with your email",
+   "lt": "Prisijungimas prie serverio su jūsų el. paštu",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:763"
+   ]
+  },
+  {
+   "key": "Не нужно для офлайн-профиля",
+   "ru": "Не нужно для офлайн-профиля",
+   "en": "Not needed for an offline profile",
+   "lt": "Nereikalinga autonominiam profiliui",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:763",
+    "Client/launcher-ui/src/App.tsx:764"
+   ]
+  },
+  {
+   "key": "Сервер и пароль",
+   "ru": "Сервер и пароль",
+   "en": "Server and password",
+   "lt": "Serveris ir slaptažodis",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:763"
+   ]
+  },
+  {
+   "key": "Настройки игры",
+   "ru": "Настройки игры",
+   "en": "Game settings",
+   "lt": "Žaidimo nustatymai",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:764"
+   ]
+  },
+  {
+   "key": "Перенос графики, звука и управления",
+   "ru": "Перенос графики, звука и управления",
+   "en": "Transfer of graphics, sound and controls",
+   "lt": "Grafikos, garso ir valdymo perkėlimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:764"
+   ]
+  },
+  {
+   "key": "Загрузчик запускает игру",
+   "ru": "Загрузчик запускает игру",
+   "en": "The loader starts the game",
+   "lt": "Paleidimo programa paleidžia žaidimą",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:765"
+   ]
+  },
+  {
+   "key": "Запуск игры",
+   "ru": "Запуск игры",
+   "en": "Game launch",
+   "lt": "Žaidimo paleidimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:765"
+   ]
+  },
+  {
+   "key": "Копирование завершено в EDO Setup; лаунчер копию по файлам не сверяет.",
+   "ru": "Копирование завершено в EDO Setup; лаунчер копию по файлам не сверяет.",
+   "en": "The copy finished in EDO Setup; the launcher does not compare the copy file by file.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:892"
+   ]
+  },
+  {
+   "key": "Полная сверка копии игры",
+   "ru": "Полная сверка копии игры",
+   "en": "Full check of the game copy",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:892",
+    "Client/launcher-ui/src/App.tsx:897"
+   ]
+  },
+  {
+   "key": "Установлены EDO Setup; лаунчер их повторно не сверяет.",
+   "ru": "Установлены EDO Setup; лаунчер их повторно не сверяет.",
+   "en": "Installed by EDO Setup; the launcher does not re-check them.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:893"
+   ]
+  },
+  {
+   "key": "Файлы клиента",
+   "ru": "Файлы клиента",
+   "en": "Client files",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:893",
+    "Client/launcher-ui/src/App.tsx:898"
+   ]
+  },
+  {
+   "key": "N1 · сетевой барьер",
+   "ru": "N1 · сетевой барьер",
+   "en": "N1 · network guard",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:894",
+    "Client/launcher-ui/src/App.tsx:899"
+   ]
+  },
+  {
+   "key": "Ставится в EDO Setup; эта сборка лаунчера правила брандмауэра не читает.",
+   "ru": "Ставится в EDO Setup; эта сборка лаунчера правила брандмауэра не читает.",
+   "en": "Set up by EDO Setup; this launcher build does not read the firewall rules.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:894"
+   ]
+  },
+  {
+   "key": "в следующей версии (после копирования игры)",
+   "ru": "в следующей версии (после копирования игры)",
+   "en": "in the next version (after the game copy)",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:897"
+   ]
+  },
+  {
+   "key": "в следующей версии",
+   "ru": "в следующей версии",
+   "en": "in the next version",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:898",
+    "Client/launcher-ui/src/App.tsx:904",
+    "Client/launcher-ui/src/App.tsx:4275"
+   ]
+  },
+  {
+   "key": "в следующей версии: правила брандмауэра пока не проверяются",
+   "ru": "в следующей версии: правила брандмауэра пока не проверяются",
+   "en": "in the next version: firewall rules are not checked yet",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:899"
+   ]
+  },
+  {
+   "key": "Сначала завершите шаг {0}.",
+   "ru": "Сначала завершите шаг {0}.",
+   "en": "Finish step {0} first.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:905"
+   ]
+  },
+  {
+   "key": "Игре нужна копия версии {0} ({1}); укажите папку с ней.",
+   "ru": "Игре нужна копия версии {0} ({1}); укажите папку с ней.",
+   "en": "The game needs a copy of version {0} ({1}); point to a folder with it.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:907",
+    "Client/launcher-ui/src/App.tsx:1403"
+   ]
+  },
+  {
+   "key": "Укажите папку игры Elite Dangerous.",
+   "ru": "Укажите папку игры Elite Dangerous.",
+   "en": "Choose the Elite Dangerous game folder.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:909"
+   ]
+  },
+  {
+   "key": "Сохранение пилота найдено: журналов {0}, последний {1}",
+   "ru": "Сохранение пилота найдено: журналов {0}, последний {1}",
+   "en": "Pilot save found: {0} journals, newest {1}",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:911",
+    "Client/launcher-ui/src/App.tsx:1427"
+   ]
+  },
+  {
+   "key": "Игра",
+   "ru": "Игра",
+   "en": "Game",
+   "lt": "Žaidimas",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:913",
+    "Client/launcher-ui/src/App.tsx:2915",
+    "Client/launcher-ui/src/App.tsx:3483",
+    "Client/launcher-ui/src/App.tsx:4022"
+   ]
+  },
+  {
+   "key": "Сохранение",
+   "ru": "Сохранение",
+   "en": "Save",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:914"
+   ]
+  },
+  {
+   "key": "Выберите сервер.",
+   "ru": "Выберите сервер.",
+   "en": "Choose a server.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:915"
+   ]
+  },
+  {
+   "key": "Сервер",
+   "ru": "Сервер",
+   "en": "Server",
+   "lt": "Serveris",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:915",
+    "Client/launcher-ui/src/App.tsx:927",
+    "Client/launcher-ui/src/App.tsx:1428",
+    "Client/launcher-ui/src/App.tsx:2905",
+    "Client/launcher-ui/src/App.tsx:3469",
+    "Client/launcher-ui/src/App.tsx:3557"
+   ]
+  },
+  {
+   "key": "Загрузка",
+   "ru": "Загрузка",
+   "en": "Download",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:917",
+    "Client/launcher-ui/src/App.tsx:918"
+   ]
+  },
+  {
+   "key": "Сделано в EDO Setup: лаунчер и файлы клиента установлены в {0}.",
+   "ru": "Сделано в EDO Setup: лаунчер и файлы клиента установлены в {0}.",
+   "en": "Done by EDO Setup: the launcher and the client files were installed to {0}.",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:917"
+   ]
+  },
+  {
+   "key": "Копирование игры",
+   "ru": "Копирование игры",
+   "en": "Game copy",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:920",
+    "Client/launcher-ui/src/App.tsx:921"
+   ]
+  },
+  {
+   "key": "Сделано в EDO Setup: игра скопирована в {0}; лаунчер проверил файл игры (шаг 1).",
+   "ru": "Сделано в EDO Setup: игра скопирована в {0}; лаунчер проверил файл игры (шаг 1).",
+   "en": "Done by EDO Setup: the game was copied to {0}; the launcher checked the game file (step 1).",
+   "lt": "",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:920"
+   ]
+  },
+  {
+   "key": "Проверка и ярлык",
+   "ru": "Проверка и ярлык",
+   "en": "Check & shortcut",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:922"
+   ]
+  },
+  {
+   "key": "Проверка пройдена.",
+   "ru": "Проверка пройдена.",
+   "en": "The check passed.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:922"
+   ]
+  },
+  {
+   "key": "G2 · версия игры",
+   "ru": "G2 · версия игры",
+   "en": "G2 · game build",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:925",
+    "Client/launcher-ui/src/App.tsx:1426"
+   ]
+  },
+  {
+   "key": "Не проверено",
+   "ru": "Не проверено",
+   "en": "Not checked",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:925",
+    "Client/launcher-ui/src/App.tsx:926",
+    "Client/launcher-ui/src/App.tsx:927",
+    "Client/launcher-ui/src/App.tsx:1429"
+   ]
+  },
+  {
+   "key": "S1 · сохранение пилота",
+   "ru": "S1 · сохранение пилота",
+   "en": "S1 · pilot save",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:926",
+    "Client/launcher-ui/src/App.tsx:1427"
+   ]
+  },
+  {
+   "key": "Это не строка подключения EDO. Она выглядит так: edo://server/1?h=сервер:порт&p=отпечаток.",
+   "ru": "Это не строка подключения EDO. Она выглядит так: edo://server/1?h=сервер:порт&p=отпечаток.",
+   "en": "This is not an EDO connection string. It looks like edo://server/1?h=server:port&p=fingerprint.",
+   "lt": "",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:939"
+   ]
+  }
+ ]
+}

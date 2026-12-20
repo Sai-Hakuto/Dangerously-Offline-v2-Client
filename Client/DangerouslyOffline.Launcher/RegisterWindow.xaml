@@ -1,0 +1,65 @@
+<Window x:Class="DangerouslyOffline.Launcher.RegisterWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Регистрация на сервере" Width="620" SizeToContent="Height" MaxHeight="920" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+ Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI" FontSize="13.5" Closing="WindowClosing">
+ <Window.Resources>
+  <Style x:Key="Field" TargetType="TextBlock" BasedOn="{StaticResource Caption}"><Setter Property="Margin" Value="0,0,0,4"/></Style>
+  <Style x:Key="Secret" TargetType="PasswordBox"><Setter Property="Padding" Value="10,7"/><Setter Property="Background" Value="{DynamicResource RaisedBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBrush}"/><Setter Property="MaxLength" Value="1024"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
+  <Style x:Key="ChoiceItem" TargetType="ComboBoxItem"><Setter Property="IsEnabled" Value="{Binding Available}"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/><Setter Property="ToolTip" Value="{Binding Reason}"/></Style>
+  <DataTemplate x:Key="ChoiceTemplate"><StackPanel Margin="0,2">
+   <TextBlock Text="{Binding Label}" TextWrapping="Wrap" MaxWidth="520"/>
+   <TextBlock x:Name="DetailText" Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="520"/>
+  </StackPanel>
+  <DataTemplate.Triggers><DataTrigger Binding="{Binding Detail}" Value="{x:Null}"><Setter TargetName="DetailText" Property="Visibility" Value="Collapsed"/></DataTrigger></DataTemplate.Triggers>
+  </DataTemplate>
+ </Window.Resources>
+ <Border Margin="8" Background="{DynamicResource SurfaceBrush}" CornerRadius="14" Padding="24,22">
+  <DockPanel>
+   <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+    <Button x:Name="CloseButton" Content="Отмена" Style="{StaticResource Ghost}" Click="CancelClicked" Margin="0,0,10,0" IsCancel="True"/>
+    <Button x:Name="RegisterButton" Content="Зарегистрировать" Style="{StaticResource Primary}" Height="42" Click="RegisterClicked" IsEnabled="False" IsDefault="True"/>
+   </StackPanel>
+   <Border DockPanel.Dock="Bottom" Background="{DynamicResource RaisedBrush}" CornerRadius="10" Padding="12" Margin="0,8,0,0">
+    <TextBlock x:Name="StatusText" Text="Введите адрес и отпечаток сервера и нажмите «Подключиться»." TextWrapping="Wrap" Style="{StaticResource Caption}"/>
+   </Border>
+   <ScrollViewer Style="{StaticResource OverlayScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+     <TextBlock Text="Регистрация на сервере" FontSize="22" FontWeight="Bold"/>
+     <TextBlock Text="Новый командир на сервере друга. Пароль не сохраняется в лаунчере: его вводят при каждом запуске." TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,6,0,18"/>
+     <TextBlock Text="Адрес сервера HTTPS" Style="{StaticResource Field}"/>
+     <TextBox x:Name="AddressBox" Margin="0,0,0,10" AutomationProperties.Name="Адрес сервера HTTPS"/>
+     <TextBlock Text="Отпечаток сертификата SHA-256" Style="{StaticResource Field}"/>
+     <TextBox x:Name="PinBox" Margin="0,0,0,10" FontFamily="Cascadia Mono, Consolas" FontSize="12" AutomationProperties.Name="Отпечаток сертификата SHA-256"/>
+     <Button x:Name="LoadButton" Content="Подключиться" Style="{StaticResource BpButton}" HorizontalAlignment="Left" Click="LoadClicked"/>
+     <StackPanel x:Name="FormPanel" Visibility="Collapsed" Margin="0,18,0,0">
+      <StackPanel x:Name="InvitePanel" Visibility="Collapsed">
+       <TextBlock Text="Код приглашения от владельца сервера" Style="{StaticResource Field}"/>
+       <TextBox x:Name="InviteBox" Margin="0,0,0,10" MaxLength="128" AutomationProperties.Name="Код приглашения"/>
+      </StackPanel>
+      <TextBlock Text="Почта (логин на сервере)" Style="{StaticResource Field}"/>
+      <TextBox x:Name="EmailBox" Margin="0,0,0,10" MaxLength="254" AutomationProperties.Name="Почта"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <StackPanel><TextBlock x:Name="PasswordLabel" Text="Пароль" Style="{StaticResource Field}"/>
+        <PasswordBox x:Name="PasswordInput" Style="{StaticResource Secret}" AutomationProperties.Name="Пароль"/></StackPanel>
+       <StackPanel Grid.Column="2"><TextBlock Text="Пароль ещё раз" Style="{StaticResource Field}"/>
+        <PasswordBox x:Name="PasswordRepeat" Style="{StaticResource Secret}" AutomationProperties.Name="Пароль ещё раз"/></StackPanel>
+      </Grid>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel><TextBlock Text="Имя командира" Style="{StaticResource Field}"/>
+        <TextBox x:Name="NameBox" Margin="0,0,0,4" AutomationProperties.Name="Имя командира"/></StackPanel>
+       <StackPanel Grid.Column="2"><TextBlock Text="Пол" Style="{StaticResource Field}"/>
+        <StackPanel x:Name="GenderPanel" Orientation="Horizontal" Margin="0,2,0,4"/></StackPanel>
+      </Grid>
+      <TextBlock x:Name="NameHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+      <TextBlock Text="Стартовый корабль" Style="{StaticResource Field}"/>
+      <ComboBox x:Name="ShipBox" Margin="0,0,0,10" ItemContainerStyle="{StaticResource ChoiceItem}" ItemTemplate="{StaticResource ChoiceTemplate}" AutomationProperties.Name="Стартовый корабль"/>
+      <TextBlock Text="Стартовая система" Style="{StaticResource Field}"/>
+      <ComboBox x:Name="StartBox" Margin="0,0,0,10" ItemContainerStyle="{StaticResource ChoiceItem}" ItemTemplate="{StaticResource ChoiceTemplate}" AutomationProperties.Name="Стартовая система"/>
+      <TextBlock x:Name="CreditsText" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+     </StackPanel>
+    </StackPanel>
+   </ScrollViewer>
+  </DockPanel>
+ </Border>
+</Window>
