@@ -1,7 +1,7 @@
 <Window x:Class="DangerouslyOffline.Launcher.LauncherWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:core="clr-namespace:DangerouslyOffline.Launcher;assembly=DangerouslyOffline.Launcher.Core"
- Title="Elite Dangerous · Offline" Width="1160" Height="800" MinWidth="960" MinHeight="700" WindowStartupLocation="CenterScreen"
+ Title="Dangerously Offline" Width="1160" Height="800" MinWidth="960" MinHeight="700" WindowStartupLocation="CenterScreen"
  Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="Segoe UI" FontSize="13.5" Closing="WindowClosing">
  <Grid Margin="8" Background="{DynamicResource CanvasBrush}"><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="72"/></Grid.RowDefinitions>
   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="228"/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -123,7 +123,7 @@
            <ComboBoxItem Tag="de" Content="Deutsch"/><ComboBoxItem Tag="fr" Content="Français"/><ComboBoxItem Tag="es" Content="Español"/><ComboBoxItem Tag="pt-BR" Content="Português (Brasil)"/>
           </ComboBox>
           <TextBlock Text="Исполняемый файл игры" Style="{StaticResource Caption}"/><DockPanel Margin="0,4,0,10"><Button DockPanel.Dock="Right" Content="…" Tag="GameExecutable" Click="BrowseClicked" Style="{StaticResource Icon}"/><TextBox Text="{Binding GameExecutable,UpdateSourceTrigger=PropertyChanged}"/></DockPanel>
-          <TextBlock Text="Сохранение пилота: папка журналов игры (пусто = Сохранённые игры\Frontier Developments\Elite Dangerous)" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
+          <TextBlock Text="Сохранение пилота: папка журналов игры (оставьте пустым для автоматического поиска)" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
           <DockPanel Margin="0,4,0,10"><Button x:Name="PilotSaveCheckButton" DockPanel.Dock="Right" Content="Проверить" Click="PilotSaveCheckClicked" Margin="6,0,0,0" AutomationProperties.Name="Проверить сохранение пилота"/><TextBox x:Name="PilotSaveFolderBox" AutomationProperties.Name="Папка журналов игры"/></DockPanel>
           <TextBlock x:Name="DataHint" Text="Данные заранее размещаются внутри рабочей папки. Сохранения не импортируются и не восстанавливаются." TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,12"/>
          </StackPanel>

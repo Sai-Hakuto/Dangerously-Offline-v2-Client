@@ -29,6 +29,16 @@ public sealed record SidecarOptions
     public Func<string, string, CancellationToken, Task<RegistrationOptions>>? ServerOptions { get; init; }
     /// <summary>Default image for a standalone wizard. A packaged client supplies its own exact pin.</summary>
     public string GameHash { get; init; } = DangerouslyOffline.Client.NativeClientBuild.V2Patch2Hash;
+    /// <summary>The update channel's HTTP handler (public HTTPS, system trust, no redirects). Null (the default) = no update request is ever
+    /// made: only Program.cs wires the real handler, so a test host never reaches the network (docs/release/UPDATE-CHANNEL-SPEC.md).</summary>
+    public HttpMessageHandler? UpdateHttp { get; init; }
+    /// <summary>Starts the downloaded EDO-Setup.exe. Null (the default) = never: only Program.cs wires the real process start.</summary>
+    public Func<System.Diagnostics.ProcessStartInfo, bool>? StartProcess { get; init; }
+    /// <summary>True while an EDO-Setup.exe runs (the staged update is then not cleaned up). Null = assume none.</summary>
+    public Func<bool>? SetupRunning { get; init; }
+    /// <summary>Where «Собрать отчёт» writes crash report zips (docs/release/CRASH-REPORT-SPEC.md). Null (the default) = no report can be written:
+    /// only Program.cs wires Documents\EDO\crash-reports, so a test host never writes into the real Documents folder.</summary>
+    public Func<string>? CrashReportsFolder { get; init; }
 }
 
 /// <summary>The save gate S1 for one profile (GET/PUT /api/profiles/{name}/pilot-save). <see cref="Commander"/> is for the player's screen
@@ -72,7 +82,12 @@ public sealed record HealthView(bool Online, int? Players, int? Protocol, string
 public sealed record StartReply(bool Ok, bool Authenticated, string? Message, string? ServerKey = null, string? Warning = null);
 public sealed record RefreshReply(SummaryView? Summary, bool SavedPasswordRejected);
 public sealed record LauncherStateView(IReadOnlyList<ProfileView> Profiles, string? Selected, SessionView Session, IReadOnlyList<StepView> Steps,
-    IReadOnlyList<CheckView> Checks, IReadOnlyList<LogLine> Log, string? LoadError, string? Notice = null, LauncherView? Launcher = null, string UiLanguage = "auto");
+    IReadOnlyList<CheckView> Checks, IReadOnlyList<LogLine> Log, string? LoadError, string? Notice = null, LauncherView? Launcher = null, string UiLanguage = "auto")
+{
+    /// <summary>The last game run of this launcher crashed (docs/release/CRASH-REPORT-SPEC.md): the «Запуск» card offers «Собрать отчёт». Null otherwise
+    /// and while a new run is being started or played.</summary>
+    public CrashRunView? Crash { get; init; }
+}
 
 /// <summary>Thrown for a request that conflicts with the current session (409).</summary>
 public sealed class HostBusyException(string message) : InvalidOperationException(message);
@@ -123,8 +138,10 @@ public sealed partial class LauncherHost : IAsyncDisposable
         serverMods = new ServerMods(this.mods, this.server, this.clock);
         this.session = session ?? new LauncherSession();
         backendFactory = backend ?? (s => new SessionLaunchBackend(s, this.server, options.SeedRoot));
-        this.session.Line += line => { Append(Redact(line.Text), line.Error ? "err" : "out"); if (!line.Error) RememberTerminal(line.Text); };
+        this.session.Line += line => { Append(Redact(line.Text), line.Error ? "err" : "out"); if (!line.Error) { RememberTerminal(line.Text); NoteRunLine(line.Text); } };
+        this.session.Finished += FinishRun;   // raised before Exited: the crash verdict is in the state that OnExited publishes
         this.session.Exited += OnExited;
+        updates = NewUpdates();
     }
 
     public ProfileRepository Repository => repository;
@@ -163,6 +180,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
             // profile back to the default folder does not get it refilled on every start. Known and accepted: that «back to the default»
             // choice is remembered only until the next seed consumption (a re-run of EDO Setup fills it again).
             if (seed.Consumed) ShareSaveFolder(Store.Load(out _).SaveFolder);
+            CleanupUpdates();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or ArgumentException or NotSupportedException)
         {
@@ -191,7 +209,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
             }).ToArray();
             var selected = repository.State.Selected is { } name && profiles.Any(p => ProfileMerge.SameName(p.Name, name)) ? profiles.First(p => ProfileMerge.SameName(p.Name, name)).Name : profiles.FirstOrDefault()?.Name;
             return new(profiles, selected, sessionView, steps.ToArray(), checks.ToArray(), log.ToArray(), OpenError ?? repository.LoadError, repository.OverflowNotice,
-                new LauncherView(package.Label, package.Revision, package.Directory), repository.UiLanguage ?? "auto");
+                new LauncherView(package.Label, package.Revision, package.Directory), repository.UiLanguage ?? "auto") { Crash = CrashNoticeLocked() };
         }
     }
 
@@ -503,6 +521,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
         var key = ServerKey.For(profile);
         RequireVaultKey(profile, vaultKey);
         await Begin("starting", profile, UiText.Tr("Запуск «{0}»", "Starting “{0}”", profile.Name), cancellation);
+        WatchRun(profile);
         secret = string.IsNullOrEmpty(password) ? null : password;
         session.Terminal = TerminalFor(profile);
         string? modWarning = null;
@@ -577,7 +596,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
             Append(message, "err");
             return new(false, false, Redact(message), key);
         }
-        finally { secret = null; End(); }
+        finally { secret = null; ForgetFailedStart(); End(); }
     }
 
     // ---------------------------------------------------------------- personal terminal

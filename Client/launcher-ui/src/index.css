@@ -752,6 +752,18 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .mod-entry input[type="checkbox"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* #endregion */
 
+/* #region Crash report dialog (docs/release/CRASH-REPORT-SPEC.md) */
+.crash-sheet { width: min(640px, 94vw); }
+.crash-list { display: grid; gap: 8px; }
+.crash-sheet .mono { overflow-wrap: anywhere; }
+.crash-sheet .mod-entry > span { min-width: 0; }
+.crash-sheet .crash-warn { color: var(--warning); }
+.crash-files, .crash-omitted ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-small); }
+.crash-files li { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.crash-omitted { display: grid; gap: 6px; color: var(--secondary); }
+.crash-actions { display: flex; justify-content: flex-end; gap: var(--s2); flex-wrap: wrap; }
+/* #endregion */
+
 /* #region Terminal card controls */
 .kv .inline-sel { display: inline-flex; height: 30px; width: auto; max-width: 100%; vertical-align: middle; }
 .kv .inline-sel select { padding: 0 30px 0 10px; font-weight: 500; font-size: var(--fs-small); }

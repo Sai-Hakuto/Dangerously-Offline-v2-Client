@@ -396,7 +396,7 @@ public sealed partial class LauncherHost
     private async Task<SetupGameView> GameOf(SetupStateFile state, bool force, CancellationToken cancellation)
     {
         if (state.GameFolder is not { } folder)
-            return new(null, null, false, UiText.Tr("Укажите папку игры Elite Dangerous.", "Choose the Elite Dangerous game folder."));
+            return new(null, null, false, UiText.Tr("Укажите папку игры.", "Choose the game folder."));
         string? executable;
         try { executable = GameFolders.Find(GameFolders.NormalizeChosen(folder)); }
         catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException) { return new(folder, null, false, error.Message); }
@@ -421,7 +421,7 @@ public sealed partial class LauncherHost
             var recognized = NativeClientBuild.TryFromHash(actual);
             var ok = actual.Equals(expected, StringComparison.OrdinalIgnoreCase) || (directory.Length == 0 && recognized is not null);
             var build = recognized ?? NativeClientBuild.FromHash(NativeClientBuild.CurrentHash);
-            return new(folder, executable, ok, ok ? "Elite Dangerous " + build.Build + " (" + build.Semver + ")" : LaunchVerifier.WrongGameCopyText(expected))
+            return new(folder, executable, ok, ok ? "Game " + build.Semver + " (" + build.Version.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")" : LaunchVerifier.WrongGameCopyText(expected))
                 { BuildLabel = build.Version.ToString(System.Globalization.CultureInfo.InvariantCulture) };
         }
         catch (Exception error) when (error is UnauthorizedAccessException or IOException or InvalidDataException or JsonException)

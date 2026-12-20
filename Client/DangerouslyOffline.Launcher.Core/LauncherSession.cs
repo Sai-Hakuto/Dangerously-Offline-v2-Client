@@ -22,6 +22,11 @@ public sealed class LauncherSession
     /// <summary>The same lines as <see cref="Output"/>, with the stream they came from.</summary>
     public event Action<SessionLine>? Line;
     public event Action<int>? Exited;
+    /// <summary>The same exit with the owner's number (<see cref="Runs"/>) and whether that owner had reported the started game, both read before
+    /// the session is free for the next start (a Play right after the exit must not lend its numbers to this one).</summary>
+    public event Action<OwnerExit>? Finished;
+    /// <summary>How many owners this session started; the current (or last) one is this number.</summary>
+    public int Runs { get; private set; }
     private TaskCompletionSource<StartOutcome> started = NewStarted();
     private static TaskCompletionSource<StartOutcome> NewStarted() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -234,7 +239,8 @@ public sealed class LauncherSession
         GameStarted = false;
         started = NewStarted();
         stopRequested = false;
-        completion = ObserveAsync(child);
+        Runs++;
+        completion = ObserveAsync(child, Runs);
     }
 
     /// <summary>
@@ -254,7 +260,7 @@ public sealed class LauncherSession
         finally { gate.Release(); }
     }
 
-    private async Task ObserveAsync(Process child)
+    private async Task ObserveAsync(Process child, int run)
     {
         var signal = started;
         async Task Drain(StreamReader reader, bool error)
@@ -269,14 +275,17 @@ public sealed class LauncherSession
         }
         var streams = Task.WhenAll(Drain(child.StandardOutput, false), Drain(child.StandardError, true));
         var code = -1;
+        bool gameStarted = false, stopped = false;
         try { await child.WaitForExitAsync(); code = child.ExitCode; LastExitCode = code; await streams; }
         finally
         {
             await gate.WaitAsync();
+            gameStarted = GameStarted; stopped = stopRequested;
             try { process = null; child.Dispose(); }
             finally { gate.Release(); }
             signal.TrySetResult(new(false, code, LastErrorLine));
         }
+        Finished?.Invoke(new(run, code, gameStarted, stopped));   // first: a host's verdict is then in the state that Exited publishes
         Exited?.Invoke(code);
     }
 
@@ -307,5 +316,7 @@ public sealed class LauncherSession
 
 /// <summary>One owner output line and its stream.</summary>
 public sealed record SessionLine(string Text, bool Error);
+/// <summary>An owner's exit: its number (<see cref="LauncherSession.Runs"/>), its exit code, whether it had reported the started game, and whether a Stop was requested.</summary>
+public sealed record OwnerExit(int Run, int Code, bool GameStarted, bool StopRequested);
 /// <summary>How a start ended: the game started, or the owner exited first (code, last stderr line).</summary>
 public sealed record StartOutcome(bool Started, int? ExitCode, string? Error);

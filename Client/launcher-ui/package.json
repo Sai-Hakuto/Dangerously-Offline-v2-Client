@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test src/focus.test.ts src/uilang.test.ts src/alarm.test.ts src/testPilot.test.ts src/galaxyIndex.test.ts",
+    "test": "node --test src/focus.test.ts src/uilang.test.ts src/alarm.test.ts src/testPilot.test.ts src/galaxyIndex.test.ts src/update.test.ts src/crashReport.test.ts",
     "tauri": "tauri"
   },
   "dependencies": {

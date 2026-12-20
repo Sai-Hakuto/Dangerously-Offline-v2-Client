@@ -85,6 +85,18 @@ public static class HostApi
         static string Required(JsonObject body, string key) => Text(body, key) ?? throw new InvalidDataException("Missing field " + key + ".");
 
         app.MapGet("/api/state", () => Ok(host.State()));
+        // The signed update channel (docs/release/UPDATE-CHANNEL-SPEC.md). A refusal (nothing to install, a game running) is a 409.
+        app.MapGet("/api/update", () => Ok(host.UpdateState()));
+        app.MapPost("/api/update/check", async (HttpRequest request, CancellationToken cancel) =>
+        {
+            var manual = (await Body(request))["manual"] switch
+            {
+                null => false, JsonValue value when value.TryGetValue<bool>(out var flag) => flag, _ => throw new InvalidDataException("Field manual must be a boolean.")
+            };
+            return Ok(await host.CheckUpdateAsync(manual, cancel));
+        });
+        app.MapPost("/api/update/download", () => Ok(host.DownloadUpdate()));
+        app.MapPost("/api/update/install", () => Ok(host.InstallUpdate()));
         app.MapGet("/api/profiles/{name}/mods",async (string name,CancellationToken ct) =>
             Ok(await host.ManageMods(name,new JsonObject { ["action"]="list" },ct)));
         app.MapPut("/api/profiles/{name}/mods",async (string name,HttpRequest request,CancellationToken ct) => {
@@ -262,6 +274,16 @@ public static class HostApi
             return Ok(await host.StartAsync(Required(body, "name"), Text(body, "password"), CancellationToken.None, Text(body, "serverKey")));
         });
         app.MapPost("/api/session/stop", async () => { await host.StopAsync(); return Ok(new { ok = true }); });
+        // The crash report (docs/release/CRASH-REPORT-SPEC.md): the preview lists files by opaque id; the build takes the ticked ids, never paths.
+        app.MapGet("/api/crash-report", async (CancellationToken cancel) => Ok(await host.CrashReportPreviewAsync(cancel)));
+        app.MapPost("/api/crash-report", async (HttpRequest request, CancellationToken cancel) =>
+        {
+            var body = await Body(request);
+            if (body["include"] is not JsonArray list || list.Count > 256 || list.Any(item => item is not JsonValue value || !value.TryGetValue<string>(out _)))
+                throw new InvalidDataException("Field include must be a list of item ids.");
+            var included = list.Select(item => item!.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
+            return Ok(await host.BuildCrashReportAsync(Required(body, "planId"), included, cancel));
+        });
         app.MapGet("/api/events", async (HttpContext context) =>
         {
             context.Response.Headers.ContentType = "text/event-stream; charset=utf-8";

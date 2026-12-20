@@ -1,0 +1,578 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using UiText = DangerouslyOffline.OnlineClient.UiText;
+
+namespace DangerouslyOffline.Launcher.Host;
+
+/// <summary>A newer build the feed offers (the verified feed in player words).</summary>
+public sealed record UpdateOffer(string Label, string Commit, DateTimeOffset ReleaseUtc, DateTimeOffset PublishedUtc, string? NotesRu, string? NotesEn,
+    long Size, bool LauncherSupported);
+
+/// <summary>
+/// The update channel for the window (GET /api/update). Phase: disabled (no feeds or keys baked in), idle (not checked yet), checking,
+/// upToDate, available, downloading, verifying, extracting, ready (the bundle is extracted), failed (the download or extract failed; the
+/// offer stays), starting (EDO Setup is being started), started (EDO Setup was started; it may be started again while none runs). <see cref="Error"/> is set only by a manual check or a download the player asked for.
+/// </summary>
+public sealed record UpdateView(string Phase, bool Configured, string? Channel, DateTimeOffset? CurrentReleaseUtc, UpdateOffer? Offer,
+    long Received, long Total, string? Error, DateTimeOffset? LastCheckUtc, bool CanInstall, string? InstallNote);
+
+public sealed record UpdateInstallReply(bool Started, string Message);
+
+/// <summary>
+/// The update channel, phase U1 (docs/release/UPDATE-CHANNEL-SPEC.md): check the signed feed, download the package with resume, verify
+/// size and SHA-256, extract the bundle and start its EDO-Setup.exe. Network and process start are injected: with a null handler no
+/// request is ever made, with a null starter no process is ever started (test hosts get neither; only Program.cs wires the real ones).
+/// </summary>
+public sealed class UpdateService
+{
+    public const string StateFile = "update-check.json", StateFormat = "edo-update-check/1", SetupExe = "EDO-Setup.exe", BundleFolder = "bundle";
+    public static readonly TimeSpan AutoInterval = TimeSpan.FromHours(6), ManualInterval = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan FeedTimeout = TimeSpan.FromSeconds(20), StallTimeout = TimeSpan.FromSeconds(60);
+    public const long MaxExtractBytes = 64L * 1024 * 1024 * 1024, Reserve = 1L * 1024 * 1024 * 1024;
+    public const int MaxEntries = 200_000;
+
+    private readonly UpdateConfig? config;
+    private readonly string profilesDirectory;
+    private readonly HttpMessageHandler? http;
+    private readonly Func<ProcessStartInfo, bool>? starter;
+    private readonly Func<bool> setupRunning;
+    private readonly TimeProvider clock;
+    private readonly Action<string, string> log;
+    private readonly object sync = new();
+    private readonly SemaphoreSlim checking = new(1, 1);
+    /// <summary>One writer of <see cref="StagingRoot"/> at a time: the start cleanup never deletes a folder a download is writing.</summary>
+    private readonly SemaphoreSlim staging = new(1, 1);
+    private string phase;
+    private UpdateFeed? offer;
+    private Uri? servedBy;
+    private byte[]? offerFeed, offerSignature;
+    private long received, total;
+    private string? error, bundleTop;
+    private DateTimeOffset? lastCheck;
+
+    /// <summary>Tests replace the free-space probe (the build PC's C: is nearly full).</summary>
+    internal Func<string, long> FreeSpace { get; set; } = folder => new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))!).AvailableFreeSpace;
+    /// <summary>The background download of the current offer (tests await it).</summary>
+    internal Task? Work { get; private set; }
+
+    public UpdateService(UpdateConfig? config, string profilesDirectory, string packageDirectory, HttpMessageHandler? http,
+        Func<ProcessStartInfo, bool>? starter, Func<bool>? setupRunning, TimeProvider? clock, Action<string, string>? log)
+    {
+        this.config = config; this.profilesDirectory = profilesDirectory; this.http = http; this.starter = starter;
+        this.setupRunning = setupRunning ?? (() => false); this.clock = clock ?? TimeProvider.System; this.log = log ?? ((_, _) => { });
+        EdoRoot = RootOf(packageDirectory);
+        phase = Enabled ? "idle" : "disabled";
+        if (Enabled) LoadState();
+    }
+
+    public bool Enabled => config is { Enabled: true };
+
+    /// <summary>The EDO folder when the launcher runs from an EDO Setup layout (<c>&lt;root&gt;\Launcher\edo-launcher-*</c> with a
+    /// <c>&lt;root&gt;\Setup</c> folder); null otherwise (check and notify only).</summary>
+    public string? EdoRoot { get; }
+
+    /// <summary><c>&lt;root&gt;\Setup\updates</c>: never Launcher (EDO Setup retires package folders there), never Setup\download or staging
+    /// (EDO Setup deletes them), never the profiles folder (EDO Setup moves it into the new package while Setup would run from it).</summary>
+    public string? StagingRoot => EdoRoot is null ? null : Path.Combine(EdoRoot, "Setup", "updates");
+
+    public static string? RootOf(string packageDirectory)
+    {
+        try
+        {
+            var package = new DirectoryInfo(Path.TrimEndingDirectorySeparator(Path.GetFullPath(packageDirectory)));
+            if (!package.Name.StartsWith("edo-launcher-", StringComparison.OrdinalIgnoreCase) || package.Parent is not { } launcher
+                || !string.Equals(launcher.Name, "Launcher", StringComparison.OrdinalIgnoreCase) || launcher.Parent is not { } root) return null;
+            return Directory.Exists(Path.Combine(root.FullName, "Setup")) ? root.FullName : null;
+        }
+        catch (Exception e) when (e is ArgumentException or IOException or NotSupportedException or System.Security.SecurityException) { return null; }
+    }
+
+    // ---------------------------------------------------------------- view
+
+    public UpdateView View()
+    {
+        lock (sync)
+        {
+            var o = offer is null || config is null ? null
+                : new UpdateOffer(offer.Label, offer.Commit, offer.ReleaseUtc, offer.PublishedUtc, offer.Notes.Ru, offer.Notes.En, offer.Package.Size, offer.LauncherSupported(config));
+            string? note = null;
+            if (offer is not null && config is not null)
+            {
+                if (!offer.LauncherSupported(config)) note = UiText.Tr("Эта версия лаунчера слишком старая для автоматической установки. Скачайте EDO-Setup новой версии и запустите его вручную.",
+                    "This launcher version is too old to install the update itself. Download the new EDO-Setup and run it by hand.");
+                else if (StagingRoot is null) note = UiText.Tr("Лаунчер запущен не из папки EDO Setup: установите новую версию через EDO-Setup вручную.",
+                    "The launcher does not run from an EDO Setup folder: install the new version with EDO-Setup by hand.");
+                else if (http is null || starter is null) note = UiText.Tr("Установка обновлений недоступна в этом запуске.", "Installing updates is not available in this run.");
+            }
+            return new(phase, Enabled, config?.Channel, config?.ReleaseUtc, o, received, total, error, lastCheck, o is not null && note is null, note);
+        }
+    }
+
+    // ---------------------------------------------------------------- check
+
+    /// <summary>Automatic (at most every 6 h, failures silent) or manual (at most every 10 s, errors shown). Never throws for the network.</summary>
+    public async Task<UpdateView> CheckAsync(bool manual, CancellationToken cancellation)
+    {
+        if (!Enabled || config is null) return View();
+        var now = clock.GetUtcNow();
+        lock (sync)
+        {
+            if (phase is "downloading" or "verifying" or "extracting" or "starting" or "started") return View();
+            if (lastCheck is { } last && now - last < (manual ? ManualInterval : AutoInterval) && now >= last) return View();
+        }
+        if (http is null)
+        {
+            if (manual) lock (sync) error = UiText.Tr("Проверка обновлений недоступна в этом запуске.", "Checking for updates is not available in this run.");
+            return View();
+        }
+        if (!await checking.WaitAsync(0, cancellation)) return View();
+        string previous;
+        lock (sync) { previous = phase; phase = "checking"; if (manual) error = null; }
+        try
+        {
+            var found = new List<(UpdateFeed Feed, byte[] Bytes, byte[] Signature, Uri Base)>();
+            var problems = new List<string>();
+            var unpublished = 0;
+            using var client = new HttpClient(http, false) { Timeout = Timeout.InfiniteTimeSpan };
+            foreach (var feedBase in config.Feeds)
+            {
+                var folder = config.FolderOf(feedBase);
+                try
+                {
+                    var bytes = await ReadBoundedAsync(client, new Uri(folder, UpdateFeed.FeedFile), UpdateFeed.MaximumFeedBytes, cancellation);
+                    var signature = await ReadBoundedAsync(client, new Uri(folder, UpdateFeed.SignatureFile), UpdateFeed.MaxSignatureBytes, cancellation);
+                    found.Add((UpdateFeed.Verify(bytes, signature, config), bytes, signature, feedBase));
+                }
+                catch (NotPublishedException) { unpublished++; }
+                catch (Exception e) when (e is HttpRequestException or IOException or UpdateRejectedException or TaskCanceledException && !cancellation.IsCancellationRequested)
+                { problems.Add(feedBase.Host + ": " + e.Message); }
+            }
+            lock (sync)
+            {
+                lastCheck = now;
+                if (found.Count > 0)
+                {
+                    var best = found.OrderByDescending(f => f.Feed.ReleaseUtc).First();
+                    if (best.Feed.IsNewerThan(config))
+                    {
+                        var same = offer?.Commit == best.Feed.Commit;
+                        offer = best.Feed; servedBy = best.Base; offerFeed = best.Bytes; offerSignature = best.Signature;
+                        if (!same) { received = 0; total = 0; bundleTop = null; error = null; }
+                        bundleTop ??= ReadyBundle(best.Feed);
+                        phase = bundleTop is not null ? "ready" : same && previous == "failed" ? "failed" : "available";
+                        if (!same) log(UiText.Tr("Доступна новая версия EDO: {0}", "A new EDO version is available: {0}", best.Feed.Label), "info");
+                    }
+                    else { offer = null; servedBy = null; offerFeed = offerSignature = null; bundleTop = null; phase = "upToDate"; error = null; }
+                }
+                else if (unpublished == config.Feeds.Count)
+                {
+                    // HTTP 404 on every feed = the channel publishes no update (ALPHA-UPDATE-HOST.md): "up to date", silent even when manual.
+                    offer = null; servedBy = null; offerFeed = offerSignature = null; bundleTop = null; phase = "upToDate"; error = null;
+                }
+                else
+                {
+                    phase = offer is not null ? (bundleTop is not null ? "ready" : "available") : "idle";
+                    if (manual) error = UiText.Tr("Не удалось проверить обновления: {0}", "Could not check for updates: {0}", string.Join("; ", problems));
+                }
+                SaveState();
+            }
+            if (manual && found.Count == 0 && problems.Count > 0) log(UiText.Tr("Проверка обновлений не удалась: {0}", "Update check failed: {0}", string.Join("; ", problems)), "err");
+            return View();
+        }
+        finally
+        {
+            // Any unexpected exception (or a cancellation) leaves the phase as it was before the check, never stuck at "checking".
+            lock (sync) if (phase == "checking") phase = previous;
+            checking.Release();
+        }
+    }
+
+    /// <summary>GET with no redirects (the handler refuses them), a 200 only, and a hard size cap while reading.</summary>
+    internal static async Task<byte[]> ReadBoundedAsync(HttpClient client, Uri uri, int cap, CancellationToken cancellation)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        timeout.CancelAfter(FeedTimeout);
+        using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+        if (response.StatusCode == HttpStatusCode.NotFound && uri.AbsolutePath.EndsWith("/" + UpdateFeed.FeedFile, StringComparison.Ordinal)) throw new NotPublishedException();
+        if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException(UiText.Tr("сервер ответил {0}", "the server replied {0}", (int)response.StatusCode));
+        if (response.Content.Headers.ContentLength > cap) throw new UpdateRejectedException("size", UiText.Tr("Файл обновления слишком большой.", "The update file is too large."));
+        await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+        var buffer = new byte[cap + 1]; var length = 0;
+        while (length < buffer.Length)
+        {
+            var read = await stream.ReadAsync(buffer.AsMemory(length), timeout.Token);
+            if (read == 0) break;
+            length += read;
+        }
+        if (length > cap) throw new UpdateRejectedException("size", UiText.Tr("Файл обновления слишком большой.", "The update file is too large."));
+        return buffer[..length];
+    }
+
+    // ---------------------------------------------------------------- download, verify, extract
+
+    /// <summary>Starts (or resumes) the background download of the current offer; returns at once. Refused when there is nothing to install.</summary>
+    public UpdateView StartDownload()
+    {
+        lock (sync)
+        {
+            if (offer is null || config is null) throw new HostBusyException(UiText.Tr("Нет обновления для загрузки.", "There is no update to download."));
+            if (phase is "downloading" or "verifying" or "extracting" or "ready" or "starting" or "started") return View();
+            // A check in flight would overwrite the download's phase when it ends: the window asks again after the check.
+            if (phase == "checking" || Work is { IsCompleted: false }) throw new HostBusyException(UiText.Tr("Идёт проверка обновлений, попробуйте через несколько секунд.", "An update check is running; try again in a few seconds."));
+            var view = View();
+            if (!view.CanInstall || http is null || StagingRoot is null) throw new HostBusyException(view.InstallNote ?? UiText.Tr("Установка недоступна.", "Installing is not available."));
+            phase = "downloading"; error = null; received = 0; total = offer.Package.Size;
+            var feed = offer; var bytes = offerFeed!; var signature = offerSignature!; var from = servedBy;
+            Work = Task.Run(() => PrepareAsync(feed, bytes, signature, from));
+            return View();
+        }
+    }
+
+    private async Task PrepareAsync(UpdateFeed feed, byte[] feedBytes, byte[] signature, Uri? from)
+    {
+        await staging.WaitAsync();
+        try
+        {
+            var folder = StagingFolder(feed);
+            RemoveOtherStaging(folder);
+            Directory.CreateDirectory(folder);
+            await File.WriteAllBytesAsync(Path.Combine(folder, UpdateFeed.FeedFile), feedBytes);
+            await File.WriteAllBytesAsync(Path.Combine(folder, UpdateFeed.SignatureFile), signature);
+            var zip = await DownloadAsync(feed, folder, from);
+            SetPhase(feed, "verifying");
+            if (!HashMatches(zip, feed.Package)) { File.Delete(zip); throw new IOException(UiText.Tr("Скачанный пакет изменился на диске (SHA-256 не совпадает).", "The downloaded package changed on disk (SHA-256 mismatch).")); }
+            SetPhase(feed, "extracting");
+            var top = Extract(zip, folder, feed);
+            lock (sync)
+            {
+                if (offer?.Commit != feed.Commit) return;
+                bundleTop = top; phase = "ready"; received = total = feed.Package.Size;
+            }
+            log(UiText.Tr("Обновление {0} скачано и проверено", "Update {0} downloaded and verified", feed.Label), "info");
+        }
+        catch (Exception e) when (e is IOException or HttpRequestException or UnauthorizedAccessException or InvalidDataException or UpdateRejectedException
+            or OperationCanceledException or JsonException or ArgumentException or NotSupportedException)
+        {
+            lock (sync) { if (offer?.Commit == feed.Commit) { phase = "failed"; error = e.Message; } }
+            log(UiText.Tr("Обновление {0} не загружено: {1}", "Update {0} was not downloaded: {1}", feed.Label, e.Message), "err");
+        }
+        finally { staging.Release(); }
+    }
+
+    private void SetPhase(UpdateFeed feed, string value) { lock (sync) if (offer?.Commit == feed.Commit) phase = value; }
+
+    private string StagingFolder(UpdateFeed feed) => Path.Combine(StagingRoot!, config!.Channel + "-" + feed.Commit[..12]);
+
+    /// <summary>Downloads to <c>&lt;file&gt;.part</c> (resumed with Range), then renames it after the size and SHA-256 match.</summary>
+    private async Task<string> DownloadAsync(UpdateFeed feed, string folder, Uri? from)
+    {
+        var package = feed.Package;
+        var final = Path.Combine(folder, package.File);
+        if (File.Exists(final) && new FileInfo(final).Length == package.Size && HashMatches(final, package)) return final;
+        var part = final + ".part";
+        var have = File.Exists(part) ? new FileInfo(part).Length : 0;
+        var need = package.Size - Math.Min(have, package.Size) + package.Size + Reserve;
+        if (FreeSpace(folder) < need)
+            throw new IOException(UiText.Tr("Не хватает места на диске для обновления: нужно {0:N1} ГБ.", "Not enough disk space for the update: {0:N1} GB needed.", need / 1073741824.0));
+        using var client = new HttpClient(http!, false) { Timeout = Timeout.InfiniteTimeSpan };
+        var problems = new List<string>();
+        foreach (var url in feed.PackageUrls(config!, from))
+        {
+            try
+            {
+                await FetchAsync(client, url, part, feed);
+                if (!HashMatches(part, package))
+                {
+                    File.Delete(part);
+                    throw new IOException(UiText.Tr("SHA-256 пакета не совпадает", "the package SHA-256 does not match"));
+                }
+                File.Move(part, final, true);
+                return final;
+            }
+            // Per source: a failure tries the next url (the message names only the host: a signed CDN query is never logged). A full
+            // disk stops the whole operation.
+            catch (Exception e) when (e is HttpRequestException or IOException or TaskCanceledException && !IsDiskFull(e))
+            { problems.Add(url.Host + ": " + e.Message); }
+        }
+        throw new IOException(UiText.Tr("Пакет не скачан ни с одного адреса: {0}", "The package could not be downloaded from any address: {0}", string.Join("; ", problems)));
+    }
+
+    private static bool IsDiskFull(Exception e) => e is IOException && (e.HResult & 0xFFFF) is 0x70 or 0x27;
+
+    /// <summary>One source: GET (with Range when a .part exists). Append only for a 206 whose Content-Range starts at the requested offset;
+    /// a 200 restarts from zero; anything else fails this source. A GitHub release url may follow exactly one redirect, to the release CDN
+    /// of the approved repository (<see cref="UpdateFeed.IsGitHubCdnRedirect"/>); every other redirect is refused. The CDN url is used for
+    /// this request only: never stored, never logged. No credentials exist to forward (no cookies, no auth header, a fresh request).</summary>
+    private async Task FetchAsync(HttpClient client, Uri url, string part, UpdateFeed feed)
+    {
+        var package = feed.Package;
+        var have = File.Exists(part) ? new FileInfo(part).Length : 0;
+        if (have > package.Size) { File.Delete(part); have = 0; }
+        lock (sync) received = have;
+        if (have == package.Size) return;
+        using var stall = new CancellationTokenSource(StallTimeout);
+        var target = url;
+        HttpResponseMessage response;
+        for (var redirects = 0; ; redirects++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, target);
+            if (have > 0) request.Headers.Range = new RangeHeaderValue(have, null);
+            response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stall.Token);
+            if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308)) break;
+            var location = response.Headers.Location;
+            response.Dispose();
+            if (redirects > 0 || !feed.IsGitHubPackageUrl(url) || location is null)
+                throw new HttpRequestException(UiText.Tr("перенаправление отклонено", "redirect refused"));
+            if (!location.IsAbsoluteUri) location = new Uri(target, location);
+            if (!UpdateFeed.IsGitHubCdnRedirect(location))
+                throw new HttpRequestException(UiText.Tr("перенаправление на неразрешённый адрес ({0}) отклонено", "redirect to an unapproved address ({0}) refused", location.Host));
+            target = location;
+        }
+        using (response)
+        {
+            FileMode mode;
+            if (have > 0 && response.StatusCode == HttpStatusCode.PartialContent && response.Content.Headers.ContentRange is { From: { } from } && from == have) mode = FileMode.Append;
+            else if (response.StatusCode == HttpStatusCode.OK) { mode = FileMode.Create; have = 0; lock (sync) received = 0; }
+            else throw new HttpRequestException(UiText.Tr("сервер ответил {0}", "the server replied {0}", (int)response.StatusCode));
+            await using var input = await response.Content.ReadAsStreamAsync(stall.Token);
+            await using (var output = new FileStream(part, mode, FileAccess.Write, FileShare.None, 1 << 16))
+            {
+                var buffer = new byte[1 << 16];
+                while (true)
+                {
+                    stall.CancelAfter(StallTimeout);
+                    var read = await input.ReadAsync(buffer, stall.Token);
+                    if (read == 0) break;
+                    if (have + read > package.Size)
+                    {
+                        await output.DisposeAsync();
+                        File.Delete(part);
+                        throw new IOException(UiText.Tr("сервер прислал больше байт, чем указано", "the server sent more bytes than declared"));
+                    }
+                    await output.WriteAsync(buffer.AsMemory(0, read), stall.Token);
+                    have += read;
+                    lock (sync) received = have;
+                }
+            }
+            // The response ended cleanly with the wrong length: a bad source, so its partial is discarded before the next one. A broken
+            // connection (an exception above) keeps the .part instead: the next attempt resumes it with Range.
+            if (have != package.Size)
+            {
+                File.Delete(part);
+                throw new IOException(UiText.Tr("неверная длина пакета ({0} из {1} байт)", "wrong package length ({0} of {1} bytes)", have, package.Size));
+            }
+        }
+    }
+
+    /// <summary>The check found no update.json on a feed (HTTP 404): the channel publishes nothing.</summary>
+    private sealed class NotPublishedException : Exception;
+    internal static bool HashMatches(string file, UpdatePackage package)
+    {
+        if (!File.Exists(file) || new FileInfo(file).Length != package.Size) return false;
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);
+        return string.Equals(Convert.ToHexString(SHA256.HashData(stream)), package.Sha256, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Extracts into <c>bundle.tmp-*</c> with a zip-slip check and caps, checks the bundle shape and its release manifest, then
+    /// renames it to <c>bundle\</c>. Returns the bundle's top folder (the one with EDO-Setup.exe).</summary>
+    internal string Extract(string zip, string folder, UpdateFeed feed)
+    {
+        var target = Path.Combine(folder, BundleFolder);
+        if (Directory.Exists(target)) Directory.Delete(target, true);
+        foreach (var old in Directory.GetDirectories(folder, BundleFolder + ".tmp-*")) TryDelete(old);
+        var temporary = Path.Combine(folder, BundleFolder + ".tmp-" + Guid.NewGuid().ToString("N")[..8]);
+        var rootPrefix = Path.GetFullPath(temporary) + Path.DirectorySeparatorChar;
+        try
+        {
+            using (var archive = ZipFile.OpenRead(zip))
+            {
+                if (archive.Entries.Count > MaxEntries) throw new InvalidDataException(UiText.Tr("В пакете слишком много файлов.", "The package holds too many files."));
+                long sum = 0;
+                foreach (var entry in archive.Entries)
+                {
+                    sum += entry.Length;
+                    if (sum > MaxExtractBytes) throw new InvalidDataException(UiText.Tr("Пакет распаковывается в слишком большой объём.", "The package unpacks to too much data."));
+                    var path = Path.GetFullPath(Path.Combine(temporary, entry.FullName));
+                    if (!path.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase) || entry.FullName.Contains(':'))
+                        throw new InvalidDataException(UiText.Tr("Пакет содержит путь за пределами папки: {0}", "The package holds a path outside its folder: {0}", entry.FullName));
+                }
+                Directory.CreateDirectory(temporary);
+                foreach (var entry in archive.Entries)
+                {
+                    var path = Path.GetFullPath(Path.Combine(temporary, entry.FullName));
+                    if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) { Directory.CreateDirectory(path); continue; }
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    entry.ExtractToFile(path, false);
+                }
+            }
+            var tops = Directory.GetDirectories(temporary);
+            if (tops.Length != 1 || Directory.GetFiles(temporary).Length != 0) throw new InvalidDataException(UiText.Tr("Пакет должен содержать одну папку EDO.", "The package must hold one EDO folder."));
+            var top = tops[0];
+            if (!File.Exists(Path.Combine(top, SetupExe)) || !File.Exists(Path.Combine(top, "payload", "payload.json")))
+                throw new InvalidDataException(UiText.Tr("В пакете нет EDO-Setup.exe или payload\\payload.json.", "The package has no EDO-Setup.exe or payload\\payload.json."));
+            CheckReleaseManifest(Path.Combine(top, "release-manifest.json"), feed);
+            Directory.Move(temporary, target);
+            return Path.Combine(target, Path.GetFileName(top));
+        }
+        catch { TryDelete(temporary); throw; }
+    }
+
+    /// <summary>The bundle's own release-manifest.json must name the feed's channel (flavor) and commit.</summary>
+    private void CheckReleaseManifest(string file, UpdateFeed feed)
+    {
+        if (!File.Exists(file) || new FileInfo(file).Length > 256L * 1024 * 1024) throw new InvalidDataException(UiText.Tr("В пакете нет release-manifest.json.", "The package has no release-manifest.json."));
+        using var stream = File.OpenRead(file);
+        using var document = JsonDocument.Parse(stream);
+        var root = document.RootElement;
+        var flavor = root.TryGetProperty("flavor", out var f) && f.ValueKind == JsonValueKind.String ? f.GetString() : null;
+        var commit = root.TryGetProperty("commit", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null;
+        if (flavor != config!.Channel || !string.Equals(commit, feed.Commit, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException(UiText.Tr("Пакет не соответствует обновлению (сборка {0}, коммит {1}).", "The package does not match the update (build {0}, commit {1}).", flavor ?? "?", commit ?? "?"));
+    }
+
+    /// <summary>The bundle folder of a finished extract for this feed, or null.</summary>
+    private string? ReadyBundle(UpdateFeed feed)
+    {
+        if (StagingRoot is null) return null;
+        try
+        {
+            var target = Path.Combine(StagingFolder(feed), BundleFolder);
+            if (!Directory.Exists(target)) return null;
+            var tops = Directory.GetDirectories(target);
+            return tops.Length == 1 && File.Exists(Path.Combine(tops[0], SetupExe)) ? tops[0] : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    // ---------------------------------------------------------------- run EDO Setup
+
+    /// <summary>Starts the extracted bundle's EDO-Setup.exe (normal ShellExecute; it upgrades in place). The caller (LauncherHost) has
+    /// already refused a busy session or a running game. The phase goes to "starting" under the lock first, so a second click cannot
+    /// start a second Setup. After "started" the player may start it again (the launcher did not close, Setup was cancelled), but only
+    /// while no EDO-Setup.exe runs. The download stays until the upgraded launcher starts.</summary>
+    public UpdateInstallReply StartSetup()
+    {
+        string exe, top, root, previous;
+        lock (sync)
+        {
+            if (phase is not ("ready" or "started") || bundleTop is null || offer is null || EdoRoot is null)
+                throw new HostBusyException(UiText.Tr("Обновление ещё не готово к установке.", "The update is not ready to install yet."));
+            if (starter is null) throw new HostBusyException(UiText.Tr("Установка обновлений недоступна в этом запуске.", "Installing updates is not available in this run."));
+            if (phase == "started" && SetupRunningSafe()) throw new HostBusyException(UiText.Tr("Установщик EDO уже запущен.", "EDO Setup is already running."));
+            previous = phase; phase = "starting";
+            top = bundleTop; exe = Path.Combine(top, SetupExe); root = EdoRoot;
+        }
+        try
+        {
+            if (!File.Exists(exe))
+            {
+                lock (sync) { bundleTop = null; previous = "available"; }
+                throw new HostBusyException(UiText.Tr("Распакованное обновление пропало: скачайте его снова.", "The extracted update is gone: download it again."));
+            }
+            // ArgumentList quotes for the Windows command line (a drive root "D:\" would otherwise end in \" and break the quoting).
+            var start = new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = top };
+            start.ArgumentList.Add("--root");
+            start.ArgumentList.Add(Path.TrimEndingDirectorySeparator(root));
+            if (!starter(start)) throw new IOException(UiText.Tr("EDO-Setup.exe не запустился.", "EDO-Setup.exe did not start."));
+        }
+        catch { lock (sync) phase = previous; throw; }
+        string label;
+        lock (sync) { phase = "started"; label = offer.Label; }
+        log(UiText.Tr("Запущен EDO Setup {0}: лаунчер закрывается, чтобы установщик мог его обновить", "EDO Setup {0} started: the launcher closes so the installer can update it", label), "info");
+        return new(true, UiText.Tr("Установщик запущен. Лаунчер закроется.", "The installer was started. The launcher will close."));
+    }
+
+    private bool SetupRunningSafe()
+    {
+        try { return setupRunning(); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { return true; }
+    }
+    // ---------------------------------------------------------------- staging cleanup and state
+
+    /// <summary>At start: removes staged downloads this launcher already is (or is newer than) and unverifiable ones. Skipped while an
+    /// EDO-Setup.exe runs (it may run from a staged bundle). Never throws.</summary>
+    public void CleanupStaging()
+    {
+        if (config is null || StagingRoot is not { } stagingRoot || !Directory.Exists(stagingRoot)) return;
+        if (SetupRunningSafe()) return;
+        // Never while a download writes into the staging folder (it holds the same lock); skip rather than wait at start.
+        if (!staging.Wait(0)) return;
+        try
+        {
+        foreach (var folder in SafeDirectories(stagingRoot))
+        {
+            UpdateFeed? feed = null;
+            try { feed = UpdateFeed.Verify(File.ReadAllBytes(Path.Combine(folder, UpdateFeed.FeedFile)), File.ReadAllBytes(Path.Combine(folder, UpdateFeed.SignatureFile)), config); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or UpdateRejectedException) { }
+            if (feed is not null && feed.IsNewerThan(config) && Path.GetFileName(folder) == config.Channel + "-" + feed.Commit[..12]) continue;
+            if (TryDelete(folder)) log(UiText.Tr("Удалена загрузка установленного обновления: {0}", "Removed the download of an installed update: {0}", Path.GetFileName(folder)), "info");
+        }
+        }
+        finally { staging.Release(); }
+    }
+
+    private void RemoveOtherStaging(string keep)
+    {
+        foreach (var folder in SafeDirectories(StagingRoot!))
+            if (!string.Equals(Path.GetFullPath(folder), Path.GetFullPath(keep), StringComparison.OrdinalIgnoreCase)) TryDelete(folder);
+    }
+
+    private static string[] SafeDirectories(string folder)
+    {
+        try { return Directory.Exists(folder) ? Directory.GetDirectories(folder) : []; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    private static bool TryDelete(string folder)
+    {
+        try { if (Directory.Exists(folder)) Directory.Delete(folder, true); return true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    private string StatePath => Path.Combine(profilesDirectory, StateFile);
+
+    /// <summary>Reads <c>update-check.json</c>: the last check time and the last feed found, re-verified (a changed file is ignored).</summary>
+    private void LoadState()
+    {
+        try
+        {
+            if (!File.Exists(StatePath) || new FileInfo(StatePath).Length > 256 * 1024) return;
+            var node = JsonNode.Parse(File.ReadAllBytes(StatePath)) as JsonObject;
+            if (node?["format"]?.GetValue<string>() != StateFormat) return;
+            if (UpdateConfig.Time(node["lastCheckUtc"]?.GetValue<string>()) is { } last) lastCheck = last;
+            if (node["feed"]?.GetValue<string>() is { } feedText && node["signature"]?.GetValue<string>() is { } signatureText)
+            {
+                var bytes = Convert.FromBase64String(feedText); var signature = Convert.FromBase64String(signatureText);
+                var feed = UpdateFeed.Verify(bytes, signature, config!);
+                if (!feed.IsNewerThan(config!)) return;
+                offer = feed; offerFeed = bytes; offerSignature = signature;
+                servedBy = UpdateConfig.FeedBase(node["servedBy"]?.GetValue<string>()) is { } b && config!.Feeds.Contains(b) ? b : null;
+                bundleTop = ReadyBundle(feed);
+                phase = bundleTop is not null ? "ready" : "available";
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or FormatException or InvalidOperationException or UpdateRejectedException) { }
+    }
+
+    private void SaveState()
+    {
+        try
+        {
+            if (!Directory.Exists(profilesDirectory)) return;
+            var node = new JsonObject
+            {
+                ["format"] = StateFormat, ["lastCheckUtc"] = lastCheck?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                ["feed"] = offerFeed is null ? null : Convert.ToBase64String(offerFeed), ["signature"] = offerSignature is null ? null : Convert.ToBase64String(offerSignature),
+                ["servedBy"] = servedBy?.ToString()
+            };
+            var temporary = StatePath + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+            File.WriteAllText(temporary, node.ToJsonString());
+            File.Move(temporary, StatePath, true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+}

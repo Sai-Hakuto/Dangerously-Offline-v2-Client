@@ -26,8 +26,24 @@ for (var i = 0; i < args.Length; i++)
 var token = Console.In.ReadLine()?.Trim();
 if (token is not { Length: >= 32 } || !token.All(char.IsAsciiLetterOrDigit)) { Console.Error.WriteLine("A token line is required on stdin."); return 2; }
 
+// The update channel (docs/release/UPDATE-CHANNEL-SPEC.md): a public HTTPS site with the system trust store (not the pinned game-server
+// connection), no redirects (the feed and package hosts are a closed set), and the downloaded EDO-Setup.exe started by the shell (UAC
+// is Windows' job). It is used only when the package's launcher-package.json names feeds and a public key.
+using var updateHttp = new System.Net.Http.SocketsHttpHandler
+{
+    AllowAutoRedirect = false, AutomaticDecompression = System.Net.DecompressionMethods.None, UseCookies = false, UseProxy = true,
+    ConnectTimeout = TimeSpan.FromSeconds(15), PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+};
 await using var host = new LauncherHost(new SidecarOptions { ProfilesDirectory = profilesDirectory, MergeProfiles = merge, SeedRoot = seedRoot,
-    Shortcuts = new WindowsShortcutWriter(), Netguard = new WindowsNetguardProbe() });
+    Shortcuts = new WindowsShortcutWriter(), Netguard = new WindowsNetguardProbe(),
+    CrashReportsFolder = () => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "EDO", "crash-reports"),
+    UpdateHttp = updateHttp,
+    StartProcess = start => { using var process = System.Diagnostics.Process.Start(start); return process is not null; },
+    SetupRunning = () =>
+    {
+        var running = System.Diagnostics.Process.GetProcessesByName("EDO-Setup");
+        try { return running.Length > 0; } finally { foreach (var process in running) process.Dispose(); }
+    } });
 host.Open();
 try
 {

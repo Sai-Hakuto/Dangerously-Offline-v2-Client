@@ -17,6 +17,6 @@ An offline launcher for a certain space game.
 | **Web Setup** | Small installer. Download the files or select a matching local archive. | Coming soon |
 | **Standalone** | Full package for offline installation. | Coming soon |
 
-Both editions require your own compatible game installation.
+**Required** · Game 4.5.0.2 (337764)
 
 [Build from source](BUILD.md) · [Licence](LICENSE) · [Notices](NOTICES.md)

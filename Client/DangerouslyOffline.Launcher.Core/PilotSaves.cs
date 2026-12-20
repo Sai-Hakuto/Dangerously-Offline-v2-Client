@@ -68,8 +68,8 @@ public static class PilotSaves
 #endif
 
     public static string NotFoundText() => UiText.Tr(
-        "Сохранение пилота не найдено. Установите официальную игру Elite Dangerous и создайте в ней персонажа. Если журналы игры лежат в другой папке, укажите её в карточке «Сохранение пилота» лаунчера.",
-        "No pilot save found. Install the official Elite Dangerous game and create a character there. If the game's journals are in another folder, choose it in the launcher's «Pilot save» card.");
+        "Сохранение пилота не найдено. Установите игру и создайте в ней персонажа. Если журналы игры лежат в другой папке, укажите её в карточке «Сохранение пилота» лаунчера.",
+        "No pilot save found. Install the game and create a character. If the game's journals are in another folder, choose it in the launcher's «Pilot save» card.");
 
     /// <summary>A path for logs and checks: the user profile folder collapsed to %USERPROFILE%.</summary>
     public static string Display(string path)

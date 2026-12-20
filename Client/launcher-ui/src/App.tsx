@@ -11,6 +11,10 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { FOCUSABLE, trapFocusTarget } from "./focus";
 import {
+  crashCause, crashKey, formatSize, initialSelection, selectedIds, selectionBytes, showCrashBanner, toggleSelection,
+  type CrashReportPreview, type CrashReportResult, type CrashRunView,
+} from "./crashReport";
+import {
   balances, draftOf, fillGroup, groupCapacity, pilotChanges, validCount,
   type Balance, type MaterialGroup, type PilotDraft, type PilotReply, type PilotRequest, type PilotSnapshot, type PilotSystem,
 } from "./testPilot";
@@ -19,6 +23,7 @@ import {
   alarmRetryAfterThrottle, alarmRetryable, alarmView, newAlarmRequestId,
   type AlarmAction, type AlarmBlock, type AlarmDialog, type AlarmIssue, type AlarmKnown, type AlarmPlan, type AlarmReply, type AlarmStatus,
 } from "./alarm";
+import { updateBanner, updateNotes, updatePolling, updateProgress, updateSize, type UpdateInstallReply, type UpdateView } from "./update";
 import { resolveUiLanguage, setUiLanguage, tr, uiLanguage, UI_LANGUAGE_SETTINGS, type UiLanguageSetting } from "./i18n";
 // Concept A «Кино»: the pre-rendered nebula, star corona and planet limb (testing_tools/launcher-backdrop renders it; ~25 KB).
 import backdropUrl from "./assets/backdrop.webp";
@@ -162,6 +167,8 @@ export interface LauncherState {
   /** EDO's interface language (launcher-wide): auto, en or ru (an older launcher may have stored lt, et or lv: read as auto). The launcher's own texts (src/i18n.ts) and, from the next
    *  launch, the terminal and the server's terminal texts. Absent (an older sidecar): auto. */
   uiLanguage?: string | null;
+  /** The last game run when it crashed and no run is active (docs/release/CRASH-REPORT-SPEC.md). Absent (an older sidecar): none. */
+  crash?: CrashRunView | null;
 }
 
 export interface SidecarInfo { baseUrl: string; token: string }
@@ -369,6 +376,11 @@ export interface Backend {
   composeServerMods?(name: string, packages: string[]): Promise<ServerModCompose>;
   serverModsNotice?(name: string): Promise<ServerModsNotice>;
   acknowledgeServerMods?(name: string): Promise<unknown>;
+  /** The signed update channel (docs/release/UPDATE-CHANNEL-SPEC.md). Absent in the demo backend. */
+  updateState?(): Promise<UpdateView>;
+  checkUpdate?(manual: boolean): Promise<UpdateView>;
+  downloadUpdate?(): Promise<UpdateView>;
+  installUpdate?(): Promise<UpdateInstallReply>;
   readonly kind: "tauri" | "demo";
   getState(): Promise<LauncherState>;
   subscribe(events: BackendEvents, signal: AbortSignal): void;
@@ -425,6 +437,10 @@ export interface Backend {
   confirmClose(action: CloseAction): Promise<void>;
   gameRunning(): Promise<boolean>;
   openFolder(path: string): Promise<void>;
+  /** The crash report's file list (docs/release/CRASH-REPORT-SPEC.md): nothing is written yet. 409 while a game runs. */
+  crashReportPreview(): Promise<CrashReportPreview>;
+  /** Writes the zip with the ticked ids of that preview into the player's Documents\EDO\crash-reports. Never sends it anywhere. */
+  buildCrashReport(planId: string, include: string[]): Promise<CrashReportResult>;
   closeSplash(): Promise<void>;
   restartSidecar(): Promise<void>;
 }
@@ -507,6 +523,10 @@ class TauriBackend implements Backend {
     return this.request<ServerModCompose>("POST", `/api/profiles/${encodeURIComponent(name)}/server-mods/compose`, { packages });
   }
   serverModsNotice(name: string) { return this.request<ServerModsNotice>("GET", `/api/profiles/${encodeURIComponent(name)}/server-mods/notice`); }
+  updateState() { return this.request<UpdateView>("GET", "/api/update"); }
+  checkUpdate(manual: boolean) { return this.request<UpdateView>("POST", "/api/update/check", { manual }); }
+  downloadUpdate() { return this.request<UpdateView>("POST", "/api/update/download"); }
+  installUpdate() { return this.request<UpdateInstallReply>("POST", "/api/update/install"); }
   acknowledgeServerMods(name: string) { return this.request<unknown>("POST", `/api/profiles/${encodeURIComponent(name)}/server-mods/notice`, {}); }
   mods(name: string, change?: File | ModChange) {
     return this.request<ModsView>(change instanceof File ? "POST" : change ? "PUT" : "GET",
@@ -669,6 +689,8 @@ class TauriBackend implements Backend {
   async confirmClose(action: CloseAction) { await invoke("confirm_close", { action }); }
   gameRunning() { return invoke<boolean>("game_running"); }
   async openFolder(path: string) { await invoke("open_folder", { path }); }
+  crashReportPreview() { return this.request<CrashReportPreview>("GET", "/api/crash-report"); }
+  buildCrashReport(planId: string, include: string[]) { return this.request<CrashReportResult>("POST", "/api/crash-report", { planId, include }); }
   async closeSplash() { await invoke("close_splash"); }
   async restartSidecar() { this.info = null; await invoke("restart_sidecar"); this.info = null; }
 }
@@ -696,9 +718,9 @@ type DemoScenario =
   | "test-pilot"
   | "live" | "idle" | "checking" | "starting" | "running" | "failed" | "stale" | "offline" | "local"
   | "editor" | "new" | "confirm" | "forget" | "empty" | "log" | "corrupt" | "noprofiles" | "nosel"
-  | "closeconfirm" | "staleauth" | "test" | "stopped" | "nosave" | "setup" | "setup-badgame" | "setup-seeded" | "setup-seeded-game" | "setup-seeded-verify" | AdminDemo | WizardDemo | AlarmDemo;
+  | "closeconfirm" | "staleauth" | "test" | "stopped" | "crash" | "nosave" | "setup" | "setup-badgame" | "setup-seeded" | "setup-seeded-game" | "setup-seeded-verify" | AdminDemo | WizardDemo | AlarmDemo;
 const DEMO_SCENARIOS: DemoScenario[] = ["idle", "checking", "starting", "running", "failed", "stale", "offline", "local", "editor", "new",
-  "confirm", "forget", "empty", "log", "corrupt", "noprofiles", "nosel", "closeconfirm", "staleauth", "test", "stopped", "nosave", "setup", "setup-badgame", "setup-seeded", "setup-seeded-game", "setup-seeded-verify",
+  "confirm", "forget", "empty", "log", "corrupt", "noprofiles", "nosel", "closeconfirm", "staleauth", "test", "stopped", "crash", "nosave", "setup", "setup-badgame", "setup-seeded", "setup-seeded-game", "setup-seeded-verify",
   "test-pilot", ...ADMIN_DEMOS, ...WIZARD_DEMOS, ...ALARM_DEMOS];
 
 interface DemoUi {
@@ -899,7 +921,7 @@ function demoSetupModel(scenario: DemoScenario): DemoSetupModel {
     registration: "open", change: null, changeConfirmed: false, adminEmail: null, profile: null, knownProfile: null };
   return {
     step: scenario === "setup-seeded-verify" ? 6 : scenario === "setup-seeded" ? 5 : scenario === "setup" ? 3 : 1,
-    gameFolder: !open ? null : seeded ? "D:\\EDO\\Game" : scenario === "setup-badgame" ? "D:\\Games\\Elite Dangerous (old)" : "D:\\Games\\Elite Dangerous",
+    gameFolder: !open ? null : seeded ? "D:\\EDO\\Game" : scenario === "setup-badgame" ? "D:\\Games\\Game (old)" : "D:\\Games\\Game",
     gameOk: scenario === "setup" || seeded, saveOk: scenario === "setup" || seeded, server, verified: false, completed: !open, dismissed: false,
     shortcutPath: null, checks: null, seeded,
   };
@@ -924,8 +946,8 @@ function demoSetupView(m: DemoSetupModel, profiles: number): SetupView {
   const verified = m.verified && m.gameOk && m.saveOk && !!m.server;
   const wrong = tr("Игре нужна копия версии {0} ({1}); укажите папку с ней.", "2026.12.17.337764", "4.5.0.2");
   const game: SetupGame = { folder: m.gameFolder, executable: m.gameFolder ? m.gameFolder + "\\EliteDangerous64.exe" : null, ok: m.gameOk,
-    message: m.gameOk ? "Elite Dangerous 2026.12.17.337764 (4.5.0.2)" : m.gameFolder ? wrong : tr("Укажите папку игры Elite Dangerous.") };
-  const save: SetupSave | null = m.gameOk ? { folder: "C:\\Users\\pilot\\Saved Games\\Frontier Developments\\Elite Dangerous", defaultFolder: true, found: m.saveOk,
+    message: m.gameOk ? "Game 4.5.0.2 (337764)" : m.gameFolder ? wrong : tr("Укажите папку игры.") };
+  const save: SetupSave | null = m.gameOk ? { folder: "C:\\Users\\pilot\\Saved Games\\Game", defaultFolder: true, found: m.saveOk,
     journalCount: 214, newest: "2026-11-22T18:00:00Z", commander: "KESTREL-9", message: tr("Сохранение пилота найдено: журналов {0}, последний {1}", 214, "2026-11-22") } : null;
   const steps: SetupStep[] = [
     { number: 1, id: "game", title: tr("Игра"), status: m.gameOk ? "ok" : m.gameFolder ? "bad" : "wait", value: m.gameOk ? "337764" : m.gameFolder ? "✗" : "—", detail: game.message },
@@ -1076,11 +1098,12 @@ class DemoBackend implements Backend {
         c.id === "server" ? { ...c, status: "failed", detail: "Нет ответа за 5 с" }
         : c.id === "pin" || c.id === "caps" || c.id === "lang" ? { ...c, status: "skipped", detail: "Пропущено" } : c);
       steps = steps.map(s => s.id === "checks" ? { ...s, status: "failed", detail: "Сервер не отвечает" } : { ...s, status: "skipped", detail: "Пропущено" });
-    } else if (scenario === "stopped") {
+    } else if (scenario === "stopped" || scenario === "crash") {
       session.state = "stopped"; session.profile = selected; session.startedAt = iso(50 * 60_000); session.exitCode = 0;
       checks = demoChecks(true, "passed");
       steps = steps.map(s => ({ ...s, status: "done", detail: s.id === "game" ? "Игра закрыта" : "Готово" }));
       log = goodAttempt(50 * 60_000, 1);
+      if (scenario === "crash") log.push(L(60_000, "err", "Игра аварийно закрылась (код игры 0xC0000005, новый дамп: 1). «Собрать отчёт» — в карточке «Запуск» или в журнале."));
     }
 
     this.st = {
@@ -1092,6 +1115,9 @@ class DemoBackend implements Backend {
         ? "Не поместились (лимит 64 профиля): Старый тест, Пилот 2. Они остались в копии backups\\profiles-20261107-094012-external.json."
         : null,
       uiLanguage: readDemoUiLanguage(),
+      crash: scenario === "crash" && selected
+        ? { profile: selected, at: iso(60_000), crashed: true, exitCode: 0, gameExitCode: "0xC0000005", dumps: 1, reasons: ["minidump", "game-exception"] }
+        : null,
     };
   }
 
@@ -1273,13 +1299,13 @@ class DemoBackend implements Backend {
       return { folder: "", defaultFolder: false, found: true, journalCount: 0, newest: null, commander: null,
         message: "", developerOverride: false, localTestPilot: true };
     const chosen = this.pilotFolders.get(name) ?? null;
-    const folder = chosen ?? "C:\\Users\\pilot\\Saved Games\\Frontier Developments\\Elite Dangerous";
+    const folder = chosen ?? "C:\\Users\\pilot\\Saved Games\\Game";
     const found = this.scenario !== "nosave" || chosen !== null;
     return found
       ? { folder, defaultFolder: chosen === null, found, journalCount: 412, newest: new Date(Date.now() - 86_400_000).toISOString(), commander: "CMDR Nova Vey",
           message: "Сохранение пилота найдено: журналов 412", developerOverride: false }
       : { folder, defaultFolder: true, found, journalCount: 0, newest: null, commander: null,
-          message: "Сохранение пилота не найдено. Установите официальную игру Elite Dangerous и создайте в ней персонажа. Если журналы игры лежат в другой папке, укажите её в карточке «Сохранение пилота» лаунчера.", developerOverride: false };
+          message: "Сохранение пилота не найдено. Установите игру и создайте в ней персонажа. Если журналы игры лежат в другой папке, укажите её в карточке «Сохранение пилота» лаунчера.", developerOverride: false };
   }
   async setPilotSaveFolder(name: string, folder: string | null): Promise<PilotSave> {
     if (folder !== null && !/^[A-Za-z]:[\\/]/.test(folder)) throw new ApiError("Укажите полный локальный путь к папке журналов.", 400);
@@ -1494,7 +1520,7 @@ class DemoBackend implements Backend {
     await sleep(900);
     const m = this.setupModel; m.verified = m.gameOk && m.saveOk && !!m.server; m.step = 6;
     m.checks = [
-      { id: "game", title: tr("G2 · версия игры"), status: m.gameOk ? "ok" : "bad", detail: "Elite Dangerous 2026.12.17.337764 (4.5.0.2)" },
+      { id: "game", title: tr("G2 · версия игры"), status: m.gameOk ? "ok" : "bad", detail: "Game 4.5.0.2 (337764)" },
       { id: "save", title: tr("S1 · сохранение пилота"), status: m.saveOk ? "ok" : "bad", detail: tr("Сохранение пилота найдено: журналов {0}, последний {1}", 214, "2026-11-22") },
       { id: "server", title: tr("Сервер"), status: m.server ? "ok" : "wait",
         detail: m.server ? tr("health и onboarding отвечают, отпечаток {0}…{1}", m.server.pin.slice(0, 4), m.server.pin.slice(-4)) : tr("Не проверено") },
@@ -1659,6 +1685,34 @@ class DemoBackend implements Backend {
 
   async gameRunning() { return this.running; }
   async openFolder(path: string) { await sleep(50); void path; }
+  async crashReportPreview(): Promise<CrashReportPreview> {
+    await sleep(250);
+    if (this.st.session.state === "starting" || this.st.session.state === "running" || this.st.session.state === "stopping")
+      throw new ApiError("The game is running. Collect the report after it closes.", 409);
+    const crash = this.st.crash ?? null;
+    const dumpNote = "Двоичный файл: не очищается и может содержать данные из памяти игры. Добавляйте его только при необходимости.";
+    return {
+      planId: "demo-plan", folder: "C:\\Users\\Player\\Documents\\EDO\\crash-reports", run: crash, limitBytes: 300 * 1024 * 1024,
+      items: [
+        { id: "launcher", kind: "launcher", name: "launcher-log.txt", bytes: 18_420, scrubbed: true, included: true, note: null },
+        { id: "log-0", kind: "log", name: "run/launch.json", bytes: 2_310, scrubbed: true, included: !!crash, note: null },
+        { id: "log-1", kind: "log", name: "run/logs/bootstrapper.0000.jsonl", bytes: 412_877, scrubbed: true, included: !!crash, note: null },
+        { id: "log-2", kind: "log", name: "run/logs/runtime.0000.jsonl", bytes: 8 * 1024 * 1024, scrubbed: true, included: !!crash, note: "Только последние 8 МБ" },
+        { id: "dump-0", kind: "dump", name: "dumps/20261220_100000_MiniDump.dmp", bytes: 61_204_480, scrubbed: false, included: false, note: dumpNote },
+      ],
+      omitted: crash ? [] : [{ name: "dumps/20261101_000000_MiniDump.dmp", code: "dump-limit", text: "Берутся только 2 самых новых дампа" }],
+    };
+  }
+  async buildCrashReport(planId: string, include: string[]): Promise<CrashReportResult> {
+    await sleep(900);
+    if (planId !== "demo-plan") throw new ApiError("The file list has changed. Open the report again.", 409);
+    const preview = await this.crashReportPreview();
+    const files = preview.items.filter(i => include.includes(i.id)).map(i => ({ name: i.name, kind: i.kind, bytes: i.bytes, scrubbed: i.scrubbed }));
+    const fileName = "edo-crash-20261220-100506.zip";
+    this.pushLog("info", `Crash report saved: ${preview.folder}\\${fileName}. It is not sent anywhere automatically.`);
+    this.emit();
+    return { path: `${preview.folder}\\${fileName}`, folder: preview.folder, fileName, bytes: Math.round(files.reduce((s, f) => s + f.bytes, 0) * 0.3), files, omitted: [] };
+  }
   async closeSplash() { /* no splash in the browser */ }
   async restartSidecar() { await sleep(700); this.sidecarDown = false; this.listeners.forEach(l => l.onOpen()); }
 }
@@ -2380,9 +2434,9 @@ function TerminalCard({ terminal, locked, onOpen }: { terminal: TerminalDraft; l
   );
 }
 
-function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLanguage, onClose, onEdit }: {
+function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLanguage, onClose, onEdit, updates }: {
   sel: ProfileView; terminal: TerminalDraft; locked: boolean; uiLanguage: UiLanguageSetting;
-  onUiLanguage: (l: UiLanguageSetting) => void; onLanguage: (l: Lang) => void; onClose: () => void; onEdit: () => void;
+  onUiLanguage: (l: UiLanguageSetting) => void; onLanguage: (l: Lang) => void; onClose: () => void; onEdit: () => void; updates?: Updates;
 }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.focus(); }, []);
@@ -2449,6 +2503,7 @@ function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLan
             </>}
             {error && <div className="hint bad" role="alert">{error}</div>}
           </section>}
+          {updates && <UpdateSettings updates={updates} />}
         </div>
         <div className="sheet-foot">
           <button className="btn secondary" onClick={onEdit} disabled={locked}><Icon name="edit" />{tr("Изменить профиль")}</button>
@@ -2459,6 +2514,130 @@ function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLan
   );
 }
 
+//#region Update channel (docs/release/UPDATE-CHANNEL-SPEC.md)
+
+interface Updates {
+  view: UpdateView | null; checking: boolean; checkError: string | null; dismissed: string | null; installing: boolean;
+  check(manual: boolean): Promise<void>; download(): Promise<void>; install(): Promise<void>; dismiss(): void;
+}
+
+/** The start check (automatic: the sidecar throttles it to once per 6 h and keeps its failures silent), polling while the sidecar downloads,
+ *  and the actions of the banner and the Settings section. Never blocks Play: every failure stays inside this hook. `connected`: the
+ *  launcher state has loaded; the automatic check waits for it (the sidecar may still be starting) and runs again after a reconnect. */
+function useUpdates(backend: Backend, connected: boolean): Updates {
+  const [view, setView] = useState<UpdateView | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const [installing, setInstalling] = useState(false);
+  const autoChecked = useRef(false);
+  useEffect(() => {
+    if (!connected) { autoChecked.current = false; return; }
+    if (autoChecked.current || !backend.checkUpdate) return;
+    autoChecked.current = true;
+    backend.checkUpdate(false).then(setView).catch(() => { autoChecked.current = false; /* silent; retried on the next connect */ });
+  }, [connected, backend]);
+  const polling = updatePolling(view);
+  useEffect(() => {
+    if (!polling || !backend.updateState) return;
+    let alive = true;
+    const t = setInterval(() => { backend.updateState?.().then(v => { if (alive) setView(v); }).catch(() => { /* keep the last view */ }); }, 1000);
+    return () => { alive = false; clearInterval(t); };
+  }, [polling, backend]);
+  const check = async (manual: boolean) => {
+    if (!backend.checkUpdate) return;
+    setChecking(true); setCheckError(null);
+    try { const v = await backend.checkUpdate(manual); setView(v); if (manual) setCheckError(v.error); }
+    catch (e) { if (manual) setCheckError(errText(e)); }
+    finally { setChecking(false); }
+  };
+  const download = async () => {
+    if (!backend.downloadUpdate) return;
+    try { setView(await backend.downloadUpdate()); } catch (e) { toast.error(errText(e)); }
+  };
+  // EDO Setup replaces the launcher folder: once it started, the launcher closes (the sidecar refused while a game or a launch runs).
+  const install = async () => {
+    if (!backend.installUpdate || installing) return;
+    setInstalling(true);
+    try {
+      const reply = await backend.installUpdate();
+      if (!reply.started) return;
+      toast.success(reply.message);
+      await backend.confirmClose("stop");
+    } catch (e) {
+      toast.error(errText(e));
+    } finally {
+      setInstalling(false);
+      backend.updateState?.().then(setView).catch(() => { /* keep the last view */ });
+    }
+  };
+  return { view, checking, checkError, dismissed, installing, check, download, install, dismiss: () => setDismissed(view?.offer?.commit ?? null) };
+}
+
+function sizeText(bytes: number): string {
+  const s = updateSize(bytes);
+  return s.gb ? tr("{0} ГБ", s.value) : tr("{0} МБ", s.value);
+}
+
+/** «Доступна версия X»: notes, «Скачать и установить», progress, «Установить сейчас». Rendered with the other banners of the main screen. */
+function UpdateBanner({ updates, gameRunning }: { updates: Updates; gameRunning: boolean }) {
+  const { view } = updates;
+  const kind = updateBanner(view, updates.dismissed);
+  if (kind === "none" || !view?.offer) return null;
+  const offer = view.offer;
+  const notes = updateNotes(offer, uiLanguage());
+  const progress = updateProgress(view);
+  const title = kind === "ready" || kind === "started" ? tr("Обновление {0} готово к установке", offer.label) : tr("Доступна версия {0}", offer.label);
+  return (
+    <div className="banner" role="status">
+      <span className="bi"><Icon name="alert" size={14} stroke={3} /></span>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div className="bt">{title}</div>
+        {notes && <div className="bd sel-text" style={{ whiteSpace: "pre-line" }}>{notes}</div>}
+        {kind === "busy" && <div className="bd">{view.phase === "downloading"
+          ? tr("Загрузка: {0}% из {1}", progress ?? 0, sizeText(offer.size))
+          : view.phase === "verifying" ? tr("Проверка подписи и контрольной суммы…") : tr("Распаковка…")}</div>}
+        {kind === "failed" && view.error && <div className="bd bad sel-text">{tr("Не удалось: {0}", view.error)}</div>}
+        {kind === "manual" && view.installNote && <div className="bd sel-text">{view.installNote}</div>}
+        {kind === "started" && <div className="bd">{tr("Установщик EDO запущен. Если лаунчер не закрылся сам, закройте его, чтобы установщик мог его обновить.")}</div>}
+        {kind === "ready" && <div className="bd">{gameRunning
+          ? tr("Закройте игру: установщик обновит файлы, из которых она запущена.")
+          : tr("Установщик EDO обновит сервер и лаунчер на месте. Лаунчер закроется; прогресс и настройки сохранятся.")}</div>}
+        <div style={{ display: "flex", gap: "var(--s2)", marginTop: "var(--s2)", flexWrap: "wrap" }}>
+          {(kind === "available" || kind === "failed") && <button type="button" className="btn primary" onClick={() => void updates.download()}>
+            {kind === "failed" ? tr("Повторить загрузку") : tr("Скачать и установить ({0})", sizeText(offer.size))}</button>}
+          {kind === "busy" && <span className="spin" aria-label={tr("Загрузка обновления")} />}
+          {(kind === "ready" || kind === "started") && <button type="button" className="btn primary"
+            disabled={gameRunning || updates.installing || view.phase === "starting"} onClick={() => void updates.install()}>
+            {updates.installing || view.phase === "starting" ? <span className="spin" /> : null}{kind === "started" ? tr("Запустить установщик снова") : tr("Установить сейчас")}</button>}
+          {kind !== "busy" && kind !== "ready" && kind !== "started" && <button type="button" className="btn ghost" onClick={updates.dismiss}>{tr("Позже")}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The Settings section: the current state and «Проверить обновления» (a manual check shows its error). */
+function UpdateSettings({ updates }: { updates: Updates }) {
+  const { view } = updates;
+  const status = !view ? tr("Проверка ещё не выполнялась.")
+    : !view.configured ? tr("Обновления отключены в этой сборке.")
+    : view.offer ? tr("Доступна версия {0}.", view.offer.label)
+    : view.phase === "upToDate" ? tr("Установлена последняя версия.")
+    : tr("Проверка ещё не выполнялась.");
+  return (
+    <section className="full" aria-labelledby="pref-updates">
+      <div className="term-row"><h4 id="pref-updates" className="grow">{tr("Обновления")}</h4>
+        <button type="button" className={`btn secondary${updates.checking ? " busy" : ""}`} disabled={updates.checking || !!view && !view.configured}
+          onClick={() => void updates.check(true)}>{updates.checking ? <span className="spin" /> : null}{tr("Проверить обновления")}</button>
+      </div>
+      <p className="hint" role="status">{status}</p>
+      {updates.checkError && <div className="hint bad" role="alert">{updates.checkError}</div>}
+    </section>
+  );
+}
+
+//#endregion
 //#region Server admin tab (docs/SERVER-ADMIN-TAB.md)
 
 const ADMIN_GROUPS = (): Record<string, string> => ({
@@ -3024,7 +3203,7 @@ function PilotSaveCard({ sel, save, error, locked, onSetFolder, onRecheck }: {
           <form style={{ marginTop: "var(--s3)" }} onSubmit={e => { e.preventDefault(); submit(draft.trim() || null); }}>
             <div className="input">
               <input aria-label={tr("Папка журналов игры")} className="mono" spellCheck={false} autoComplete="off" disabled={locked || saving}
-                value={draft} onChange={e => setDraft(e.target.value)} placeholder="C:\Users\…\Saved Games\Frontier Developments\Elite Dangerous" />
+                value={draft} onChange={e => setDraft(e.target.value)} placeholder="C:\Users\…\Saved Games\Game" />
             </div>
             {saveError && <div className="hint bad" role="alert">{saveError}</div>}
             <div style={{ display: "flex", gap: "var(--s2)", marginTop: "var(--s2)" }}>
@@ -3285,9 +3464,11 @@ function CheckIcon({ status }: { status: CheckStatus }) {
   return <span className="ci" />;
 }
 
-function StartSteps({ sel, session, steps, checks, checksOpen, setChecksOpen, checkOnly, logOpen, onOpenLog }: {
+function StartSteps({ sel, session, steps, checks, checksOpen, setChecksOpen, checkOnly, logOpen, onOpenLog, crash, onCrashReport, onDismissCrash }: {
   sel: ProfileView; session: SessionView; steps: Step[]; checks: CheckItem[];
   checksOpen: boolean; setChecksOpen: (v: boolean) => void; checkOnly: boolean; logOpen: boolean; onOpenLog: () => void;
+  /** This profile's last run when it crashed and the banner was not hidden (showCrashBanner). */
+  crash: CrashRunView | null; onCrashReport: () => void; onDismissCrash: () => void;
 }) {
   const own = session.profile === null || session.profile === sel.name;
   const list = own && steps.length > 0 ? steps : defaultSteps(sel.remote);
@@ -3371,6 +3552,7 @@ function StartSteps({ sel, session, steps, checks, checksOpen, setChecksOpen, ch
             </div>
           </div>
         )}
+        {crash && !showFail && <CrashBanner crash={crash} onReport={onCrashReport} onDismiss={onDismissCrash} />}
         {!showFail && session.state === "idle" && failedChecks.length > 0 && (
           <div className="errbox" role="alert">
             <span className="bi"><Icon name="alert" size={14} stroke={3} /></span>
@@ -3387,9 +3569,161 @@ function StartSteps({ sel, session, steps, checks, checksOpen, setChecksOpen, ch
 
 //#endregion
 
+//#region §16b — Crash report (docs/release/CRASH-REPORT-SPEC.md)
+
+function crashSizeText(bytes: number): string {
+  const { amount, unit } = formatSize(bytes);
+  const word = unit === "B" ? tr("Б") : unit === "KB" ? tr("КБ") : unit === "MB" ? tr("МБ") : tr("ГБ");
+  return `${amount} ${word}`;
+}
+
+function crashCauseText(crash: CrashRunView): string {
+  const cause = crashCause(crash);
+  if (cause.kind === "exception") return tr("Код ошибки игры: {0}.", cause.code);
+  if (cause.kind === "dump") return tr("Игра оставила файл аварийного дампа ({0}).", cause.count);
+  if (cause.kind === "exit") return tr("Загрузчик завершился с кодом {0}.", cause.code);
+  return "";
+}
+
+/** «Игра аварийно закрылась» under the launch steps: the cause, «Собрать отчёт», «Скрыть» (this crash only). */
+function CrashBanner({ crash, onReport, onDismiss }: { crash: CrashRunView; onReport: () => void; onDismiss: () => void }) {
+  return (
+    <div className="errbox" role="status">
+      <span className="bi"><Icon name="alert" size={14} stroke={3} /></span>
+      <div style={{ minWidth: 0 }}>
+        <div className="bt">{tr("Игра аварийно закрылась")}</div>
+        <div className="bd">
+          {crashCauseText(crash)} {tr("Отчёт сохраняется на этом компьютере. Дамп добавляется только по вашему выбору. Автоматической отправки нет.")}
+        </div>
+        <div className="acts">
+          <button className="btn secondary sm" onClick={onReport}><Icon name="folder" size={14} />{tr("Собрать отчёт")}</button>
+          <button className="btn ghost sm" onClick={onDismiss}>{tr("Скрыть")}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type CrashDialogState =
+  | { phase: "loading" }
+  | { phase: "error"; message: string; preview: CrashReportPreview | null }
+  | { phase: "choose" | "building"; preview: CrashReportPreview }
+  | { phase: "done"; result: CrashReportResult };
+
+/** The report dialog: the file list first (nothing is written yet), the player unticks what he does not want, then «Собрать». */
+function CrashReportDialog({ onClose }: { onClose: () => void }) {
+  const [state, setState] = useState<CrashDialogState>({ phase: "loading" });
+  const [selection, setSelection] = useState<Set<string>>(new Set());
+  const box = useRef<HTMLElement>(null);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  // Only the newest preview counts: the sidecar keeps the plan of the last request, so an older answer arriving late would hold a stale plan id.
+  const seq = useRef(0);
+  const load = useCallback(() => {
+    const mine = ++seq.current;
+    setState({ phase: "loading" });
+    backend.crashReportPreview().then(preview => {
+      if (!alive.current || seq.current !== mine) return;
+      setSelection(initialSelection(preview.items));
+      setState({ phase: "choose", preview });
+    }, e => { if (alive.current && seq.current === mine) setState({ phase: "error", message: errText(e), preview: null }); });
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { box.current?.focus(); }, [state.phase]);
+
+  const build = (preview: CrashReportPreview) => {
+    setState({ phase: "building", preview });
+    backend.buildCrashReport(preview.planId, selectedIds(preview.items, selection)).then(result => {
+      if (alive.current) setState({ phase: "done", result });
+    }, e => { if (alive.current) setState({ phase: "error", message: errText(e), preview: e instanceof ApiError && e.status === 409 ? null : preview }); });
+  };
+  const openFolder = (folder: string) => { backend.openFolder(folder).catch(e => toast.error(errText(e))); };
+
+  const preview = state.phase === "choose" || state.phase === "building" ? state.preview : state.phase === "error" ? state.preview : null;
+  const busy = state.phase === "building";
+  const chosenBytes = preview ? selectionBytes(preview.items, selection) : 0;
+  const chosenCount = preview ? selectedIds(preview.items, selection).length : 0;
+  const run = preview?.run ?? null;
+
+  return (
+    <Modal onClose={busy ? () => { /* the zip is being written */ } : onClose} labelledBy="cr-title">
+      <section className="sheet mods-sheet crash-sheet" ref={box} tabIndex={-1} style={{ outline: "none" }} aria-busy={busy || state.phase === "loading" || undefined}>
+        <header>
+          <div>
+            <h2 id="cr-title">{tr("Отчёт о сбое")}</h2>
+            <div className="muted">
+              {state.phase === "done" ? tr("Отчёт сохранён")
+                : run ? tr("Запуск «{0}», {1}", run.profile, fmtClock(run.at, false))
+                : preview ? tr("Записанного запуска нет: можно собрать журнал лаунчера и последние дампы.") : tr("Собираю список файлов…")}
+            </div>
+          </div>
+          <button type="button" className="ibtn" onClick={onClose} disabled={busy} aria-label={tr("Закрыть")}><Icon name="close" /></button>
+        </header>
+
+        {state.phase === "done" ? <>
+          <p>{tr("Архив {0} ({1}) лежит в папке {2}. Он никуда не отправлен: передайте его разработчикам сами, если захотите.", state.result.fileName, crashSizeText(state.result.bytes), state.result.folder)}</p>
+          <ul className="crash-files">
+            {state.result.files.map(f => <li key={f.name}><span className="mono">{f.name}</span><span className="muted">{crashSizeText(f.bytes)} · {f.scrubbed ? tr("очищен") : tr("не очищается")}</span></li>)}
+          </ul>
+          {state.result.omitted.length > 0 && <CrashOmitted list={state.result.omitted} />}
+          <div className="crash-actions">
+            <button className="btn secondary" onClick={() => openFolder(state.result.folder)}><Icon name="folder" />{tr("Открыть папку")}</button>
+            <button className="btn primary" onClick={onClose}>{tr("Готово")}</button>
+          </div>
+        </> : <>
+          <p>{tr("Лаунчер соберёт выбранные файлы в архив на этом компьютере. Сам архив никуда не отправляется.")}</p>
+          <p className="muted">{tr("Лаунчер скрывает известные имена, адреса, пароли и ключи в текстовых файлах. Проверьте архив перед отправкой. В журналах могут остаться личные данные, а дампы содержат фрагменты памяти игры.")}</p>
+          {state.phase === "loading" && <p className="muted" aria-live="polite">{tr("Собираю список файлов…")}</p>}
+          {state.phase === "error" && <p role="alert">{state.message}</p>}
+          {preview && <>
+            <div className="crash-list" role="group" aria-label={tr("Файлы отчёта")}>
+              {preview.items.map(item => (
+                <label className="mod-entry" key={item.id}>
+                  <span>
+                    <strong className="mono">{item.name}</strong>
+                    <small>{crashSizeText(item.bytes)} · {item.scrubbed ? tr("очищен от личных данных") : tr("двоичный, не очищается")}</small>
+                    {item.note && <small className={item.kind === "dump" ? "crash-warn" : undefined}>{item.note}</small>}
+                  </span>
+                  <input type="checkbox" checked={selection.has(item.id)} disabled={busy} aria-label={item.name}
+                    onChange={() => setSelection(s => toggleSelection(s, item.id))} />
+                </label>
+              ))}
+            </div>
+            {preview.omitted.length > 0 && <CrashOmitted list={preview.omitted} />}
+            <p className="muted">
+              {tr("Выбрано файлов: {0} из {1}, {2} до сжатия.", chosenCount, preview.items.length, crashSizeText(chosenBytes))}{" "}
+              {chosenBytes > preview.limitBytes && tr("Больше {0}: самые старые дампы не войдут.", crashSizeText(preview.limitBytes))}{" "}
+              {tr("Папка: {0}", preview.folder)}
+            </p>
+          </>}
+          <div className="crash-actions">
+            {state.phase === "error" && !preview && <button className="btn secondary" onClick={load}><Icon name="refresh" />{tr("Повторить")}</button>}
+            <button className="btn secondary" onClick={onClose} disabled={busy}>{tr("Отмена")}</button>
+            {preview && <button className="btn primary" onClick={() => build(preview)} disabled={busy || chosenCount === 0}>
+              {busy ? tr("Собираю…") : tr("Собрать")}
+            </button>}
+          </div>
+        </>}
+      </section>
+    </Modal>
+  );
+}
+
+function CrashOmitted({ list }: { list: { name: string; text: string }[] }) {
+  return (
+    <div className="crash-omitted">
+      <div className="muted">{tr("Не войдут в отчёт:")}</div>
+      <ul>{list.map(o => <li key={o.name}><span className="mono">{o.name}</span> — {o.text}</li>)}</ul>
+    </div>
+  );
+}
+
+//#endregion
+
 //#region §17 — Log drawer
 
-function LogDrawer({ lines, onClose }: { lines: LogLine[]; onClose: () => void }) {
+function LogDrawer({ lines, onClose, onCrashReport }: { lines: LogLine[]; onClose: () => void; onCrashReport: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   useLayoutEffect(() => {
@@ -3407,6 +3741,7 @@ function LogDrawer({ lines, onClose }: { lines: LogLine[]; onClose: () => void }
         <h2>{tr("Журнал")}</h2>
         <span className="dim" style={{ fontSize: 12 }}>{lines.length} {plural(lines.length, tr("строка"), tr("строки"), tr("строк"))}</span>
         <span className="grow" />
+        <button className="btn ghost sm" onClick={onCrashReport} title={tr("Собрать файлы последнего запуска в архив, очищенный от личных данных. Никуда не отправляется.")}><Icon name="alert" size={14} />{tr("Отчёт о сбое")}</button>
         <button className="btn ghost sm" onClick={copy} disabled={lines.length === 0}><Icon name="copy" size={14} />{tr("Копировать")}</button>
         <button className="ibtn" onClick={onClose} aria-label={tr("Скрыть журнал")} title={tr("Скрыть журнал")}><Icon name="close" size={14} stroke={2.4} /></button>
       </div>
@@ -4691,7 +5026,7 @@ function SetupWizard({ initial, onClose, onDone }: {
       <>
         <p className="setup-lead">{tr("Где установлена игра? Нужна версия 2026.12.17.337764 (4.5.0.2). Пока версия не совпадёт, дальше ничего не делается.")}</p>
         <WizInput id="su-game" label={tr("Папка игры")} value={gameFolder} onChange={setGameFolder} mono
-          placeholder="D:\\Games\\Elite Dangerous" hint={tr("Папка с EliteDangerous64.exe или папка установки (Products\\elite-dangerous-odyssey-64). Steam не изменяется никогда.")}
+          placeholder="D:\\Games\\Game" hint={tr("Папка с EliteDangerous64.exe или папка установки (Products\\elite-dangerous-odyssey-64). Steam не изменяется никогда.")}
           aside={<button type="button" className={`btn secondary lg${busy === "game" ? " busy" : ""}`} disabled={!!busy || !gameFolder.trim()}
             onClick={() => void run("game", () => backend.setupGame(gameFolder.trim()))}>{busy === "game" ? <span className="spin" /> : <Icon name="shield" size={16} />}{tr("Проверить")}</button>} />
         {v.game.folder && (v.game.ok
@@ -4714,7 +5049,7 @@ function SetupWizard({ initial, onClose, onDone }: {
       <>
         <p className="setup-lead">{tr("Папка журналов официальной игры. Читается только на этом компьютере; имя пилота не попадает в журнал лаунчера.")}</p>
         <WizInput id="su-save" label={tr("Папка журналов")} value={saveFolder} onChange={setSaveFolder} mono
-          placeholder={s?.defaultFolder ? s.folder : "%USERPROFILE%\\Saved Games\\Frontier Developments\\Elite Dangerous"}
+          placeholder={s?.defaultFolder ? s.folder : "%USERPROFILE%\\Saved Games\\Game"}
           hint={tr("Пусто — стандартная папка «Сохранённые игры».")}
           aside={<button type="button" className={`btn secondary lg${busy === "save" ? " busy" : ""}`} disabled={!!busy}
             onClick={() => void run("save", () => backend.setupSave(saveFolder.trim() || null))}>{busy === "save" ? <span className="spin" /> : <Icon name="refresh" size={16} />}{tr("Проверить")}</button>} />
@@ -4982,8 +5317,12 @@ export default function App() {
   const [summaries, setSummaries] = useState<Record<string, Summary | null>>({});
   const [healths, setHealths] = useState<Record<string, Health>>({});
   const [gameRunning, setGameRunning] = useState(false);
+  const updates = useUpdates(backend, !!st);
 
   const [logOpen, setLogOpen] = useState(DEMO_UI.logOpen);
+  // Crash report (docs/release/CRASH-REPORT-SPEC.md): the dialog, and the crash whose banner the player hid (crashKey; per window, not stored).
+  const [crashReport, setCrashReport] = useState(false);
+  const [crashHidden, setCrashHidden] = useState<string | null>(null);
   const [editor, setEditor] = useState<"new" | "edit" | null>(DEMO_UI.editor);
   const [confirm, setConfirm] = useState<"delete" | "forget" | null>(DEMO_UI.confirm);
   const [checksOpenUser, setChecksOpenUser] = useState<boolean | null>(DEMO_UI.checksOpen ? true : null);
@@ -5207,6 +5546,8 @@ export default function App() {
 
   // #region derived state
   const session = st?.session ?? IDLE_SESSION;
+  const crashBanner = showCrashBanner(st?.crash, sel?.name ?? null, crashHidden) ? st!.crash! : null;
+  const dismissCrash = () => { if (st?.crash) setCrashHidden(crashKey(st.crash)); };
   const sState = session.state;
   const [playPending, setPlayPending] = useBusyFlag(sState === "running", 180_000);
   const [stopPending, setStopPending] = useBusyFlag(sState === "idle" || sState === "stopped" || sState === "failed", 30_000);
@@ -5519,8 +5860,10 @@ export default function App() {
     );
   }
 
-  const loadBanner = (st.loadError || st.notice) && (
+  const updateBannerShown = updateBanner(updates.view, updates.dismissed) !== "none";
+  const loadBanner = (st.loadError || st.notice || updateBannerShown) && (
     <>
+      {updateBannerShown && <UpdateBanner updates={updates} gameRunning={gameRunning} />}
       {st.loadError && (
         <div className="banner" role="alert">
           <span className="bi"><Icon name="alert" size={14} stroke={3} /></span>
@@ -5612,11 +5955,13 @@ export default function App() {
                     <TerminalCard terminal={terminal} locked={busy} onOpen={() => setPreferences(true)} />
                   </>
                 ) : <StartSteps sel={sel} session={session} steps={steps} checks={checks} checksOpen={checksOpen}
-                    setChecksOpen={v => setChecksOpenUser(v)} checkOnly={checkIntent} logOpen={logOpen} onOpenLog={() => setLogOpen(true)} />}
+                    setChecksOpen={v => setChecksOpenUser(v)} checkOnly={checkIntent} logOpen={logOpen} onOpenLog={() => setLogOpen(true)}
+                    crash={crashBanner} onCrashReport={() => setCrashReport(true)} onDismissCrash={dismissCrash} />}
               </div>
               <div className="col col-b">
                 {sel.remote ? <StartSteps sel={sel} session={session} steps={steps} checks={checks} checksOpen={checksOpen}
-                    setChecksOpen={v => setChecksOpenUser(v)} checkOnly={checkIntent} logOpen={logOpen} onOpenLog={() => setLogOpen(true)} /> : <TerminalCard terminal={terminal} locked={busy} onOpen={() => setPreferences(true)} />}
+                    setChecksOpen={v => setChecksOpenUser(v)} checkOnly={checkIntent} logOpen={logOpen} onOpenLog={() => setLogOpen(true)}
+                    crash={crashBanner} onCrashReport={() => setCrashReport(true)} onDismissCrash={dismissCrash} /> : <TerminalCard terminal={terminal} locked={busy} onOpen={() => setPreferences(true)} />}
               </div>
               <div className="col col-c">
                 {/* The pilot save card (release S1 gate) goes first while it blocks «Играть», so the fix is in view without scrolling. */}
@@ -5628,7 +5973,7 @@ export default function App() {
             </div>
             )}
 
-            {logOpen && <LogDrawer lines={st.log} onClose={() => setLogOpen(false)} />}
+            {logOpen && <LogDrawer lines={st.log} onClose={() => setLogOpen(false)} onCrashReport={() => setCrashReport(true)} />}
           </>
         ) : (
           <>
@@ -5661,6 +6006,7 @@ export default function App() {
           showErrors={DEMO_UI.scenario === "new"} />
       )}
       {modsOpen && sel?.modsAvailable && <ModsWindow key={sel.name} name={sel.name} close={()=>setModsOpen(false)} />}
+      {crashReport && <CrashReportDialog onClose={() => setCrashReport(false)} />}
       {modsNotice && (
         <ConfirmDialog title={tr("Экспериментальные моды сервера")} icon="alert" confirmLabel={tr("Понятно")}
           body={<>{modsNotice.text}</>}
@@ -5686,7 +6032,7 @@ export default function App() {
           onConfirm={onForget} onCancel={() => setConfirm(null)} />
       )}
       {preferences && sel && (
-        <LaunchSettings sel={sel} terminal={terminal} locked={busy} uiLanguage={uiSetting}
+        <LaunchSettings sel={sel} terminal={terminal} locked={busy} uiLanguage={uiSetting} updates={backend.checkUpdate ? updates : undefined}
           onUiLanguage={l => void onUiLanguage(l)} onLanguage={l => void onLanguage(l)} onClose={() => { void terminal.flush(); setPreferences(false); }}
           onEdit={() => { void terminal.flush(); setPreferences(false); setEditor("edit"); }} />
       )}

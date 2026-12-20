@@ -1,0 +1,286 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using UiText = DangerouslyOffline.OnlineClient.UiText;
+
+namespace DangerouslyOffline.Launcher;
+
+// The signed update channel, phase U1 (docs/release/UPDATE-CHANNEL-SPEC.md). Pure rules only: the configuration baked into the launcher
+// package, the feed's signature and content checks, url resolution and the version order. No network, no files except Read().
+
+/// <summary>A feed or its configuration was refused. <see cref="Code"/> is stable for tests and logs; the message is for the player.</summary>
+public sealed class UpdateRejectedException(string code, string message) : Exception(message)
+{
+    public string Code { get; } = code;
+}
+
+/// <summary>
+/// The update configuration Build-Release.ps1 writes into <c>launcher-package.json</c> (block <c>update</c>, format
+/// <see cref="Format"/>): the channel (= release flavor), this package's commit and release time, the feed base urls and the pinned
+/// ECDSA P-256 public keys (SubjectPublicKeyInfo). A package without the block (development) has no configuration: updates are off.
+/// </summary>
+public sealed record UpdateConfig(string Channel, string Commit, DateTimeOffset ReleaseUtc, IReadOnlyList<Uri> Feeds, IReadOnlyList<byte[]> PublicKeys)
+{
+    public const string Format = "edo-update-config/1";
+    /// <summary>The OID of the NIST P-256 curve: the only curve accepted for update signatures.</summary>
+    public const string P256Oid = "1.2.840.10045.3.1.7";
+    private static readonly Regex ChannelRule = new("^[a-z][a-z0-9-]{0,15}$", RegexOptions.CultureInvariant);
+    internal static readonly Regex CommitRule = new("^[0-9a-f]{40}$", RegexOptions.CultureInvariant);
+
+    /// <summary>Checking needs at least one feed and one key. An empty feed list or an empty key list (feeds baked in before the owner created
+    /// the signing key) is the "not configured yet" state: no update request is ever made.</summary>
+    public bool Enabled => Feeds.Count > 0 && PublicKeys.Count > 0;
+
+    /// <summary>The channel folder of a feed base: <c>&lt;base&gt;&lt;channel&gt;/</c>.</summary>
+    public Uri FolderOf(Uri feedBase) => new(feedBase, Channel + "/");
+
+    /// <summary>The <c>update</c> block of <c>&lt;package&gt;\launcher-package.json</c>; null when there is none (updates off).
+    /// An invalid block is also null, with the reason in <paramref name="problem"/>: a broken block never turns updates on.</summary>
+    public static UpdateConfig? Read(string packageDirectory, out string? problem)
+    {
+        problem = null;
+        var file = Path.Combine(packageDirectory, LauncherPackageInfo.FileName);
+        try
+        {
+            if (!File.Exists(file) || new FileInfo(file).Length > 64 * 1024) return null;
+            using var document = JsonDocument.Parse(File.ReadAllBytes(file));
+            if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty("update", out var block)) return null;
+            return Parse(block);
+        }
+        catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException or UpdateRejectedException)
+        {
+            problem = error.Message;
+            return null;
+        }
+    }
+
+    /// <summary>Parses and validates the block; throws <see cref="UpdateRejectedException"/> on any violation.</summary>
+    public static UpdateConfig Parse(JsonElement block)
+    {
+        if (block.ValueKind != JsonValueKind.Object) throw Bad("config", "The update block is not an object.");
+        if (Str(block, "format") != Format) throw Bad("config", "Unknown update config format.");
+        var channel = Str(block, "channel") ?? "";
+        if (!ChannelRule.IsMatch(channel)) throw Bad("config", "Invalid update channel.");
+        var commit = (Str(block, "commit") ?? "").ToLowerInvariant();
+        if (!CommitRule.IsMatch(commit)) throw Bad("config", "Invalid commit in the update config.");
+        var release = Time(Str(block, "releaseUtc")) ?? throw Bad("config", "Invalid releaseUtc in the update config.");
+        var feeds = new List<Uri>();
+        foreach (var text in Strings(block, "feeds"))
+            feeds.Add(FeedBase(text) ?? throw Bad("config", "Feed urls must be https, end with / and carry no user info, query or fragment."));
+        var keys = new List<byte[]>();
+        foreach (var text in Strings(block, "publicKeys")) keys.Add(PublicKey(text));
+        if (feeds.Count > 8 || keys.Count > 4) throw Bad("config", "Too many feeds or keys.");
+        return new(channel, commit, release, feeds, keys);
+    }
+
+    /// <summary>A feed base url: absolute https, path ending with '/', no user info, query or fragment. Null otherwise.</summary>
+    public static Uri? FeedBase(string? text)
+    {
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length > 0
+            || uri.Query.Length > 0 || uri.Fragment.Length > 0 || !uri.AbsolutePath.EndsWith('/') || text!.Contains('\\')) return null;
+        return uri;
+    }
+
+    /// <summary>A base64 SubjectPublicKeyInfo of an ECDSA key on P-256 (the curve OID is checked, not only that a key imported).</summary>
+    public static byte[] PublicKey(string? base64)
+    {
+        byte[] spki;
+        try { spki = Convert.FromBase64String((base64 ?? "").Trim()); }
+        catch (FormatException) { throw Bad("key", "The update public key is not base64."); }
+        try
+        {
+            using var key = ECDsa.Create();
+            key.ImportSubjectPublicKeyInfo(spki, out var read);
+            if (read != spki.Length) throw Bad("key", "Trailing bytes after the update public key.");
+            var curve = key.ExportParameters(false).Curve;
+            if (curve.Oid?.Value != P256Oid && curve.Oid?.FriendlyName is not ("nistP256" or "ECDSA_P256")) throw Bad("key", "The update public key is not on P-256.");
+            return spki;
+        }
+        catch (CryptographicException) { throw Bad("key", "The update public key is not an ECDSA SubjectPublicKeyInfo."); }
+    }
+
+    internal static string? Str(JsonElement obj, string name) => obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    private static IEnumerable<string> Strings(JsonElement obj, string name)
+    {
+        if (!obj.TryGetProperty(name, out var v) || v.ValueKind == JsonValueKind.Null) yield break;
+        if (v.ValueKind != JsonValueKind.Array) throw Bad("config", name + " must be a list.");
+        foreach (var item in v.EnumerateArray())
+            yield return item.ValueKind == JsonValueKind.String ? item.GetString()! : throw Bad("config", name + " must hold strings.");
+    }
+
+    private static readonly Regex UtcRule = new(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,7})?Z$", RegexOptions.CultureInvariant);
+    /// <summary>An ISO 8601 UTC time ending with Z; null when absent or malformed.</summary>
+    public static DateTimeOffset? Time(string? text)
+        => text is not null && UtcRule.IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var t) ? t : null;
+
+    internal static UpdateRejectedException Bad(string code, string message) => new(code, message);
+}
+
+public sealed record UpdateNotes(string? Ru, string? En);
+
+public sealed record UpdatePackage(string File, long Size, string Sha256, IReadOnlyList<string> Urls);
+
+/// <summary>
+/// One verified feed (<c>update.json</c>, format <see cref="Format"/>). Only <see cref="Verify"/> makes one: the signature over the exact
+/// bytes is checked against the pinned keys BEFORE the JSON is read, then every field is checked (fail closed).
+/// </summary>
+public sealed record UpdateFeed(string Channel, string Label, string Commit, DateTimeOffset ReleaseUtc, DateTimeOffset PublishedUtc,
+    DateTimeOffset? MinLauncherReleaseUtc, UpdateNotes Notes, UpdatePackage Package)
+{
+    public const string Format = "edo-update-feed/1";
+    public const string FeedFile = "update.json", SignatureFile = "update.json.sig";
+    public const int MaximumFeedBytes = 64 * 1024, MaxSignatureBytes = 1024, MaxNotes = 2000, MaxUrls = 8;
+    public const long MaxPackageBytes = 32L * 1024 * 1024 * 1024;
+    private static readonly Regex LabelRule = new(@"^[A-Za-z0-9._()+-]{1,64}$", RegexOptions.CultureInvariant);
+    private static readonly Regex FileRule = new(@"^EDO-[A-Za-z0-9._-]{1,80}\.zip$", RegexOptions.CultureInvariant);
+    private static readonly Regex Sha256Rule = new("^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
+    private static readonly Regex RelativeRule = new(@"^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$", RegexOptions.CultureInvariant);
+
+    /// <summary>The signature check and every content rule of spec 3.4. Throws <see cref="UpdateRejectedException"/>.</summary>
+    public static UpdateFeed Verify(byte[] feed, byte[] signatureFile, UpdateConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(feed); ArgumentNullException.ThrowIfNull(signatureFile); ArgumentNullException.ThrowIfNull(config);
+        if (feed.Length == 0 || feed.Length > MaximumFeedBytes) throw Bad("size", UiText.Tr("Файл обновления слишком большой или пустой.", "The update file is too large or empty."));
+        if (signatureFile.Length == 0 || signatureFile.Length > MaxSignatureBytes) throw Bad("signature", UiText.Tr("Подпись обновления отсутствует или повреждена.", "The update signature is missing or damaged."));
+        if (!SignatureValid(feed, signatureFile, config.PublicKeys)) throw Bad("signature", UiText.Tr("Подпись обновления не подходит: файл изменён или подписан чужим ключом.", "The update signature does not match: the file was changed or signed with another key."));
+        JsonDocument document;
+        try { document = JsonDocument.Parse(feed, new JsonDocumentOptions { MaxDepth = 16 }); }
+        catch (JsonException) { throw Bad("format", UiText.Tr("Файл обновления не читается.", "The update file cannot be read.")); }
+        using (document)
+        {
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || UpdateConfig.Str(root, "format") != Format) throw Bad("format", UiText.Tr("Неизвестный формат файла обновления.", "Unknown update file format."));
+            var channel = UpdateConfig.Str(root, "channel");
+            if (channel != config.Channel) throw Bad("channel", UiText.Tr("Обновление для другого канала ({0}), этот лаунчер — {1}.", "The update is for another channel ({0}); this launcher is {1}.", channel ?? "?", config.Channel));
+            var label = UpdateConfig.Str(root, "label") ?? "";
+            if (!LabelRule.IsMatch(label)) throw Bad("format", "Invalid label.");
+            var commit = UpdateConfig.Str(root, "commit") ?? "";
+            if (!UpdateConfig.CommitRule.IsMatch(commit)) throw Bad("format", "Invalid commit.");
+            var release = UpdateConfig.Time(UpdateConfig.Str(root, "releaseUtc")) ?? throw Bad("format", "Invalid releaseUtc.");
+            var published = UpdateConfig.Time(UpdateConfig.Str(root, "publishedUtc")) ?? throw Bad("format", "Invalid publishedUtc.");
+            DateTimeOffset? minimum = null;
+            if (root.TryGetProperty("minLauncherReleaseUtc", out var min) && min.ValueKind != JsonValueKind.Null)
+                minimum = (min.ValueKind == JsonValueKind.String ? UpdateConfig.Time(min.GetString()) : null) ?? throw Bad("format", "Invalid minLauncherReleaseUtc.");
+            var notes = new UpdateNotes(null, null);
+            if (root.TryGetProperty("notes", out var n) && n.ValueKind != JsonValueKind.Null)
+            {
+                if (n.ValueKind != JsonValueKind.Object) throw Bad("format", "Invalid notes.");
+                notes = new(Note(n, "ru"), Note(n, "en"));
+            }
+            if (!root.TryGetProperty("package", out var p) || p.ValueKind != JsonValueKind.Object) throw Bad("format", "Missing package.");
+            var file = UpdateConfig.Str(p, "file") ?? "";
+            if (!FileRule.IsMatch(file)) throw Bad("format", "Invalid package file name.");
+            if (!p.TryGetProperty("size", out var s) || s.ValueKind != JsonValueKind.Number || !s.TryGetInt64(out var size) || size <= 0 || size > MaxPackageBytes)
+                throw Bad("format", "Invalid package size.");
+            var sha = UpdateConfig.Str(p, "sha256") ?? "";
+            if (!Sha256Rule.IsMatch(sha)) throw Bad("format", "Invalid package sha256.");
+            if (!p.TryGetProperty("urls", out var u) || u.ValueKind != JsonValueKind.Array || u.GetArrayLength() is 0 or > MaxUrls) throw Bad("format", "Invalid package urls.");
+            var urls = new List<string>();
+            foreach (var item in u.EnumerateArray())
+            {
+                var text = item.ValueKind == JsonValueKind.String ? item.GetString()! : throw Bad("format", "Invalid package url.");
+                CheckUrl(text, config, label, file);
+                urls.Add(text);
+            }
+            return new(channel, label, commit, release, published, minimum, notes, new(file, size, sha, urls));
+        }
+    }
+
+    /// <summary>The feed is a later build than the running package (strictly newer release time, another commit): no downgrade, no loop.</summary>
+    public bool IsNewerThan(UpdateConfig config) => ReleaseUtc > config.ReleaseUtc && !string.Equals(Commit, config.Commit, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>False when the feed says this launcher is too old to install it itself (the player installs it by hand).</summary>
+    public bool LauncherSupported(UpdateConfig config) => MinLauncherReleaseUtc is not { } minimum || config.ReleaseUtc >= minimum;
+
+    /// <summary>The download candidates in order: each package url, a relative one under the channel folder of the feed base that served
+    /// the feed first, then of every other configured base. Absolute urls were checked by <see cref="Verify"/>.</summary>
+    public IReadOnlyList<Uri> PackageUrls(UpdateConfig config, Uri? servedBy)
+    {
+        var bases = config.Feeds.OrderBy(f => servedBy is not null && f == servedBy ? 0 : 1).ToList();
+        var list = new List<Uri>();
+        foreach (var text in Package.Urls)
+        {
+            if (Uri.TryCreate(text, UriKind.Absolute, out var absolute)) { if (!list.Contains(absolute)) list.Add(absolute); continue; }
+            foreach (var b in bases) { var uri = new Uri(config.FolderOf(b), text); if (!list.Contains(uri)) list.Add(uri); }
+        }
+        return list;
+    }
+
+    /// <summary>True when one of the keys verifies the base64 IEEE P1363 signature (r||s, 64 bytes) over the exact feed bytes.</summary>
+    public static bool SignatureValid(byte[] feed, byte[] signatureFile, IReadOnlyList<byte[]> keys)
+    {
+        byte[] signature;
+        try { signature = Convert.FromBase64String(Encoding.ASCII.GetString(signatureFile).Trim()); }
+        catch (FormatException) { return false; }
+        if (signature.Length != 64) return false;
+        foreach (var spki in keys)
+        {
+            using var key = ECDsa.Create();
+            try { key.ImportSubjectPublicKeyInfo(spki, out _); }
+            catch (CryptographicException) { continue; }
+            if (key.VerifyData(feed, signature, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)) return true;
+        }
+        return false;
+    }
+
+    // The owner-approved package host besides the feed hosts (docs/release/ALPHA-UPDATE-HOST.md): GitHub releases of exactly this
+    // repository, tag = the feed label, asset = package.file; the download may follow ONE redirect to the release CDN of that repository.
+    public const string GitHubHost = "github.com", GitHubRepository = "Sai-Hakuto/Dangerously-Offline-v2-Client";
+    public const string GitHubCdnHost = "release-assets.githubusercontent.com", GitHubCdnPrefix = "/github-production-release-asset/1504710509/";
+
+    /// <summary>The GitHub release url of a package: <c>https://github.com/&lt;repo&gt;/releases/download/&lt;label&gt;/&lt;file&gt;</c>.</summary>
+    public static Uri GitHubReleaseUrl(string label, string file) => new($"https://{GitHubHost}/{GitHubRepository}/releases/download/{label}/{file}");
+
+    /// <summary>True only for the exact GitHub release url of this feed's package (repository, tag and file name compared ordinally).</summary>
+    public bool IsGitHubPackageUrl(Uri uri) => IsGitHubPackageUrl(uri, Label, Package.File);
+
+    private static bool IsGitHubPackageUrl(Uri uri, string label, string file)
+        => uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttps && string.Equals(uri.Host, GitHubHost, StringComparison.OrdinalIgnoreCase) && uri.IsDefaultPort
+           && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0
+           && string.Equals(uri.AbsolutePath, GitHubReleaseUrl(label, file).AbsolutePath, StringComparison.Ordinal);
+
+    /// <summary>The one redirect a GitHub package url may take: https to the release CDN of the approved repository (a signed query is
+    /// allowed; it is never logged or stored).</summary>
+    public static bool IsGitHubCdnRedirect(Uri location)
+        => location.IsAbsoluteUri && location.Scheme == Uri.UriSchemeHttps && string.Equals(location.Host, GitHubCdnHost, StringComparison.OrdinalIgnoreCase)
+           && location.IsDefaultPort && location.UserInfo.Length == 0 && location.Fragment.Length == 0
+           && location.AbsolutePath.StartsWith(GitHubCdnPrefix, StringComparison.Ordinal) && location.AbsolutePath.Length > GitHubCdnPrefix.Length
+           && !location.AbsolutePath.Contains("/../", StringComparison.Ordinal);
+
+    private static void CheckUrl(string text, UpdateConfig config, string label, string file)
+    {
+        if (text.Length is 0 or > 512) throw Bad("url", "Invalid package url.");
+        if (text.Contains(':'))
+        {
+            if (!Uri.TryCreate(text, UriKind.Absolute, out var uri)) throw Bad("url", "Invalid package url.");
+            if (uri.Scheme != Uri.UriSchemeHttps) throw Bad("url", UiText.Tr("Адрес пакета обновления не https: {0}", "The update package address is not https: {0}", uri.Scheme));
+            if (uri.UserInfo.Length > 0 || uri.Query.Length > 0 || uri.Fragment.Length > 0 || text.Contains('\\'))
+                throw Bad("url", "The package url carries user info, a query or a fragment.");
+            if (string.Equals(uri.Host, GitHubHost, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!IsGitHubPackageUrl(uri, label, file))
+                    throw Bad("url", UiText.Tr("Адрес GitHub не совпадает с репозиторием, тегом или файлом обновления.", "The GitHub address does not match the update's repository, tag or file."));
+                return;
+            }
+            if (!config.Feeds.Any(f => string.Equals(f.Host, uri.Host, StringComparison.OrdinalIgnoreCase) && f.Port == uri.Port))
+                throw Bad("url", UiText.Tr("Адрес пакета обновления ведёт на чужой сервер ({0}).", "The update package address points to another server ({0}).", uri.Host));
+            return;
+        }
+        var segments = text.Split('/');
+        if (!RelativeRule.IsMatch(text) || segments.Any(s => s is "." or "..")) throw Bad("url", "Invalid relative package url.");
+    }
+
+    private static string? Note(JsonElement notes, string language)
+    {
+        if (!notes.TryGetProperty(language, out var v) || v.ValueKind == JsonValueKind.Null) return null;
+        if (v.ValueKind != JsonValueKind.String) throw Bad("format", "Invalid notes.");
+        var text = new string(v.GetString()!.Where(c => c == '\n' || !char.IsControl(c)).ToArray()).Trim();
+        if (text.Length > MaxNotes) throw Bad("format", "The notes are too long.");
+        return text.Length == 0 ? null : text;
+    }
+
+    private static UpdateRejectedException Bad(string code, string message) => UpdateConfig.Bad(code, message);
+}
