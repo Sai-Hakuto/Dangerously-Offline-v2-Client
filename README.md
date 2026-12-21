@@ -20,12 +20,12 @@ Local administrators can start or stop their server beside its status in the lau
 
 ### New installation
 
-Install the matching 2b1fa545 pair below, then let the launcher apply the patch.
+Web Setup includes the current launcher. If you already downloaded Data 2b1fa545 from Nexus, keep it. Choose the ZIP in Web Setup to install this release offline.
 
 | Download | When to use it |
 | --- | --- |
-| [Web Setup](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases/download/alpha-2b1fa545/EDO-Web-Setup.exe) | Run the installer. It downloads one verified Data ZIP. |
-| [Data ZIP](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data/releases/download/edo-web-2b1fa545/EDO-Data-2b1fa545.zip) | For offline installation, select this ZIP in the matching Web Setup. Leave it compressed. |
+| [Web Setup](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases/download/alpha-d2a6c63f/EDO-Web-Setup.exe) | Installs d2a6c63f. Downloads the data if needed. |
+| [Data ZIP](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data/releases/download/edo-web-2b1fa545/EDO-Data-2b1fa545.zip) | Reusable 2b1fa545 data. Leave it compressed. |
 
 [Download from the project site](https://dangerously-offline.online/)
 
