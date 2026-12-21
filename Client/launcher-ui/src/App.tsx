@@ -5,6 +5,11 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { GalaxyDirector, type DirectorReply, type DirectorRequest } from "./GalaxyDirector";
+import { Dropdown } from "./Dropdown";
+import { useAdminHelp } from "./AdminHelp";
+import { canToggleMod, modMethod, packageIssue, type ModAction, type ModsView, type ProfileMod } from "./profileMods";
+import "./profileMods.css";
+import { adminAvailability, baseValue, boolValue, displayValue, invalidDraft, optionLabel, readOnlyHint, settingSummary, writeBool } from "./adminSettings";
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -23,7 +28,7 @@ import {
   alarmRetryAfterThrottle, alarmRetryable, alarmView, newAlarmRequestId,
   type AlarmAction, type AlarmBlock, type AlarmDialog, type AlarmIssue, type AlarmKnown, type AlarmPlan, type AlarmReply, type AlarmStatus,
 } from "./alarm";
-import { updateBanner, updateNotes, updatePolling, updateProgress, updateSize, type UpdateInstallReply, type UpdateView } from "./update";
+import { openUninstallDialog, updateBanner, updateNotes, updatePolling, updateProgress, updateSize, type UpdateInstallReply, type UpdateView } from "./update";
 import { resolveUiLanguage, setUiLanguage, tr, uiLanguage, UI_LANGUAGE_SETTINGS, type UiLanguageSetting } from "./i18n";
 // Concept A «Кино»: the pre-rendered nebula, star corona and planet limb (testing_tools/launcher-backdrop renders it; ~25 KB).
 import backdropUrl from "./assets/backdrop.webp";
@@ -55,9 +60,6 @@ export interface LaunchProfile {
 
 /** `legacyServerKey`: the vault key an older launcher used for the same server + e-mail (null when it equals serverKey or is unknown).
  *  Rust looks a saved password up under serverKey first, then under the legacy key. */
-type ModChange = { id: string; version: string; enabled: boolean };
-type ModsView = { mods: (ModChange & { title: string })[]; pending: boolean };
-
 export interface ProfileView {
   modsAvailable?: boolean;
   name: string; remote: boolean; serverKey: string | null; legacyServerKey: string | null;
@@ -104,15 +106,10 @@ export interface Summary {
 }
 
 // The server admin tab (docs/SERVER-ADMIN-TAB.md). Mirrors ServerSettingsAdmin.View; values are always text, null = not set.
-export type AdminOperation = "read" | "stage" | "discard" | "apply" | "restart"
+export type AdminOperation = "read" | "stage" | "discard" | "apply" | "restart" | "registration"
   | "mods.read" | "mods.upload" | "mods.stage" | "mods.discard" | "mods.apply";
-export interface AdminSetting {
-  name: string; group: string; title: string; description: string;
-  kind: "bool" | "enum" | "number" | "path" | "list" | "text"; location: "settings" | "server";
-  default: string | null; restartRequired: boolean; required: boolean; editable: boolean; value: string | null;
-  values?: string[]; min?: string; max?: string; needs?: { setting: string; enforced: boolean }[]; pending?: { value: string | null };
-}
-export type AdminBlocked = "in_progress" | "nothing_pending" | "stale" | "helper_unavailable" | "contract_mismatch" | "players_online" | null;
+import type { AdminSetting, AdminBlocked } from "./adminSettings";
+export type { AdminSetting, AdminBlocked } from "./adminSettings";
 export type AdminRestartBlocked = "in_progress" | "helper_unavailable" | "players_online" | null;
 export interface AdminLastResult { id: string | null; action?: "apply" | "restart" | null; status: string | null; code: string | null; at: string | null; changes?: { name: string; old: string | null; new: string | null }[] | null }
 export interface AdminView {
@@ -368,7 +365,7 @@ export interface BackendEvents {
 }
 
 export interface Backend {
-  mods?(name: string, change?: File | ModChange): Promise<ModsView>;
+  mods?(name: string, change?: ModAction): Promise<ModsView>;
   /** Server-owned mod sets (docs/mods/SERVER-MODS-S1.md): this PC's validated package library, import, the admin's dry run, and the
    *  one-time notice before a server's experimental mods. Absent in the demo backend. */
   serverModsLibrary?(): Promise<ServerModLibrary>;
@@ -381,6 +378,7 @@ export interface Backend {
   checkUpdate?(manual: boolean): Promise<UpdateView>;
   downloadUpdate?(): Promise<UpdateView>;
   installUpdate?(): Promise<UpdateInstallReply>;
+  openUninstall?(): Promise<UpdateInstallReply>;
   readonly kind: "tauri" | "demo";
   getState(): Promise<LauncherState>;
   subscribe(events: BackendEvents, signal: AbortSignal): void;
@@ -527,10 +525,10 @@ class TauriBackend implements Backend {
   checkUpdate(manual: boolean) { return this.request<UpdateView>("POST", "/api/update/check", { manual }); }
   downloadUpdate() { return this.request<UpdateView>("POST", "/api/update/download"); }
   installUpdate() { return this.request<UpdateInstallReply>("POST", "/api/update/install"); }
+  openUninstall() { return this.request<UpdateInstallReply>("POST", "/api/setup/uninstall"); }
   acknowledgeServerMods(name: string) { return this.request<unknown>("POST", `/api/profiles/${encodeURIComponent(name)}/server-mods/notice`, {}); }
-  mods(name: string, change?: File | ModChange) {
-    return this.request<ModsView>(change instanceof File ? "POST" : change ? "PUT" : "GET",
-      `/api/profiles/${encodeURIComponent(name)}/mods`, change);
+  mods(name: string, change?: ModAction) {
+    return this.request<ModsView>(modMethod(change), `${this.p(name)}/mods`, change);
   }
   readonly kind = "tauri" as const;
   private info: Promise<SidecarInfo> | null = null;
@@ -889,6 +887,7 @@ function demoAdminView(scenario: DemoScenario): AdminView {
     { ...toggle("online.economy.liveImpact", "economy", "Влияние миссий на экономику", "Завершённые миссии двигают экономику и безопасность фракций.", "false"), needs: [{ setting: "online.economy.liveStates", enforced: true }] },
     { name: "EDO_ENGINEER_ACCESS", group: "engineering", title: "Доступ к инженерам", description: "Как открываются инженеры.", kind: "enum", location: "settings", default: "simplified", restartRequired: true, required: false, editable: true, value: "simplified", values: ["simplified", "open", "missions", "progression", "faithful", "easy"] },
     { name: "EDO_ENGINEER_OPEN_RANK", group: "engineering", title: "Ранг открытых инженеров", description: "С каким рангом инженер доступен в режиме open.", kind: "number", location: "settings", default: "5", restartRequired: true, required: false, editable: true, value: null, min: "1", max: "5" },
+    { name: "EDO_ENGINEER_PRICING", group: "engineering", title: tr("Оплата инженеров"), description: "", kind: "enum", location: "settings", default: "coins", restartRequired: true, required: false, editable: true, value: "coins", values: ["coins", "credits"] },
     { name: "EDO_MISSION_OPTIN", group: "missions", title: "Дополнительные семейства миссий", description: "Ключи семейств через запятую.", kind: "list", location: "settings", default: null, restartRequired: true, required: false, editable: true, value: "Massacre,Salvage" },
     { name: "EDO_ECONOMY_PACK", group: "data", title: "Экономический пакет", description: "Каталог пакета экономики. Обязателен на сервере.", kind: "path", location: "settings", default: null, restartRequired: true, required: true, editable: false, value: "/srv/edo/workspace/native-resources/economy" },
     { name: "EDO_RANK_POLICY", group: "missions", title: "Политика рангов", description: "Файл настройки роста рангов; off отключает рост.", kind: "path", location: "settings", default: null, restartRequired: true, required: false, editable: true, value: "off", values: ["off", "0", "false"] },
@@ -1402,8 +1401,13 @@ class DemoBackend implements Backend {
     if (r.operation === "mods.upload") return { ok: true, status: 200, data: { present: true } as unknown as AdminView };
     return { ok: true, status: 200, data: JSON.parse(JSON.stringify(v)) as AdminView };
   }
+  private acceptingPilots = true;
   async admin(r: AdminRequest): Promise<AdminReply> {
     await sleep(120);
+    if (r.operation === "registration") {
+      if (typeof r.arguments?.accepting === "boolean") this.acceptingPilots = r.arguments.accepting;
+      return { ok: true, status: 200, data: { accepting: this.acceptingPilots } as unknown as AdminView };
+    }
     if (r.operation.startsWith("mods.")) return this.demoModsReply(r);
     if (this.scenario === "admin-refused" && r.operation === "stage")
       return { ok: false, status: 400, code: "invalid_value", error: "«Ранг открытых инженеров»: Нужно целое число от 1 до 5. Ничего не изменено." };
@@ -2013,7 +2017,7 @@ function deriveStatus(o: Observed, primary: Primary, steps: Step[], checks: Chec
     return { tone: "ok", live: false, pulse: false, title: isLaunchCancelled(s.message) ? tr("Запуск отменён") : tr("Сессия завершена"),
       detail: s.exitCode === 0 ? tr("Игра закрыта") : s.exitCode !== null ? tr("Код выхода {0}", s.exitCode) : (s.message ?? name), line: "none", center: tr("Игра не запущена") };
   }
-  if (!o.selected) return { tone: "", live: false, pulse: false, title: tr("Нет профиля"), detail: tr("Зарегистрируйтесь на сервере или добавьте профиль"), line: "none", center: tr("Игра не запущена") };
+  if (!o.selected) return { tone: "", live: false, pulse: false, title: tr("Нет профиля"), detail: tr("Создайте пилота или добавьте профиль"), line: "none", center: tr("Игра не запущена") };
   if (o.saveGate === "checking") return { tone: "wait", live: false, pulse: true, title: tr("Проверяем сохранение пилота…"), detail: name, line: "indet", center: tr("Игра не запущена") };
   if (o.saveGate === "failed") return { tone: "bad", live: false, pulse: false, title: tr("Сохранение пилота не проверено"), detail: tr("Нажмите «Проверить» в карточке «Сохранение пилота»"), line: "none", center: tr("Игра не запущена") };
   if (o.saveGate === "missing") return { tone: "bad", live: false, pulse: false, title: tr("Сохранение пилота не найдено"), detail: tr("Установите официальную игру и создайте персонажа, или укажите папку с журналами"), line: "none", center: tr("Игра не запущена") };
@@ -2126,8 +2130,10 @@ function PilotBar({ profiles, selected, liveProfile, locked, launcher, onSelect,
       </div>
       <div className="top-acts">
         <Reveal icon="shield" label={tr("Настройка")} onClick={onSetup} disabled={locked} />
-        <Reveal icon="userPlus" label={tr("Регистрация на сервере")} onClick={onRegister} disabled={locked} />
-        <Reveal icon="plus" label={tr("Новый профиль")} onClick={onNew} disabled={locked} />
+        <button type="button" className="btn secondary sm create-pilot" onClick={onRegister} disabled={locked} aria-haspopup="dialog">
+          <Icon name="userPlus" size={16} />{tr("Создать пилота")}
+        </button>
+        <Reveal icon="plus" label={tr("Добавить профиль")} onClick={onNew} disabled={locked} />
       </div>
     </header>
   );
@@ -2434,7 +2440,8 @@ function TerminalCard({ terminal, locked, onOpen }: { terminal: TerminalDraft; l
   );
 }
 
-function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLanguage, onClose, onEdit, updates }: {
+function LaunchSettings({ sel, terminal, locked: sessionLocked, uiLanguage, onUiLanguage, onLanguage, onClose, onEdit, updates, backend }: {
+  backend: Backend;
   sel: ProfileView; terminal: TerminalDraft; locked: boolean; uiLanguage: UiLanguageSetting;
   onUiLanguage: (l: UiLanguageSetting) => void; onLanguage: (l: Lang) => void; onClose: () => void; onEdit: () => void; updates?: Updates;
 }) {
@@ -2442,27 +2449,47 @@ function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLan
   useEffect(() => { box.current?.focus(); }, []);
   const { view, draft, set, key, about, error } = terminal;
   const lang = sel.profile.gameLanguage ?? "";
+  const [opening, setOpening] = useState(false);
+  const [removalError, setRemovalError] = useState<string | null>(null);
+  const locked = sessionLocked || opening;
+  const unavailable = locked || !backend.openUninstall || updates?.installing || updates?.checking || updatePolling(updates?.view ?? null);
+  const removalHint = sessionLocked ? tr("Закройте игру и дождитесь завершения проверки.")
+    : tr("Откроется EDO Setup, а лаунчер закроется. Вы сможете выбрать компоненты и подтвердить удаление.");
+  const uninstall = async () => {
+    const open = backend.openUninstall?.bind(backend);
+    if (!open || unavailable) return;
+    setOpening(true);
+    setRemovalError(null);
+    try {
+      await terminal.flush();
+      await openUninstallDialog(open, () => backend.confirmClose("stop"));
+    } catch (e) {
+      setRemovalError(errText(e));
+      setOpening(false);
+    }
+  };
   return (
-    <Modal onClose={onClose} labelledBy="pref-title">
+    <Modal onClose={() => { if (!opening) onClose(); }} labelledBy="pref-title">
       <div className="sheet preferences" ref={box} tabIndex={-1}>
         <div className="sheet-head">
           <div className="grow"><h3 id="pref-title">{tr("Настройки")}</h3><p className="sub">{sel.name}</p></div>
-          <button type="button" className="ibtn" onClick={onClose} aria-label={tr("Закрыть")}><Icon name="close" /></button>
+          <button type="button" className="ibtn" disabled={opening} onClick={onClose} aria-label={tr("Закрыть")}><Icon name="close" /></button>
         </div>
         <div className="sheet-body">
           <div className="field">
             <label htmlFor="pref-ui">{tr("Язык интерфейса EDO")}</label>
-            <select className="langsel" id="pref-ui" value={uiLanguage} onChange={e => onUiLanguage(e.target.value as UiLanguageSetting)}>
-              {UI_LANGUAGE_SETTINGS.map(value => <option key={value} value={value}>{value === "auto" ? tr("Язык: авто") : UI_LANGUAGE_LABELS[value]}</option>)}
-            </select>
+            <Dropdown className="langsel" id="pref-ui" label={tr("Язык интерфейса EDO")} value={uiLanguage}
+              options={uiLanguageOptions()} disabled={opening} onChange={onUiLanguage} />
           </div>
           <div className="field">
             <label htmlFor="pref-language">{tr("Язык игры")}</label>
-            {sel.remote ? <select className="langsel" id="pref-language" value={lang} disabled={locked} onChange={e => onLanguage(e.target.value as Lang)}
-              title={tr("Один пилот — один язык: он общий для всех серверов этого пилота и применяется при следующем запуске игры.")}>
-              <option value="en">English</option><option value="ru">{tr("Русский")}</option>
-              {lang !== "ru" && lang !== "en" && <option value={lang}>{lang ? langLabel(lang) : tr("Как в игре")}</option>}
-            </select> : <button id="pref-language" className="btn secondary" onClick={onEdit} disabled={locked}>{langLabel(lang)} · {tr("Изменить профиль")}</button>}
+            {sel.remote ? <Dropdown<Lang> className="langsel" id="pref-language" label={tr("Язык игры")}
+              value={lang} disabled={locked} onChange={onLanguage}
+              title={tr("Один пилот — один язык: он общий для всех серверов этого пилота и применяется при следующем запуске игры.")}
+              options={[
+                { value: "en", label: "English" }, { value: "ru", label: tr("Русский") },
+                ...(lang !== "ru" && lang !== "en" ? [{ value: lang, label: lang ? langLabel(lang) : tr("Как в игре") }] : []),
+              ]} /> : <button id="pref-language" className="btn secondary" onClick={onEdit} disabled={locked}>{langLabel(lang)} · {tr("Изменить профиль")}</button>}
           </div>
           {view && <section className="full" aria-labelledby="pref-terminal">
             <div className="term-row"><h4 id="pref-terminal" className="grow">{tr("Терминал командира ({0})", key)}</h4>
@@ -2475,12 +2502,13 @@ function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLan
                 <dd><HotkeyField value={key} disabled={locked} onChange={combo => set({ hotkey: combo })} /></dd>
                 <dt>{tr("Цвет")}</dt>
                 <dd>
-                  <span className="input inline-sel"><select value={draft.palette} disabled={locked} aria-label={tr("Цвет терминала")}
-                    onChange={e => { const palette = Number(e.target.value); set({ palette, customAccent: palette === PALETTE_CUSTOM && !draft.customAccent ? "33AAEE" : draft.customAccent }); }}>
-                    <option value={PALETTE_GAME}>{tr("Как в игре")}</option>
-                    {TERMINAL_PRESETS().map((name, i) => <option key={name} value={i}>{name}</option>)}
-                    <option value={PALETTE_CUSTOM}>{tr("Свой цвет")}</option>
-                  </select><Icon name="chevronDown" size={14} /></span>
+                  <Dropdown className="input inline-sel" value={draft.palette} disabled={locked} label={tr("Цвет терминала")}
+                    onChange={palette => set({ palette, customAccent: palette === PALETTE_CUSTOM && !draft.customAccent ? "33AAEE" : draft.customAccent })}
+                    options={[
+                      { value: PALETTE_GAME, label: tr("Как в игре") },
+                      ...TERMINAL_PRESETS().map((label, value) => ({ value, label })),
+                      { value: PALETTE_CUSTOM, label: tr("Свой цвет") },
+                    ]} />
                   {draft.palette === PALETTE_CUSTOM
                     ? <> <input type="color" aria-label={tr("Свой цвет")} disabled={locked} value={"#" + (draft.customAccent || "33AAEE")} onChange={e => set({ customAccent: e.target.value.slice(1).toUpperCase() })} /></>
                     : draft.palette === PALETTE_GAME
@@ -2505,9 +2533,14 @@ function LaunchSettings({ sel, terminal, locked, uiLanguage, onUiLanguage, onLan
           </section>}
           {updates && <UpdateSettings updates={updates} />}
         </div>
+        {removalError && <p className="removal-error hint bad" role="alert">{removalError}</p>}
         <div className="sheet-foot">
+          <button type="button" className="btn ghost uninstall" onClick={() => void uninstall()} title={removalHint}
+            disabled={unavailable} aria-haspopup="dialog" aria-description={removalHint}>
+            {opening ? <span className="spin" /> : <Icon name="trash" size={15} />}{tr("Удалить EDO…")}
+          </button>
           <button className="btn secondary" onClick={onEdit} disabled={locked}><Icon name="edit" />{tr("Изменить профиль")}</button>
-          <button className="btn primary" onClick={onClose}>{tr("Готово")}</button>
+          <button className="btn primary" disabled={opening} onClick={onClose}>{tr("Готово")}</button>
         </div>
       </div>
     </Modal>
@@ -2642,7 +2675,7 @@ function UpdateSettings({ updates }: { updates: Updates }) {
 
 const ADMIN_GROUPS = (): Record<string, string> => ({
   economy: tr("Экономика"), missions: tr("Миссии"), engineering: tr("Инженеры"), carrier: tr("Носители"), galaxy: tr("Галактика"), director: tr("Режиссёр событий"),
-  justice: tr("Правосудие"), store: tr("Магазин"), thargoid: tr("Таргоиды"), diagnostics: tr("Диагностика"), data: tr("Данные сервера"),
+  justice: tr("Правосудие"), store: tr("Магазин"), thargoid: tr("Таргоиды"), powerplay: "Powerplay", diagnostics: tr("Диагностика"), data: tr("Данные сервера"),
 });
 const ADMIN_RESULT = (): Record<string, string> => ({
   applied: tr("Настройки применены, сервер перезапущен."),
@@ -2671,11 +2704,11 @@ const adminCodeText = (r: AdminLastResult) => { const c = r.code ?? ""; return (
 const adminPlayers = (n: number) => `${n} ${pr.select(n) === "one" ? tr("игрок") : pr.select(n) === "few" ? tr("игрока") : tr("игроков")}`;
 
 function adminBlockedText(v: AdminView): { tone: "warn" | "bad" | "info"; text: string } | null {
-  switch (v.blocked) {
+  switch (adminAvailability(v)) {
     case "in_progress": return { tone: "info", text: v.applyingAction === "restart" ? tr("Сервер перезапускается. Подождите.") : tr("Сервер применяет настройки и перезапускается. Подождите.") };
     case "stale": return { tone: "warn", text: tr("Файлы настроек изменились после сохранения. Эти изменения устарели: сохраните их заново или сбросьте.") };
-    case "helper_unavailable": return { tone: "warn", text: tr("Применение недоступно: на сервере не установлен помощник. Значения можно смотреть и проверять.") };
-    case "contract_mismatch": return { tone: "warn", text: tr("Контракт настроек на сервере не совпадает с этой сборкой. Применение недоступно до обновления сервера.") };
+    case "helper_unavailable": return { tone: "warn", text: tr("На сервере нет доступной службы применения. Сохранённые изменения останутся в очереди.") };
+    case "contract_mismatch": return { tone: "warn", text: tr("Версия схемы настроек не совпадает с сервером. Для применения обновите сервер.") };
     case "players_online": return { tone: "warn", text: tr("На сервере {0}. Изменения ждут: применить можно, когда все выйдут.", adminPlayers(v.onlinePlayers)) };
     default: return null;
   }
@@ -2691,54 +2724,51 @@ function adminRestartBlockedText(v: AdminView): string | null {
   }
 }
 
-/** What a boolean control shows, and what it writes (literals depend on the setting: see GameSettingsRegistry.Toggle). */
-function adminBool(s: AdminSetting, effective: string | null) {
-  const defaultOn = s.default === "true";
-  if (s.location === "server") return { on: (effective ?? s.default) === "true", write: (on: boolean): string | null => on ? "true" : "false" };
-  const text = (effective ?? "").toLowerCase();
-  const on = effective === null ? defaultOn : ["1", "on", "true"].includes(text) ? true : ["0", "off", "false"].includes(text) ? false : !defaultOn;
-  const literal = s.values?.[0] ?? (defaultOn ? "0" : "1");
-  return { on, write: (next: boolean): string | null => next === defaultOn ? null : literal };
-}
-
-function AdminRow({ s, draft, onDraft, disabled }: { s: AdminSetting; draft: string | null | undefined; onDraft: (value: string | null | undefined) => void; disabled: boolean }) {
-  const base = s.pending ? s.pending.value : s.value;
+function AdminRow({ s, draft, onDraft, disabled, help, warning }: {
+  s: AdminSetting; draft: string | null | undefined; onDraft: (value: string | null | undefined) => void;
+  disabled: boolean; help: ReactNode; warning: string | null;
+}) {
+  const base = baseValue(s);
   const effective = draft !== undefined ? draft : base;
   const change = (next: string | null) => onDraft(next === base ? undefined : next);
   const label = s.title;
   let control: ReactNode;
   if (!s.editable) {
-    control = <span className="mono admin-path" title={s.value ?? ""}>{s.value ?? tr("не задано")}</span>;
+    control = <span className="mono admin-path" title={s.value ?? ""}>{displayValue(s, s.value, tr)}</span>;
   } else if (s.kind === "bool") {
-    const b = adminBool(s, effective);
-    control = <Toggle checked={b.on} onChange={v => change(b.write(v))} label={label} disabled={disabled} />;
+    control = <Toggle checked={boolValue(s, effective)} onChange={v => onDraft(writeBool(s, v))} label={label} disabled={disabled} />;
   } else if (s.kind === "enum" || s.kind === "path") {
     const options = s.values ?? [];
-    const isPath = effective !== null && !options.includes(effective);
+    const canonical = (v: string | null) => v === null ? "" : options.find(x => x.toLowerCase() === v.toLowerCase()) ?? v;
+    // Preserve a custom path in the menu until Save so it can be restored without submitting a filesystem path.
+    const custom = base !== null && !options.includes(canonical(base));
     control = (
-      <div className="input"><select aria-label={label} disabled={disabled} value={isPath ? "\u0000path" : effective ?? ""} onChange={e => { if (e.target.value !== "\u0000path") change(e.target.value || null); }}>
-        {isPath && <option value={"\u0000path"}>{tr("Текущий путь")}</option>}
-        <option value="">{s.default !== null ? tr("По умолчанию ({0})", s.default) : tr("Не задано")}</option>
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-      </select><span className="chev"><Icon name="chevronDown" size={14} /></span></div>
+      <Dropdown className="input" label={label} disabled={disabled} value={canonical(effective)}
+        onChange={next => change(next === canonical(base) ? base : next || null)}
+        options={[
+          ...(custom ? [{ value: base, label: s.kind === "path" ? tr("Текущий путь") : base }] : []),
+          ...(!s.required ? [{ value: "", label: s.default !== null ? tr("По умолчанию ({0})", optionLabel(s, s.default, tr)) : tr("Не задано") }] : []),
+          ...options.map(value => ({ value, label: optionLabel(s, value, tr) })),
+        ]} />
     );
   } else {
     control = (
-      <div className="input"><input aria-label={label} className="mono" disabled={disabled} value={effective ?? ""} placeholder={s.default !== null ? tr("По умолчанию: {0}", s.default) : tr("Не задано")}
+      <div className="input"><input aria-label={label} aria-invalid={!!warning} className="mono" disabled={disabled} value={effective ?? ""} placeholder={s.default !== null ? tr("По умолчанию: {0}", s.default) : tr("Не задано")}
         inputMode={s.kind === "number" ? "numeric" : undefined} spellCheck={false}
         onChange={e => change(e.target.value === "" ? null : e.target.value)} /></div>
     );
   }
   const changed = draft !== undefined;
-  const allowed = s.kind === "number" && s.min !== undefined ? tr("от {0} до {1}", s.min, s.max) : s.kind === "list" && s.values ? s.values.join(", ") : null;
+  const allowed = s.kind === "number" && s.min !== undefined && s.max !== undefined ? tr("от {0} до {1}", s.min, s.max) : s.kind === "list" && s.values ? s.values.join(", ") : null;
   return (
-    <div className={`admin-row${changed ? " changed" : ""}`}>
+    <div className={"admin-row" + (changed ? " changed" : "")} data-setting={s.name}>
       <div className="admin-main">
-        <div className="k">{s.title}{s.pending && <span className="badge warn">{tr("ждёт применения")}</span>}{changed && <span className="badge acc">{tr("изменено")}</span>}</div>
-        <div className="hint">{s.description}{allowed && tr(" Допустимо: {0}.", allowed)}{s.default !== null && s.kind !== "bool" && tr(" По умолчанию: {0}.", s.default)}</div>
-        {s.pending && <div className="hint">{tr("Сейчас на сервере:")} <span className="mono">{s.value ?? tr("не задано")}</span></div>}
+        <div className="k">{s.title}{help}{s.pending && <span className="badge warn">{tr("ждёт применения")}</span>}{changed && <span className="badge acc">{tr("изменено")}</span>}</div>
+        <div className="hint">{settingSummary(s, tr)}{allowed && tr(" Допустимо: {0}.", allowed)}{s.default !== null && s.kind !== "bool" && tr(" По умолчанию: {0}.", optionLabel(s, s.default, tr))}</div>
+        {(s.pending || changed) && <div className="hint">{tr("Сейчас на сервере:")} <span>{displayValue(s, s.value, tr)}</span></div>}
         {s.kind === "path" && s.editable && <div className="hint">{tr("Если выбрать значение вместо пути, путь останется только в резервной копии на сервере.")}</div>}
-        {!s.editable && <div className="hint">{tr("Меняется только на сервере.")}</div>}
+        {!s.editable && <div className="hint">{readOnlyHint(s, tr)}</div>}
+        {warning && <div className="hint admin-validation" role="alert">{warning}</div>}
       </div>
       <div className="admin-control">{control}</div>
     </div>
@@ -2940,8 +2970,50 @@ function ServerTab({ sel, password, frozen, onRefused }: { sel: ProfileView; pas
 
 //#endregion
 
+function registrationState(reply: AdminReply) {
+  const status = reply.data as unknown as { accepting?: boolean } | null;
+  if (!reply.ok || typeof status?.accepting !== "boolean")
+    throw new Error(reply.status === 401 ? tr("Введите пароль на вкладке «Запуск».") : reply.error || tr("Сервер не ответил"));
+  return status.accepting;
+}
+
+/** The registration switch is live and shares the admin panel's serialized request queue. */
+function RegistrationSwitch({ call, locked }: {
+  call: (operation: AdminOperation, args?: Record<string, unknown>) => Promise<AdminReply>; locked: boolean;
+}) {
+  const [accepting, setAccepting] = useState<boolean | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let current = true;
+    void call("registration").then(reply => {
+      if (current && reply.status !== 404) setAccepting(registrationState(reply));
+    }).catch(e => { if (current) setError(errText(e)); });
+    return () => { current = false; };
+  }, [call, retry]);
+  const change = async (accepting: boolean) => {
+    setSaving(true); setError("");
+    try {
+      setAccepting(registrationState(await call("registration", { accepting })));
+    } catch (e) { setAccepting(null); setError(errText(e)); }
+    finally { setSaving(false); }
+  };
+  if (accepting === null && !error) return null;
+  return <section className="admin-bar card">
+    <div className="admin-status">
+      <div className="k">{tr("Принимать новых пилотов")}</div>
+      <div className="hint">{tr("Действует сразу для всего сервера. Существующие пилоты сохраняют доступ.")}</div>
+      {error && <div role="alert" className="hint bad">{error}</div>}
+    </div>
+    {error ? <button className="btn secondary" disabled={locked} onClick={() => { setError(""); setRetry(n => n + 1); }}>{tr("Повторить")}</button>
+      : <Toggle checked={!!accepting} disabled={locked || saving} label={tr("Принимать новых пилотов")} onChange={on => void change(on)} />}
+  </section>;
+}
+
 function AdminPanel({ sel, password, frozen, onRefused, onUnavailable }: { sel: ProfileView; password: string; frozen: boolean; onRefused: () => void; onUnavailable?: () => void }) {
   const [view, setView] = useState<AdminView | null>(null);
+  const help = useAdminHelp();
   const [error, setError] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string | null>>({});
   const [busy, setBusy] = useState(false);
@@ -3044,6 +3116,9 @@ function AdminPanel({ sel, password, frozen, onRefused, onUnavailable }: { sel: 
   }
 
   const dirty = Object.keys(drafts).length;
+  const byName = new Map(view.settings.map(s => [s.name, s]));
+  const issues = new Map(view.settings.map(s => [s.name, invalidDraft(s, drafts, byName, tr)]));
+  const invalid = Array.from(issues.values()).find(Boolean);
   const locked = busy || applying;
   const onDraft = (name: string, value: string | null | undefined) => setDrafts(d => {
     const next = { ...d };
@@ -3096,11 +3171,11 @@ function AdminPanel({ sel, password, frozen, onRefused, onUnavailable }: { sel: 
       <section className="admin-bar card">
         <div className="admin-status">
           <div className="k">{view.pendingCount > 0 ? tr("Ждут применения: {0}", view.pendingCount) : tr("Ожидающих изменений нет")}</div>
-          <div className="hint">{tr("Сервер перезапускается только когда никто не играет. Изменения проверяются сразу, а применяются после нажатия «Применить».")}</div>
+          <div className="hint">{tr("Сохранение добавляет изменение в очередь. «Применить» перезапустит сервер, когда в игре никого нет.")}</div>
         </div>
         <div className="admin-acts">
           <button className="btn secondary" disabled={locked || view.pendingCount === 0} onClick={() => void onDiscard()}>{tr("Сбросить")}</button>
-          <button className="btn primary" disabled={locked || !view.canApply || dirty > 0} title={dirty > 0 ? tr("Сначала сохраните изменения") : undefined} onClick={() => setAskApply(true)}>{applying && !restartBusy && <span className="spin" />}{tr("Применить")}</button>
+          <button className="btn primary" disabled={locked || !view.canApply || !!adminAvailability(view) || dirty > 0} title={dirty > 0 ? tr("Сначала сохраните изменения") : undefined} onClick={() => setAskApply(true)}>{applying && !restartBusy && <span className="spin" />}{tr("Применить")}</button>
         </div>
       </section>
       <section className="admin-bar card">
@@ -3109,7 +3184,7 @@ function AdminPanel({ sel, password, frozen, onRefused, onUnavailable }: { sel: 
           <div className="hint">{restartReason ?? tr("Перезапуск без изменения настроек. Доступен, только когда никто не играет.")}</div>
         </div>
         <div className="admin-acts">
-          <button className="btn secondary" disabled={locked || !view.canRestart} title={restartReason ?? undefined} onClick={() => setAskRestart(true)}>{restartBusy && <span className="spin" />}{tr("Перезапустить сервер")}</button>
+          <button className="btn secondary" disabled={locked || !view.canRestart || !view.helperAvailable} title={restartReason ?? undefined} onClick={() => setAskRestart(true)}>{restartBusy && <span className="spin" />}{tr("Перезапустить сервер")}</button>
         </div>
       </section>
       {restarting && <div className="warnrow" role="status"><span className="bi"><Icon name="refresh" size={13} stroke={3} /></span><div>{restartKind === "restart" ? tr("Сервер перезапускается. Подождите.") : tr("Сервер применяет настройки и перезапускается. Подождите.")}</div></div>}
@@ -3121,19 +3196,21 @@ function AdminPanel({ sel, password, frozen, onRefused, onUnavailable }: { sel: 
       {last?.status === "restarted" && !restarting && <div className="hint">{tr("Последний перезапуск: сервер поднялся,")} {last.at ? fmtStamp(last.at) : ""}</div>}
       {last?.status === "applied" && !restarting && view.pendingCount === 0 && <div className="hint">{tr("Последнее применение: настройки применены,")} {last.at ? fmtStamp(last.at) : ""}.</div>}
       {error && <div className="errbox" role="alert"><span className="bi"><Icon name="alert" size={13} stroke={3} /></span><div><div className="bt">{error}</div>{pollStopped && <button className="btn link" onClick={() => void load(false)}>{tr("Повторить")}</button>}</div></div>}
+      <RegistrationSwitch call={call} locked={locked || pollStopped} />
       {groups.map(g => (
         <section key={g}>
           <div className="sec-title"><h2>{ADMIN_GROUPS()[g] ?? g}</h2></div>
           <div className="card admin-list">
-            {view.settings.filter(s => s.group === g).map(s => <AdminRow key={s.name} s={s} draft={drafts[s.name]} onDraft={v => onDraft(s.name, v)} disabled={locked} />)}
+            {view.settings.filter(s => s.group === g).map(s => <AdminRow key={s.name} s={s} draft={drafts[s.name]} onDraft={v => onDraft(s.name, v)} disabled={locked} warning={issues.get(s.name) ?? null} help={help.button(s)} />)}
           </div>
         </section>
       ))}
+      {help.render(byName, drafts)}
       {dirty > 0 && (
         <div className="admin-save">
           <span className="hint">{tr("Несохранённых изменений:")} {dirty}</span>
           <button className="btn ghost" disabled={busy} onClick={() => setDrafts({})}>{tr("Отменить")}</button>
-          <button className="btn primary" disabled={busy} onClick={() => void onSave()}>{busy && <span className="spin" />}{tr("Сохранить в ожидание")}</button>
+          <button className="btn primary" disabled={locked || !!invalid} title={invalid ?? undefined} onClick={() => void onSave()}>{busy && <span className="spin" />}{tr("Сохранить в ожидание")}</button>
         </div>
       )}
       {askApply && (
@@ -3763,6 +3840,9 @@ function LogDrawer({ lines, onClose, onCrashReport }: { lines: LogLine[]; onClos
 /** Native names: a reader who cannot read the current language still finds their own. */
 /** Only English and Russian are offered (owner 2026-12-07); a stored lt, et or lv shows as auto (uiSetting in App). */
 const UI_LANGUAGE_LABELS: Record<UiLanguageSetting, string> = { auto: "", en: "EN · English", ru: "RU · Русский" };
+const uiLanguageOptions = () => UI_LANGUAGE_SETTINGS.map(value => ({
+  value, label: value === "auto" ? tr("Язык: авто") : UI_LANGUAGE_LABELS[value],
+}));
 
 function TransportBar({ status, session, uiLanguage, onUiLanguage, logOpen, toggleLog, frozen }: {
   status: StatusView; session: SessionView;
@@ -3794,10 +3874,9 @@ function TransportBar({ status, session, uiLanguage, onUiLanguage, logOpen, togg
       </div>
       <div className="right">
         <label className="micro langsel-label" htmlFor="ui-language">{tr("Интерфейс")}</label>
-        <select id="ui-language" className="langsel" value={uiLanguage} onChange={e => onUiLanguage(e.target.value as UiLanguageSetting)} aria-label={tr("Язык интерфейса EDO")}
-          title={tr("Язык интерфейса EDO: лаунчер, терминал в игре и тексты сервера в нём. «Авто»: лаунчер на языке Windows (русский, иначе английский), терминал на языке игры. Терминал переключится при следующем запуске игры.")}>
-          {UI_LANGUAGE_SETTINGS.map(value => <option key={value} value={value}>{value === "auto" ? tr("Язык: авто") : UI_LANGUAGE_LABELS[value]}</option>)}
-        </select>
+        <Dropdown id="ui-language" className="langsel" value={uiLanguage} onChange={onUiLanguage}
+          label={tr("Язык интерфейса EDO")} options={uiLanguageOptions()}
+          title={tr("Язык интерфейса EDO: лаунчер, терминал в игре и тексты сервера в нём. «Авто»: лаунчер на языке Windows (русский, иначе английский), терминал на языке игры. Терминал переключится при следующем запуске игры.")} />
         <button className="ibtn" aria-pressed={logOpen} onClick={toggleLog} title={tr("Журнал")} aria-label={tr("Журнал")}><Icon name="log" size={18} /></button>
       </div>
     </footer>
@@ -3957,12 +4036,8 @@ function ProfileEditor({ initial, taken, onSave, onCancel, showErrors }: {
   const langField = (
     <div className="field">
       <label htmlFor="pf-lang">{tr("Язык игры")}</label>
-      <div className="input">
-        <select id="pf-lang" value={f.gameLanguage} onChange={e => set("gameLanguage", e.target.value as Lang)}>
-          {LANGS().map(l => <option key={l.value} value={l.value}>{l.label}{l.value ? ` (${l.value})` : ""}</option>)}
-        </select>
-        <span className="chev"><Icon name="chevronDown" size={14} stroke={2.4} /></span>
-      </div>
+      <Dropdown id="pf-lang" className="input" label={tr("Язык игры")} value={f.gameLanguage} onChange={lang => set("gameLanguage", lang)}
+        options={LANGS().map(({ value, label }) => ({ value, label: value ? `${label} (${value})` : label }))} />
     </div>
   );
 
@@ -3971,13 +4046,14 @@ function ProfileEditor({ initial, taken, onSave, onCancel, showErrors }: {
       <form className="sheet" onSubmit={submit} noValidate>
         <div className="sheet-head">
           <div className="grow" style={{ minWidth: 0 }}>
-            <h3 id="pf-title">{initial ? tr("Изменить профиль") : tr("Новый профиль")}</h3>
-            <div className="sub ell">{initial ? initial.name : tr("Профиль появится в списке вверху")}</div>
+            <h3 id="pf-title">{initial ? tr("Изменить профиль") : tr("Добавить профиль")}</h3>
+            <div className={initial ? "sub ell" : "sub"}>{initial ? initial.name :
+              tr("Профиль хранит настройки входа в существующий аккаунт. Для нового аккаунта выберите «Создать пилота».")}</div>
           </div>
           <button type="button" className="ibtn" onClick={onCancel} aria-label={tr("Закрыть")}><Icon name="close" size={16} stroke={2.2} /></button>
         </div>
         <div className="sheet-body">
-          {fieldInput("name", tr("Имя"), { placeholder: tr("Например, EDO remote RU"), inputRef: firstRef })}
+          {fieldInput("name", tr("Имя"), { placeholder: tr("Например, EDO remote"), inputRef: firstRef })}
           <div className="field">
             <span className="flabel">{tr("Тип")}</span>
             <Segmented<"remote" | "offline"> label={tr("Тип профиля")} value={f.remote ? "remote" : "offline"} onChange={v => set("remote", v === "remote")}
@@ -4052,34 +4128,8 @@ function pilotGroupLabels(): Record<MaterialGroup, string> {
 function PilotPicker({ id, label, value, items, onPick }: {
   id: string; label: string; value: string; items: { id: string; name: string }[]; onPick: (id: string) => void;
 }) {
-  const [active, setActive] = useState<number | null>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const current = items.findIndex(item => item.id === value);
-  useEffect(() => {
-    if (active !== null) list.current?.children[active]?.scrollIntoView({ block: "nearest" });
-  }, [active]);
-  const choose = (index: number) => { if (items[index]) onPick(items[index].id); setActive(null); };
-  const keys = (e: ReactKeyboardEvent) => {
-    if (e.key === "Escape" && active !== null) { e.stopPropagation(); e.preventDefault(); setActive(null); return; }
-    if (active !== null && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); choose(active); return; }
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
-      e.preventDefault();
-      setActive(e.key === "Home" ? 0 : e.key === "End" ? items.length - 1
-        : Math.max(0, Math.min(items.length - 1, (active ?? current) + (e.key === "ArrowDown" ? 1 : -1))));
-    }
-  };
-  return <div className="tp-picker">
-    <button type="button" id={id} className="input" role="combobox" aria-label={label} disabled={!items.length}
-      aria-expanded={active !== null} aria-controls={id + "-list"} aria-activedescendant={active !== null ? id + "-" + active : undefined}
-      onClick={() => setActive(active === null ? Math.max(0, current) : null)} onKeyDown={keys} onBlur={() => setActive(null)}>
-      <span className="ell">{items[current]?.name ?? "—"}</span><Icon name="chevronDown" />
-    </button>
-    {active !== null && <div id={id + "-list"} role="listbox" className="tp-options" ref={list} aria-label={label}>
-      {items.map((item, index) => <div id={id + "-" + index} role="option" aria-selected={index === current} key={item.id}
-        className={active === index ? "active" : ""} onMouseDown={e => e.preventDefault()} onClick={() => choose(index)}>
-        {item.name}{index === current && <Icon name="check" size={14} />}</div>)}
-    </div>}
-  </div>;
+  return <Dropdown id={id} className="input" label={label} value={value} onChange={onPick}
+    options={items.map(item => ({ value: item.id, label: item.name }))} />;
 }
 
 function TestPilotDetails({ snapshot, draft, edit }: PilotFields) {
@@ -4469,13 +4519,22 @@ function routeWizError(x: WizState, code: string, message: string, retryAfter: n
 }
 
 function wizInit(template: ProfileView | null, prefill: { address: string; pin: string } | null = null): WizState {
-  const r = template?.profile.remoteSolo ?? null;
+  const r = template?.remote ? template.profile.remoteSolo : null;
   return {
     step: 1, reached: 1,
     address: prefill?.address ?? r?.address ?? "", pasted: prefill?.pin ?? r?.certificateSha256 ?? "", probe: null, pinOk: false, options: null, optKey: "",
     invite: "", email: "", password: "", password2: "", name: "", gender: "", shipId: "", startId: "", remember: false,
     tried: {}, touched: {}, server: {}, banner: null, closed: null, busy: null, done: null, discard: false,
   };
+}
+
+/** Only ask a saved HTTPS endpoint for its registration options, using its existing certificate pin. */
+function savedRegistrationServer(s: WizState): boolean {
+  if (!HEX64.test(normPin(s.pasted)) || !/^https:\/\//i.test(s.address.trim())) return false;
+  try {
+    const url = new URL(s.address.trim());
+    return !url.username && !url.password && !url.search && !url.hash;
+  } catch { return false; }
 }
 
 /** Forced screens for ?demo=wizard… (placeholder data only). */
@@ -4553,11 +4612,13 @@ function ChoiceCards({ label, list, value, onChange, error }: { label: string; l
 }
 
 /** `prefill`: the server chosen in the setup checklist (address and pin), used instead of the selected profile's. */
-function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
+function RegisterWizard({ template, prefill, forced, frozen, onClose, openRegistration }: {
+  openRegistration?: () => Promise<AdminReply>;
   template: ProfileView | null; prefill?: { address: string; pin: string } | null; forced: WizardDemo | null; frozen: boolean; onClose: (done: WizDone | null) => void;
 }) {
   const [s, setS] = useState<WizState>(() => forced ? wizDemo(forced) : wizInit(template, prefill ?? null));
   const start = useRef({ address: s.address, pasted: s.pasted });
+  const checkSavedServer = useRef(!forced && savedRegistrationServer(s));
   const [showPw, setShowPw] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const counting = !!s.banner?.until && !frozen;
@@ -4573,17 +4634,11 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
   const touch = (f: WizField) => () => setS(x => ({ ...x, touched: { ...x.touched, [f]: true } }));
   const dirty = !!(s.email || s.password || s.password2 || s.name || s.invite) || s.address !== start.current.address || s.pasted !== start.current.pasted;
 
-  /** Text edit: drops that field's server error; address / pin edits also drop the probe and the loaded options. */
+  /** Never carry account details, an invitation or confirmed trust across a server change. */
   const edit = (f: WizField, patch: Partial<WizState>) => setS(x => {
-    const server = { ...x.server, [f]: undefined };
-    if (f === "address") {
-      // The pin prefilled from the selected profile belongs to that profile's server: drop it once the host changes.
-      const host = hostOf((patch.address ?? x.address).trim());
-      const pasted = x.pasted && x.pasted === start.current.pasted && host !== hostOf(start.current.address.trim()) ? "" : x.pasted;
-      return { ...x, ...patch, pasted, server: { ...server, pin: undefined }, probe: null, pinOk: false, options: null, optKey: "", reached: 1, banner: null };
-    }
-    if (f === "pin") return { ...x, ...patch, server, options: null, optKey: "", reached: 1 };
-    return { ...x, ...patch, server };
+    if (f === "address") return { ...wizInit(null), ...patch };
+    if (f === "pin") return { ...wizInit(null), address: x.address, probe: x.probe, ...patch };
+    return { ...x, ...patch, server: { ...x.server, [f]: undefined } };
   });
 
   // Focus: the field with an error, else the first input of the step.
@@ -4592,7 +4647,7 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
     if (!body) return;
     const el = body.querySelector<HTMLElement>('[aria-invalid="true"]') ?? body.querySelector<HTMLElement>("input:not([disabled])");
     el?.focus({ preventScroll: true });
-  }, [s.step, s.done, s.closed]);
+  }, [s.step, s.done, s.closed, s.busy]);
 
   const probe = async () => {
     if (errors.address) { setS(x => ({ ...x, touched: { ...x.touched, address: true } })); return; }
@@ -4605,9 +4660,9 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
     }
   };
 
-  const connect = async () => {
-    const address = wizAddress(s);
-    const p = wizPin(s);
+  const address = wizAddress(s);
+  const connect = useCallback(async () => {
+    const p = pin;
     if (!p) return;
     setS(x => ({ ...x, busy: "options", banner: null }));
     try {
@@ -4626,7 +4681,14 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
     } catch (e) {
       setS(x => routeWizError(x, e instanceof ApiError && e.code ? e.code : "unreachable", errText(e), e instanceof ApiError ? e.retryAfter : null, "options"));
     }
-  };
+  }, [address, pin]);
+
+  // Run once per explicit opening, including under StrictMode. Editing the form never connects automatically.
+  useEffect(() => {
+    if (!checkSavedServer.current) return;
+    checkSavedServer.current = false;
+    void connect();
+  }, [connect]);
 
   const submit = async () => {
     const p = wizPin(s);
@@ -4646,7 +4708,10 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
     }
   };
 
-  const goto = (step: WizStep) => setS(x => ({ ...x, step, banner: x.banner?.retry === "register" ? null : x.banner }));
+  const goto = (step: WizStep) => {
+    if (step === 1) setShowPw(false);
+    setS(x => ({ ...x, step, banner: x.banner?.retry === "register" ? null : x.banner }));
+  };
 
   const next = () => {
     if (s.busy || waitLeft > 0) return;
@@ -4680,6 +4745,22 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
   const ship = o?.ships.find(c => c.id === s.shipId);
   const startPlace = o?.starts.find(c => c.id === s.startId);
   const tplProfile = template?.profile ?? null;
+  // Never offer to change a different server from the one that actually refused registration.
+  const selectedRemote = tplProfile?.remoteSolo;
+  const canOpen = openRegistration && selectedRemote && pin && normPin(selectedRemote.certificateSha256) === pin
+    && selectedRemote.address.trim().replace(/\/$/, "") === wizAddress(s).replace(/\/$/, "");
+  const enableRegistration = async () => {
+    if (!canOpen || !openRegistration || s.busy) return;
+    setS(x => ({ ...x, busy: "register" }));
+    try {
+      if (!registrationState(await openRegistration())) throw new Error(tr("Регистрация на этом сервере закрыта"));
+      setS(x => ({ ...x, closed: null, step: 1, reached: 1 }));
+      await connect();
+    } catch (e) {
+      setS(x => ({ ...x, busy: null }));
+      toast.error(errText(e));
+    }
+  };
 
   const banner = s.banner && (
     <div className={`banner${s.banner.tone === "warn" ? " warn" : ""}`} role="alert">
@@ -4756,6 +4837,11 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
     body = (
       <>
         {banner}
+        <div className="srvinfo">
+          <span className="badge ok"><Icon name="check" size={11} stroke={3} />{tr("Подключено")}</span>
+          <span className="mono ell" title={address}>{hostOf(address)}</span>
+          <button type="button" className="btn link" onClick={() => goto(1)}>{tr("Другой сервер")}</button>
+        </div>
         <WizInput id="rg-email" label={tr("Почта")} type="email" value={s.email} onChange={v => edit("email", { email: v })} onBlur={touch("email")}
           placeholder="pilot@example.org" error={err("email")} hint={tr("Это логин на сервере. Письма никто не шлёт.")} />
         <div className="two">
@@ -4837,7 +4923,7 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
 
   const primaryLabel = s.step === 1 && !o
     ? (s.busy === "options" ? tr("Подключаемся…") : tr("Подключиться"))
-    : s.step === 5 ? (s.busy === "register" ? tr("Регистрируем…") : tr("Зарегистрировать")) : tr("Далее");
+    : s.step === 5 ? (s.busy === "register" ? tr("Регистрируем…") : tr("Создать пилота")) : tr("Далее");
   const primaryBusy = (s.step === 1 && s.busy === "options") || (s.step === 5 && s.busy === "register");
 
   return (
@@ -4845,7 +4931,7 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
       <div className="sheet wiz">
         <div className="sheet-head">
           <div className="grow" style={{ minWidth: 0 }}>
-            <h3 id="rg-title">{tr("Регистрация на сервере")}</h3>
+            <h3 id="rg-title">{tr("Создать пилота")}</h3>
             <div className="sub ell">{tr("Новый аккаунт и командир с нуля. Лаунчер сам создаст профиль.")}</div>
           </div>
           <button type="button" className="ibtn" onClick={requestClose} aria-label={tr("Закрыть")} disabled={s.busy === "register"}><Icon name="close" size={16} stroke={2.2} /></button>
@@ -4864,10 +4950,12 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
           <div className="wend">
             <div className="empty-ic"><Icon name="lock" size={28} /></div>
             <h2>{tr("Регистрация на этом сервере закрыта")}</h2>
-            <p className="sel-text">{dropLead(s.closed, tr("Регистрация на этом сервере закрыта"))}</p>
+            <p className="sel-text">{canOpen ? tr("Как администратор, вы можете открыть регистрацию для всех, у кого есть доступ к этому серверу. Закрыть её можно на вкладке «Сервер».")
+              : dropLead(s.closed, tr("Регистрация на этом сервере закрыта"))}</p>
             <div className="empty-acts">
-              <button type="button" className="btn secondary lg" onClick={() => setS(x => ({ ...x, closed: null, options: null, optKey: "", step: 1, reached: 1 }))}>{tr("Другой сервер")}</button>
-              <button type="button" className="btn primary lg" onClick={() => onClose(null)}>{tr("Закрыть")}</button>
+              <button type="button" disabled={!!s.busy} className="btn secondary lg" onClick={() => setS(x => ({ ...x, closed: null, options: null, optKey: "", step: 1, reached: 1 }))}>{tr("Другой сервер")}</button>
+              {canOpen ? <button type="button" className="btn primary lg" disabled={!!s.busy} onClick={() => void enableRegistration()}>{tr("Открыть регистрацию")}</button>
+                : <button type="button" className="btn primary lg" onClick={() => onClose(null)}>{tr("Закрыть")}</button>}
             </div>
           </div>
         ) : (
@@ -4887,7 +4975,7 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose }: {
                 );
               })}
             </ol>
-            <div className="sheet-body wbody" ref={bodyRef} onKeyDown={e => {
+            <div className="sheet-body wbody" ref={bodyRef} inert={!!s.busy} onKeyDown={e => {
               if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); next(); }
             }}>
               {body}
@@ -5264,40 +5352,124 @@ function Unreachable({ onRestart }: { onRestart: () => Promise<void> }) {
 
 const IDLE_SESSION: SessionView = { state: "idle", profile: null, message: null, startedAt: null, exitCode: null };
 
-function ModsWindow({name, close}: {name: string; close: () => void}) {
-  const [view,setView] = useState<ModsView | null>(null);
-  const [error,setError] = useState("");
-  const [working,setWorking] = useState(true);
-  const picker=useRef<HTMLInputElement>(null);
-  const load=useCallback(async (change?: File | ModChange) => {
-    setWorking(true); setError("");
+function ProfileMods({ name, locked, onWriting }: {
+  name: string; locked: string | null; onWriting: (writing: boolean) => void;
+}) {
+  const [view, setView] = useState<ModsView | null>(null);
+  const [error, setError] = useState("");
+  const [working, setWorking] = useState(false);
+  const [remove, setRemove] = useState<ProfileMod | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const request = useRef(0);
+  const load = useCallback(async (change?: ModAction) => {
+    if (!backend.mods) return;
+    const current = ++request.current;
+    setWorking(true);
+    setError("");
+    if (change) onWriting(true);
     try {
-      if (!backend.mods) throw new Error(tr("Менеджер модов недоступен"));
-      if (change instanceof File && change.size > 256 * 1024) throw new Error(tr("Пакет превышает 256 КБ"));
-      setView(await backend.mods(name,change));
-    } catch (e) { setError(errText(e)); } finally { setWorking(false); }
-  },[name]);
-  useEffect(() => { void load(); },[load]);
-  return <Modal labelledBy="mods-title" onClose={close}><section className="sheet mods-sheet">
-    <header><div><h2 id="mods-title">{tr("Моды")}</h2><span className="muted">{name}</span></div>
-      <button className="btn secondary" onClick={close}>{tr("Закрыть")}</button></header>
-    <input hidden ref={picker} type="file" accept=".edomod" onChange={e => {
-      const file=e.target.files?.[0]; e.target.value=""; if(file) void load(file);
-    }} />
-    <button className="btn secondary" disabled={working} onClick={() => picker.current?.click()}>{tr("Добавить .edomod")}</button>
-    {error && <p role="alert">{error}</p>}
-    {view?.mods.map(m=><label className="mod-entry" key={m.id+"@"+m.version}>
-      <span><strong>{m.title}</strong><small>{m.id} · {m.version}</small></span>
-      <input type="checkbox" role="switch" checked={m.enabled} disabled={working}
-        onChange={e=>void load({id:m.id,version:m.version,enabled:e.target.checked})} />
-    </label>)}
-    {!working && view?.mods.length===0 && <p>{tr("Библиотека модов пуста")}</p>}
-    <footer aria-live="polite">{working ? tr("Проверка…") : view?.pending ? tr("Изменения применятся перед запуском игры") : ""}</footer>
-  </section></Modal>;
+      const next = await backend.mods(name, change);
+      if (!Array.isArray(next?.mods)) throw new Error(tr("Менеджер модов недоступен"));
+      if (current === request.current) setView(next);
+    } catch (e) {
+      if (current === request.current) {
+        if (!change) setView(null);
+        setError(errText(e));
+      }
+    } finally {
+      if (change) onWriting(false);
+      if (current === request.current) setWorking(false);
+    }
+  }, [name, onWriting]);
+
+  // The sidecar locks even read access during launch. Re-read after the game closes.
+  useEffect(() => {
+    if (!locked) void load();
+    else {
+      setRemove(null);
+      setWorking(false);
+      setError("");
+    }
+    return () => { request.current++; };
+  }, [load, locked]);
+
+  const unavailable = locked || (!backend.mods || view?.available === false
+    ? view?.message || tr("Менеджер модов недоступен") + ". " + tr("Выберите профиль с поддерживаемой сборкой игры.") : null);
+  const disabled = working || !!unavailable || !view;
+  const pick = (file: File) => {
+    if (disabled) return;
+    const issue = packageIssue(file, view.legacy);
+    if (issue === "extension") setError(tr("Выберите файл .edomod"));
+    else if (issue === "empty") setError(tr("Файл мода пуст. Выберите другой файл."));
+    else if (issue === "size") setError(view.legacy ? tr("Пакет превышает 256 КБ") : tr("Пакет превышает 64 МБ"));
+    else void load(file);
+  };
+
+  return <>
+    <section className="gcard profile-mods" aria-labelledby="mods-title" aria-busy={working}>
+      <header className="sec-title">
+        <h2 id="mods-title">{tr("Моды профиля")}</h2>
+        <span className="ell dim" title={name}>{name}</span>
+        {view?.build && <span className="badge on-surface">{tr("Сборка {0}", view.build)}</span>}
+        <button type="button" className="ibtn" title={tr("Обновить")} aria-label={tr("Обновить")}
+          disabled={working || !!locked || !backend.mods} onClick={() => void load()}>
+          {working ? <span className="spin" /> : <Icon name="refresh" size={16} />}
+        </button>
+        <button type="button" className="btn secondary" disabled={disabled} onClick={() => picker.current?.click()}>
+          <Icon name="plus" size={16} />{tr("Добавить .edomod")}
+        </button>
+        <input hidden ref={picker} type="file" accept=".edomod" disabled={disabled} onChange={e => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) pick(file);
+        }} />
+      </header>
+      <div className="mods-info" role="status">
+        {unavailable ? <span className="mod-issue">{unavailable}</span> :
+          working ? tr("Проверка…") : view && <>
+            <span>{view.legacy ? tr("Выберите пакет .edomod до 256 КБ.") : tr("Добавьте визуальный мод .edomod v2 до 64 МБ и включите его в списке.")}</span>
+            {view.pending && <span className="mod-pending">{tr("Изменения применятся перед запуском игры")}</span>}
+          </>}
+      </div>
+      {error && <div className="mods-error sel-text" role="alert">
+        <Icon name="alert" size={15} /><span>{error}</span>
+        <button type="button" className="btn sm secondary" disabled={working || !!locked} onClick={() => void load()}>{tr("Обновить")}</button>
+      </div>}
+      {!unavailable && view?.mods.length === 0 && <p className="mods-empty">{tr("Библиотека модов пуста")}</p>}
+      {view?.mods.map(mod => {
+        const { id, version, title, enabled } = mod;
+        const label = title + " · " + version;
+        const reason = mod.reason || (mod.compatible === false ? tr("Мод не подходит для этой сборки игры.") : null);
+        const conflict = mod.conflicts?.length ? tr("Сначала отключите {0}", mod.conflicts.join(", ")) : null;
+        return <article className="mod-entry" key={id + "@" + version}>
+          <div className="mod-copy sel-text">
+            <strong>{title}</strong> <span className="mono dim">{version}</span>
+            <small>{mod.author && <>{mod.author} · </>}{id}</small>
+            {mod.description && <p>{mod.description}</p>}
+            {reason && <p className="mod-issue">{reason}</p>}
+            {conflict && <p className="mod-issue">{conflict}</p>}
+          </div>
+          <Toggle checked={enabled} disabled={disabled || !canToggleMod(mod)} label={label}
+            onChange={value => void load({ id, version, enabled: value })} />
+          {view.canRemove !== false && <button type="button" className="ibtn mod-remove" disabled={disabled}
+            aria-label={tr("Удалить {0}", label)} title={tr("Удалить")} onClick={() => setRemove(mod)}>
+            <Icon name="trash" size={16} />
+          </button>}
+        </article>;
+      })}
+    </section>
+    {remove && !unavailable && <ConfirmDialog title={tr("Удалить мод?")} confirmLabel={tr("Удалить")}
+      body={<><span className="hl" title={remove.title}>{remove.title} · {remove.version}</span> {tr("исчезнет из этого профиля.")}</>}
+      hint={tr("Чтобы вернуть мод, снова добавьте файл .edomod.")}
+      onCancel={() => setRemove(null)} onConfirm={async () => {
+        setRemove(null);
+        await load({ id: remove.id, version: remove.version });
+      }} />}
+  </>;
 }
 
 export default function App() {
-  const [modsOpen,setModsOpen] = useState(false);
+  const [modsSaving, setModsSaving] = useState(false);
   const [modsNotice, setModsNotice] = useState<{ name: string; text: string } | null>(null);
   const frozen = DEMO_UI.forced;
   const [st, setSt] = useState<LauncherState | null>(null);
@@ -5343,7 +5515,7 @@ export default function App() {
   const [setupView, setSetupView] = useState<SetupView | null>(null);
   const setupAsked = useRef(false);
   const [closeAsk, setCloseAsk] = useState(DEMO_UI.closeAsk);
-  const [mainTab, setMainTab] = useState<"run" | "admin">(DEMO_UI.admin ? "admin" : "run");
+  const [mainTab, setMainTab] = useState<"run" | "admin" | "mods">(DEMO_UI.admin ? "admin" : "run");
   // Profiles whose admin call the server refused (403/404) in this session: their tab is gone until the launcher restarts.
   const [adminRefused, setAdminRefused] = useState<Record<string, boolean>>({});
   // Alarm mode (docs/ALARM-MODE.md): what each remote profile's server said, the offers the player put off ("Не сейчас", this session),
@@ -5561,7 +5733,8 @@ export default function App() {
   const steps = st?.steps ?? [];
   const checks = st?.checks ?? [];
   const status = deriveStatus(observed, primary, steps, checks);
-  const busy = BUSY_STATES.includes(sState) || playPending || stopPending || checkPending;
+  const sessionBusy = BUSY_STATES.includes(sState) || playPending || stopPending || checkPending;
+  const busy = sessionBusy || modsSaving;
   const liveProfile = sState === "running" ? session.profile : null;
 
   // Alarm status after the game process exits (a failed login is counted when the game closes): once, when neither the game process nor a
@@ -5603,7 +5776,8 @@ export default function App() {
   const onAdminRefused = useCallback(() => { if (sel) setAdminRefused(m => ({ ...m, [sel.name]: true })); setMainTab("run"); }, [sel]);
 
   const onPlay = async (noticeSeen = false) => {
-    if (!sel || primary.disabled) return;
+    if (!sel || primary.disabled || modsSaving) return;
+    if (mainTab === "mods") setMainTab("run");
     // A server's experimental mods need a one-time «Понятно» (docs/mods/SERVER-MODS-S1.md 6, owner decision Q2).
     if (sel.remote && backend.serverModsNotice && !noticeSeen) {
       const notice = await backend.serverModsNotice(sel.name).catch(() => null);
@@ -5666,6 +5840,7 @@ export default function App() {
 
   const onCheck = async () => {
     if (!sel || busy) return;
+    if (mainTab === "mods") setMainTab("run");
     setCheckPending(true);
     setChecksOpenUser(true);
     try {
@@ -5748,7 +5923,7 @@ export default function App() {
       setWizardPrefill({ address: v.server.address, pin: v.server.pin });
       setWizard(true);
     } else if (v.server?.knownProfile) toast.success(tr("Настройка завершена · профиль «{0}» готов к игре", v.server.knownProfile));
-    else if (v.server) toast.success(tr("Настройка завершена. Аккаунт на сервере {0} — кнопка «Регистрация на сервере».", v.server.host));
+    else if (v.server) toast.success(tr("Настройка завершена. Чтобы завести аккаунт на сервере {0}, нажмите «Создать пилота».", v.server.host));
     else toast.success(tr("Настройка завершена"));
   };
 
@@ -5899,7 +6074,7 @@ export default function App() {
 
             <div className="actions">
               <button className={`btn primary go${primary.kind === "stop" || primary.kind === "stopping" ? " stop" : ""}${primary.kind === "starting" || primary.kind === "stopping" ? " busy" : ""}`}
-                disabled={primary.disabled} onClick={onPrimary} aria-live="polite">
+                disabled={primary.disabled || modsSaving} onClick={onPrimary} aria-live="polite">
                 {primary.kind === "starting" || primary.kind === "stopping" ? <span className="spin lg" />
                   : primary.kind === "stop" ? <StopGlyph size={16} /> : <PlayGlyph size={18} />}
                 {primary.label}
@@ -5911,10 +6086,6 @@ export default function App() {
                 {checkingNow ? <span className="spin" /> : <Icon name="check" size={16} stroke={2.2} />}
                 {checkingNow ? tr("Проверка…") : tr("Проверить")}
               </button>
-              {sel.modsAvailable && (
-                <button className="btn secondary lg" disabled={busy || gameRunning} onClick={() => setModsOpen(true)}
-                  title={gameRunning ? tr("Моды меняются, только когда игра закрыта") : busy ? tr("Дождитесь конца проверки или запуска") : undefined}>{tr("Моды")}</button>
-              )}
               <button type="button" className="btn secondary lg prefs-open" aria-haspopup="dialog" onClick={() => setPreferences(true)}>
                 <Icon name="settings" size={17} />{tr("Настройки")}
               </button>
@@ -5928,16 +6099,23 @@ export default function App() {
               )}
             </div>
 
-            {(adminVisible||selRemote&&selKey) && (
-              <div className="main-tabs gd-tabs">
-                {adminVisible&&<Segmented className="sm" label={tr("Раздел")} value={showAdmin ? "admin" : "run"} onChange={v => setMainTab(v as "run" | "admin")}
-                  options={[{ value: "run", label: tr("Запуск") }, { value: "admin", label: tr("Сервер") }]} />}
-                {selRemote&&selKey&&<button type="button" className="btn secondary gd-open" disabled={busy}
-                  onClick={()=>setAtlasProfile(pilotCacheKey)}>✦ {uiLanguage()==="ru"?"Галактика":"Galaxy"}</button>}
-              </div>
-            )}
+            <div className="main-tabs gd-tabs">
+              <Segmented<typeof mainTab> className="sm" label={tr("Раздел")} value={mainTab === "admin" && !showAdmin ? "run" : mainTab}
+                onChange={value => { if (!modsSaving) setMainTab(value); }}
+                options={[{ value: "run", label: tr("Запуск") }, ...(adminVisible ? [{ value: "admin" as const, label: tr("Сервер") }] : []),
+                  { value: "mods", label: tr("Моды") }]} />
+              {selRemote && selKey && <button type="button" className="btn secondary gd-open" disabled={busy}
+                onClick={()=>setAtlasProfile(pilotCacheKey)}>✦ {uiLanguage()==="ru"?"Галактика":"Galaxy"}</button>}
+            </div>
 
-            {showAdmin ? (
+            {mainTab === "mods" ? (
+              <div className="content mods-content">
+                {loadBanner}
+                <ProfileMods key={pilotCacheKey} name={sel.name} onWriting={setModsSaving}
+                  locked={gameRunning || sState === "running" ? tr("Моды меняются, только когда игра закрыта")
+                    : sessionBusy ? tr("Дождитесь конца проверки или запуска") : null} />
+              </div>
+            ) : showAdmin ? (
               <div className="content admin-content">
                 {loadBanner}
                 <ServerTab key={sel.name} sel={sel} password={typedFor(sel.name)} frozen={frozen} onRefused={onAdminRefused} />
@@ -5981,11 +6159,11 @@ export default function App() {
             <div className="main-empty">
               <div className="empty-card">
                 <h2>{tr("Профилей пока нет")}</h2>
-                <p>{tr("Новый игрок — зарегистрируйтесь на сервере, лаунчер сам создаст профиль. Уже есть аккаунт — добавьте профиль вручную.")}</p>
+                <p>{tr("Создайте пилота для новой игры или добавьте профиль для существующего аккаунта.")}</p>
                 <div className="empty-acts">
                   <button className="btn primary lg" onClick={() => void openSetup()}><Icon name="shield" size={17} />{tr("Настройка")}</button>
-                  <button className="btn secondary lg" onClick={() => setWizard(true)}><Icon name="userPlus" size={17} />{tr("Регистрация на сервере")}</button>
-                  <button className="btn secondary lg" onClick={() => setEditor("new")}><Icon name="plus" size={16} stroke={2.2} />{tr("Новый профиль")}</button>
+                  <button className="btn secondary lg" onClick={() => setWizard(true)}><Icon name="userPlus" size={17} />{tr("Создать пилота")}</button>
+                  <button className="btn secondary lg" onClick={() => setEditor("new")}><Icon name="plus" size={16} stroke={2.2} />{tr("Добавить профиль")}</button>
                 </div>
               </div>
             </div>
@@ -6005,7 +6183,6 @@ export default function App() {
           onSave={onSaveProfile} onCancel={() => setEditor(null)}
           showErrors={DEMO_UI.scenario === "new"} />
       )}
-      {modsOpen && sel?.modsAvailable && <ModsWindow key={sel.name} name={sel.name} close={()=>setModsOpen(false)} />}
       {crashReport && <CrashReportDialog onClose={() => setCrashReport(false)} />}
       {modsNotice && (
         <ConfirmDialog title={tr("Экспериментальные моды сервера")} icon="alert" confirmLabel={tr("Понятно")}
@@ -6032,7 +6209,7 @@ export default function App() {
           onConfirm={onForget} onCancel={() => setConfirm(null)} />
       )}
       {preferences && sel && (
-        <LaunchSettings sel={sel} terminal={terminal} locked={busy} uiLanguage={uiSetting} updates={backend.checkUpdate ? updates : undefined}
+        <LaunchSettings sel={sel} terminal={terminal} locked={busy || gameRunning} uiLanguage={uiSetting} updates={backend.checkUpdate ? updates : undefined} backend={backend}
           onUiLanguage={l => void onUiLanguage(l)} onLanguage={l => void onLanguage(l)} onClose={() => { void terminal.flush(); setPreferences(false); }}
           onEdit={() => { void terminal.flush(); setPreferences(false); setEditor("edit"); }} />
       )}
@@ -6058,7 +6235,11 @@ export default function App() {
         <AlarmDialogView state={alarmDialog} block={alarmCtx?.block ?? null} onConfirm={() => void onAlarmConfirm()} onClose={onAlarmClose} />
       )}
       {wizard && (
-        <RegisterWizard template={sel} prefill={wizardPrefill} forced={DEMO_UI.wizard} frozen={frozen} onClose={onRegistered} />
+        <RegisterWizard template={sel} prefill={wizardPrefill} forced={DEMO_UI.wizard} frozen={frozen} onClose={onRegistered}
+          openRegistration={sel && sel.serverKey && adminVisible ? () => backend.admin({
+            name: sel.name, serverKey: sel.serverKey, password: typedFor(sel.name) || null,
+            operation: "registration", arguments: { accepting: true },
+          }) : undefined} />
       )}
       {setupView && !wizard && (
         <SetupWizard key="setup" initial={setupView} onClose={() => setSetupView(null)} onDone={onSetupDone} />

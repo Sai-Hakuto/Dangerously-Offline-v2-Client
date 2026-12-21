@@ -18,6 +18,13 @@ export interface UpdateView {
 
 export interface UpdateInstallReply { started: boolean; message: string }
 
+/** The native host selects Setup. Never close the launcher on a refusal or transport error. */
+export async function openUninstallDialog(open: () => Promise<UpdateInstallReply>, close: () => Promise<void>) {
+  const reply = await open();
+  if (reply.started !== true) throw new Error(reply.message);
+  await close();
+}
+
 /** The background download is working: the window polls GET /api/update every second. */
 export function updatePolling(view: UpdateView | null): boolean {
   return !!view && (view.phase === "downloading" || view.phase === "verifying" || view.phase === "extracting");

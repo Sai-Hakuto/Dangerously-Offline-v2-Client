@@ -29,9 +29,11 @@ internal sealed class LauncherMods
     public string? Python { get; }
 
     /// <param name="pathVariable">The PATH searched for py.exe (default: this process's PATH).</param>
-    public LauncherMods(string packageDirectory, string? managerRoot = null, ModBridgeRunner? runner = null, string? pathVariable = null)
+    public LauncherMods(string packageDirectory, string? managerRoot = null, ModBridgeRunner? runner = null, string? pathVariable = null,
+        ModBridgeRunner? playerRunner = null)
     {
         this.packageDirectory = packageDirectory;
+        Player = new PlayerMods(packageDirectory, playerRunner);
         this.managerRoot = managerRoot ?? LocalManagerRoot(packageDirectory) ?? DefaultManagerRoot;
         script = Path.Combine(packageDirectory, "mods", "testing_tools", "mod-manager", "launcher_bridge.py");
         Python = ResolvePython(pathVariable ?? Environment.GetEnvironmentVariable("PATH"),
@@ -42,6 +44,7 @@ internal sealed class LauncherMods
     /// <summary>This PC's mod manager root: <c>managerRoot</c> of <c>mods/local.json</c> (the one-time setup of a PC whose drives differ,
     /// docs/mods/SERVER-MODS-S1.md 8), else <see cref="DefaultManagerRoot"/>. The bridge reads the same file.</summary>
     public string ManagerRoot => managerRoot;
+    public PlayerMods Player { get; }
 
     internal static string? LocalManagerRoot(string packageDirectory)
     {
@@ -55,7 +58,7 @@ internal sealed class LauncherMods
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 
-    /// <summary>The P1 TEST pairing exists in developer builds only: a release launcher never offers per-profile mods, whatever the
+    /// <summary>The P1 TEST pairing exists in developer builds only: a release launcher never offers P1, whatever the
     /// package holds (a stray <c>mods/p1-enabled</c> marker included).</summary>
     public bool Available(LaunchProfile profile) => false;
 
@@ -155,11 +158,19 @@ internal sealed class LauncherMods
             StandardErrorEncoding = Encoding.UTF8
         };
         foreach (var arg in new[] { "-3", "-B", "-X", "utf8", script }) start.ArgumentList.Add(arg);
+        return await RunBridge(start, request, cancellation);
+    }
+
+    internal static async Task<JsonNode> RunBridge(ProcessStartInfo start, JsonObject request, CancellationToken cancellation)
+    {
         cancellation.ThrowIfCancellationRequested();
         using var process = Process.Start(start) ?? throw new IOException("Could not start the mod manager.");
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();
-        await process.StandardInput.WriteAsync(request.ToJsonString());
+        // Stream UTF-8 directly. A large .edomod must not allocate a second UTF-16 copy or escape Base64 '+'.
+        await JsonSerializer.SerializeAsync(process.StandardInput.BaseStream, request, new JsonSerializerOptions {
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
         process.StandardInput.Close();
         // Finish any atomic resource switch before releasing the host's launch/selection gate.
         await process.WaitForExitAsync();

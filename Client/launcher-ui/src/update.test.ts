@@ -1,7 +1,20 @@
 // Run: node --test src/update.test.ts (Node 22.18+/24: type stripping). The update banner and Settings section render from these functions.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { updateBanner, updateNotes, updatePolling, updateProgress, updateSize, type UpdateOffer, type UpdateView } from "./update.ts";
+import { openUninstallDialog, updateBanner, updateNotes, updatePolling, updateProgress, updateSize, type UpdateOffer, type UpdateView } from "./update.ts";
+
+test("uninstall closes only after a successful Setup handoff", async () => {
+  const calls: string[] = [];
+  const close = async () => { calls.push("close"); };
+  await assert.rejects(openUninstallDialog(async () => ({ started: false, message: "busy" }), close), /busy/);
+  await assert.rejects(openUninstallDialog(async () => { throw new Error("host unavailable"); }, close), /host unavailable/);
+  assert.equal(calls.length, 0);
+  await openUninstallDialog(async () => {
+    calls.push("open");
+    return { started: true, message: "ok" };
+  }, close);
+  assert.deepEqual(calls, ["open", "close"]);
+});
 
 const offer = (over: Partial<UpdateOffer> = {}): UpdateOffer => ({
   label: "alpha-22222222", commit: "2".repeat(40), releaseUtc: "2026-12-10T10:00:00+00:00", publishedUtc: "2026-12-10T12:00:00+00:00",

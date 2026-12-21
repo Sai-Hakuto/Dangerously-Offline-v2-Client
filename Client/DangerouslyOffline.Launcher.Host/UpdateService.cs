@@ -135,9 +135,9 @@ public sealed class UpdateService
         lock (sync) { previous = phase; phase = "checking"; if (manual) error = null; }
         try
         {
-            var found = new List<(UpdateFeed Feed, byte[] Bytes, byte[] Signature, Uri Base)>();
+            var found = new List<(UpdateFeed Feed, byte[] Bytes, byte[] Signature, Uri? Base)>();
             var problems = new List<string>();
-            var unpublished = 0;
+            var rejected = false;
             using var client = new HttpClient(http, false) { Timeout = Timeout.InfiniteTimeSpan };
             foreach (var feedBase in config.Feeds)
             {
@@ -148,9 +148,31 @@ public sealed class UpdateService
                     var signature = await ReadBoundedAsync(client, new Uri(folder, UpdateFeed.SignatureFile), UpdateFeed.MaxSignatureBytes, cancellation);
                     found.Add((UpdateFeed.Verify(bytes, signature, config), bytes, signature, feedBase));
                 }
-                catch (NotPublishedException) { unpublished++; }
-                catch (Exception e) when (e is HttpRequestException or IOException or UpdateRejectedException or TaskCanceledException && !cancellation.IsCancellationRequested)
+                catch (NotPublishedException) { }
+                catch (UpdateRejectedException e) { rejected = true; problems.Add(feedBase.Host + ": " + e.Message); }
+                catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException && !cancellation.IsCancellationRequested)
                 { problems.Add(feedBase.Host + ": " + e.Message); }
+            }
+            // Use GitHub only when the configured sites are unavailable or unpublished. A rejected feed is a hard failure.
+            if (config.Channel == "alpha" && found.Count == 0 && !rejected)
+            {
+                try
+                {
+                    var label = await LatestGitHubLabelAsync(client, cancellation);
+                    var bytes = await ReadBoundedAsync(client, UpdateFeed.GitHubReleaseUrl(label, UpdateFeed.FeedFile), UpdateFeed.MaximumFeedBytes, cancellation, releaseAsset: true);
+                    var signature = await ReadBoundedAsync(client, UpdateFeed.GitHubReleaseUrl(label, UpdateFeed.SignatureFile), UpdateFeed.MaxSignatureBytes, cancellation, releaseAsset: true);
+                    var feed = UpdateFeed.Verify(bytes, signature, config);
+                    if (feed.Label != label || label != "alpha-" + feed.Commit[..8])
+                        throw new UpdateRejectedException("label", UiText.Tr("Обновление не соответствует тегу GitHub.", "The update does not match the GitHub tag."));
+                    found.Add((feed, bytes, signature, null)); // GitHub is never a base for relative package URLs.
+                }
+                catch (NotPublishedException) { }
+                catch (UpdateRejectedException e) { problems.Add(UpdateFeed.GitHubHost + ": " + e.Message); }
+                // Transport errors can include a signed CDN query. Keep only the status or a fixed diagnostic.
+                catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException && !cancellation.IsCancellationRequested)
+                {
+                    problems.Add(UpdateFeed.GitHubHost + ": " + GitHubNetworkProblem(e));
+                }
             }
             lock (sync)
             {
@@ -169,7 +191,7 @@ public sealed class UpdateService
                     }
                     else { offer = null; servedBy = null; offerFeed = offerSignature = null; bundleTop = null; phase = "upToDate"; error = null; }
                 }
-                else if (unpublished == config.Feeds.Count)
+                else if (problems.Count == 0)
                 {
                     // HTTP 404 on every feed = the channel publishes no update (ALPHA-UPDATE-HOST.md): "up to date", silent even when manual.
                     offer = null; servedBy = null; offerFeed = offerSignature = null; bundleTop = null; phase = "upToDate"; error = null;
@@ -192,14 +214,43 @@ public sealed class UpdateService
         }
     }
 
-    /// <summary>GET with no redirects (the handler refuses them), a 200 only, and a hard size cap while reading.</summary>
-    internal static async Task<byte[]> ReadBoundedAsync(HttpClient client, Uri uri, int cap, CancellationToken cancellation)
+    private static bool IsRedirect(HttpResponseMessage response) => (int)response.StatusCode is 301 or 302 or 303 or 307 or 308;
+
+    private static string GitHubNetworkProblem(Exception e) => e is HttpRequestException { StatusCode: { } status } ? $"HTTP {(int)status}"
+        : e is OperationCanceledException ? UiText.Tr("время ожидания истекло", "request timed out") : UiText.Tr("ошибка сети", "network error");
+
+    private static async Task<string> LatestGitHubLabelAsync(HttpClient client, CancellationToken cancellation)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         timeout.CancelAfter(FeedTimeout);
-        using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-        if (response.StatusCode == HttpStatusCode.NotFound && uri.AbsolutePath.EndsWith("/" + UpdateFeed.FeedFile, StringComparison.Ordinal)) throw new NotPublishedException();
-        if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException(UiText.Tr("сервер ответил {0}", "the server replied {0}", (int)response.StatusCode));
+        using var response = await client.GetAsync(UpdateFeed.GitHubLatestFeed, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+        if (response.StatusCode == HttpStatusCode.NotFound) throw new NotPublishedException();
+        if (!IsRedirect(response) || UpdateFeed.GitHubFeedLabel(response.Headers.Location) is not { } label)
+            throw new UpdateRejectedException("url", UiText.Tr("Не удалось подтвердить адрес релиза GitHub.", "Could not verify the GitHub release URL."));
+        return label;
+    }
+
+    /// <summary>GET with a hard size cap and a 200 only. Only a pinned release asset may redirect once to its repository's CDN.</summary>
+    private static async Task<byte[]> ReadBoundedAsync(HttpClient client, Uri uri, int cap, CancellationToken cancellation, bool releaseAsset = false)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        timeout.CancelAfter(FeedTimeout);
+        using var first = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+        Uri? cdn = null;
+        if (IsRedirect(first))
+        {
+            if (!releaseAsset || first.Headers.Location is not { } location || !UpdateFeed.IsGitHubCdnRedirect(location))
+                throw new UpdateRejectedException("url", UiText.Tr("перенаправление отклонено", "redirect refused"));
+            cdn = location;
+        }
+        using var redirected = cdn is null ? null : await client.GetAsync(cdn, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+        var response = redirected ?? first;
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            if (uri.AbsolutePath.EndsWith("/" + UpdateFeed.FeedFile, StringComparison.Ordinal)) throw new NotPublishedException();
+            throw new UpdateRejectedException("signature", UiText.Tr("Подпись обновления отсутствует.", "The update signature is missing."));
+        }
+        if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException(UiText.Tr("сервер ответил {0}", "the server replied {0}", (int)response.StatusCode), null, response.StatusCode);
         if (response.Content.Headers.ContentLength > cap) throw new UpdateRejectedException("size", UiText.Tr("Файл обновления слишком большой.", "The update file is too large."));
         await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
         var buffer = new byte[cap + 1]; var length = 0;
@@ -289,15 +340,16 @@ public sealed class UpdateService
                 if (!HashMatches(part, package))
                 {
                     File.Delete(part);
-                    throw new IOException(UiText.Tr("SHA-256 пакета не совпадает", "the package SHA-256 does not match"));
+                    problems.Add(url.Host + ": " + UiText.Tr("SHA-256 пакета не совпадает", "the package SHA-256 does not match"));
+                    continue;
                 }
                 File.Move(part, final, true);
                 return final;
             }
             // Per source: a failure tries the next url (the message names only the host: a signed CDN query is never logged). A full
             // disk stops the whole operation.
-            catch (Exception e) when (e is HttpRequestException or IOException or TaskCanceledException && !IsDiskFull(e))
-            { problems.Add(url.Host + ": " + e.Message); }
+            catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException && !IsDiskFull(e))
+            { problems.Add(url.Host + ": " + (feed.IsGitHubPackageUrl(url) ? GitHubNetworkProblem(e) : e.Message)); }
         }
         throw new IOException(UiText.Tr("Пакет не скачан ни с одного адреса: {0}", "The package could not be downloaded from any address: {0}", string.Join("; ", problems)));
     }
@@ -306,7 +358,7 @@ public sealed class UpdateService
 
     /// <summary>One source: GET (with Range when a .part exists). Append only for a 206 whose Content-Range starts at the requested offset;
     /// a 200 restarts from zero; anything else fails this source. A GitHub release url may follow exactly one redirect, to the release CDN
-    /// of the approved repository (<see cref="UpdateFeed.IsGitHubCdnRedirect"/>); every other redirect is refused. The CDN url is used for
+    /// of its own repository (<see cref="UpdateFeed.IsGitHubPackageRedirect"/>); every other redirect is refused. The CDN url is used for
     /// this request only: never stored, never logged. No credentials exist to forward (no cookies, no auth header, a fresh request).</summary>
     private async Task FetchAsync(HttpClient client, Uri url, string part, UpdateFeed feed)
     {
@@ -323,14 +375,11 @@ public sealed class UpdateService
             using var request = new HttpRequestMessage(HttpMethod.Get, target);
             if (have > 0) request.Headers.Range = new RangeHeaderValue(have, null);
             response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stall.Token);
-            if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308)) break;
+            if (!IsRedirect(response)) break;
             var location = response.Headers.Location;
             response.Dispose();
-            if (redirects > 0 || !feed.IsGitHubPackageUrl(url) || location is null)
+            if (redirects > 0 || location is null || !feed.IsGitHubPackageRedirect(url, location))
                 throw new HttpRequestException(UiText.Tr("перенаправление отклонено", "redirect refused"));
-            if (!location.IsAbsoluteUri) location = new Uri(target, location);
-            if (!UpdateFeed.IsGitHubCdnRedirect(location))
-                throw new HttpRequestException(UiText.Tr("перенаправление на неразрешённый адрес ({0}) отклонено", "redirect to an unapproved address ({0}) refused", location.Host));
             target = location;
         }
         using (response)
@@ -338,7 +387,7 @@ public sealed class UpdateService
             FileMode mode;
             if (have > 0 && response.StatusCode == HttpStatusCode.PartialContent && response.Content.Headers.ContentRange is { From: { } from } && from == have) mode = FileMode.Append;
             else if (response.StatusCode == HttpStatusCode.OK) { mode = FileMode.Create; have = 0; lock (sync) received = 0; }
-            else throw new HttpRequestException(UiText.Tr("сервер ответил {0}", "the server replied {0}", (int)response.StatusCode));
+            else throw new HttpRequestException(UiText.Tr("сервер ответил {0}", "the server replied {0}", (int)response.StatusCode), null, response.StatusCode);
             await using var input = await response.Content.ReadAsStreamAsync(stall.Token);
             await using (var output = new FileStream(part, mode, FileAccess.Write, FileShare.None, 1 << 16))
             {

@@ -23,13 +23,21 @@ public sealed partial class LauncherHost
         return view;
     }
 
-    public UpdateView DownloadUpdate() => Updates.StartDownload();
+    public UpdateView DownloadUpdate()
+    {
+        lock (setupHandoff) { RequireLauncher(); return Updates.StartDownload(); }
+    }
 
     /// <summary>
     /// Starts the downloaded bundle's EDO-Setup.exe. Refused while this launcher checks, starts or runs a game, and while any game runs on
     /// this computer: EDO Setup replaces the client the game runs from. The window closes the launcher after a started reply.
     /// </summary>
     public UpdateInstallReply InstallUpdate()
+    {
+        lock (setupHandoff) { RequireLauncher(); return StartUpdate(); }
+    }
+
+    private UpdateInstallReply StartUpdate()
     {
         lock (sync) { if (Busy) throw new HostBusyException(UiText.Tr("Сначала остановите игру или проверку: установщик обновит файлы, из которых она запущена.", "Stop the game or the check first: the installer updates the files it runs from.")); }
         if (GameProbe.AnyGameRunning())

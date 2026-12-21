@@ -252,7 +252,7 @@ public sealed class CrashScrubber
         text = CommanderValue.Replace(text, "$1$2" + Commander);
         text = CmdrName.Replace(text, "$1 " + Commander);
         if (ships is not null) text = ships.Replace(text, Ship);
-        // The computer name first: it often contains the user name ("SAI-DESKTOP").
+        // The computer name can contain the user name ("PILOT-DESKTOP").
         if (computer is not null) text = computer.Replace(text, Computer);
         if (user is not null) text = user.Replace(text, User);
         return text;

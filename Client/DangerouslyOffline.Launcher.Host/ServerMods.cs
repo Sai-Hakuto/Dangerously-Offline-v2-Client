@@ -9,7 +9,7 @@ namespace DangerouslyOffline.Launcher.Host;
 
 /// <summary>What Play-time server mod preparation decided (docs/mods/SERVER-MODS-S1.md 6). <see cref="Active"/> false: the server has no mod set,
 /// the launch runs exactly as before (the P1 path included). Active: start <see cref="Game"/> (the play copy) and send <see cref="SetId"/>.</summary>
-internal sealed record ServerModsPlay(bool Active, string? Game, string? SetId, int Patched)
+internal sealed record ServerModsPlay(bool Active, string? Game, string? SetId, int Patched, bool LayoutOnly = false)
 {
     public static readonly ServerModsPlay None = new(false, null, null, 0);
 
@@ -105,7 +105,7 @@ internal sealed class ServerMods(LauncherMods bridge, IRemoteServer server, Time
             "Системы галактики не совпадают с этим сервером. Запустите EDO Setup ещё раз (восстановление).",
             "Galaxy systems do not match this server. Run EDO Setup (Repair)."));
         await VerifyGameAsync(exe,cancellation);
-        return new(true,exe,id,0);
+        return new(true,exe,id,0,LayoutOnly:true);
     }
     public const int MaxPackages = 32;
     public const long MaxSetBytes = 256L * 1024 * 1024;

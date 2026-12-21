@@ -121,7 +121,7 @@ public sealed record UpdateConfig(string Channel, string Commit, DateTimeOffset 
 
 public sealed record UpdateNotes(string? Ru, string? En);
 
-public sealed record UpdatePackage(string File, long Size, string Sha256, IReadOnlyList<string> Urls);
+public sealed record UpdatePackage(string File, long Size, string Sha256, IReadOnlyList<string> Urls, Uri? GitHubDataUrl = null);
 
 /// <summary>
 /// One verified feed (<c>update.json</c>, format <see cref="Format"/>). Only <see cref="Verify"/> makes one: the signature over the exact
@@ -185,7 +185,16 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
                 CheckUrl(text, config, label, file);
                 urls.Add(text);
             }
-            return new(channel, label, commit, release, published, minimum, notes, new(file, size, sha, urls));
+            // Older launchers validate every entry in urls and ignore this optional, signed field.
+            Uri? dataUrl = null;
+            if (p.TryGetProperty("githubDataUrl", out var data))
+            {
+                var expected = $"https://{GitHubHost}/{GitHubDataRepository}/releases/download/{label}/{file}";
+                if (channel != "alpha" || label != "alpha-" + commit[..8] || data.ValueKind != JsonValueKind.String || data.GetString() != expected)
+                    throw Bad("url", UiText.Tr("Неверный адрес пакета GitHub Data.", "Invalid GitHub Data package URL."));
+                dataUrl = new Uri(expected);
+            }
+            return new(channel, label, commit, release, published, minimum, notes, new(file, size, sha, urls, dataUrl));
         }
     }
 
@@ -195,12 +204,13 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
     /// <summary>False when the feed says this launcher is too old to install it itself (the player installs it by hand).</summary>
     public bool LauncherSupported(UpdateConfig config) => MinLauncherReleaseUtc is not { } minimum || config.ReleaseUtc >= minimum;
 
-    /// <summary>The download candidates in order: each package url, a relative one under the channel folder of the feed base that served
+    /// <summary>The download candidates in order: optional GitHub Data first, then each package url, a relative one under the channel folder of the feed base that served
     /// the feed first, then of every other configured base. Absolute urls were checked by <see cref="Verify"/>.</summary>
     public IReadOnlyList<Uri> PackageUrls(UpdateConfig config, Uri? servedBy)
     {
         var bases = config.Feeds.OrderBy(f => servedBy is not null && f == servedBy ? 0 : 1).ToList();
         var list = new List<Uri>();
+        if (Package.GitHubDataUrl is { } dataUrl) list.Add(dataUrl);
         foreach (var text in Package.Urls)
         {
             if (Uri.TryCreate(text, UriKind.Absolute, out var absolute)) { if (!list.Contains(absolute)) list.Add(absolute); continue; }
@@ -226,28 +236,47 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
         return false;
     }
 
-    // The owner-approved package host besides the feed hosts (docs/release/ALPHA-UPDATE-HOST.md): GitHub releases of exactly this
-    // repository, tag = the feed label, asset = package.file; the download may follow ONE redirect to the release CDN of that repository.
+    // Client serves metadata and legacy packages. Data serves the standalone ZIP. CDN paths are bound to each repository.
     public const string GitHubHost = "github.com", GitHubRepository = "Sai-Hakuto/Dangerously-Offline-v2-Client";
     public const string GitHubCdnHost = "release-assets.githubusercontent.com", GitHubCdnPrefix = "/github-production-release-asset/1504710509/";
+    private const string GitHubDataRepository = "Sai-Hakuto/Dangerously-Offline-v2-Data", GitHubDataCdnPrefix = "/github-production-release-asset/1504710549/";
+    public static readonly Uri GitHubLatestFeed = new($"https://{GitHubHost}/{GitHubRepository}/releases/latest/download/{FeedFile}");
 
-    /// <summary>The GitHub release url of a package: <c>https://github.com/&lt;repo&gt;/releases/download/&lt;label&gt;/&lt;file&gt;</c>.</summary>
+    /// <summary>The GitHub release url of an asset: <c>https://github.com/&lt;repo&gt;/releases/download/&lt;label&gt;/&lt;file&gt;</c>.</summary>
     public static Uri GitHubReleaseUrl(string label, string file) => new($"https://{GitHubHost}/{GitHubRepository}/releases/download/{label}/{file}");
 
+    /// <summary>Accept only the canonical tagged update.json URL. Both assets are requested by this tag, never by "latest" again.</summary>
+    public static string? GitHubFeedLabel(Uri? location)
+    {
+        if (location is not { IsAbsoluteUri: true } || location.Segments is not [.., var tag, FeedFile]) return null;
+        var label = tag.TrimEnd('/');
+        return Regex.IsMatch(label, @"\Aalpha-[0-9a-f]{8}\z", RegexOptions.CultureInvariant)
+            && location.OriginalString == GitHubReleaseUrl(label, FeedFile).AbsoluteUri ? label : null;
+    }
+
     /// <summary>True only for the exact GitHub release url of this feed's package (repository, tag and file name compared ordinally).</summary>
-    public bool IsGitHubPackageUrl(Uri uri) => IsGitHubPackageUrl(uri, Label, Package.File);
+    public bool IsGitHubPackageUrl(Uri uri) => GitHubPackageCdnPrefix(uri) is not null;
+
+    private string? GitHubPackageCdnPrefix(Uri uri)
+        => Package.GitHubDataUrl?.OriginalString == uri.OriginalString ? GitHubDataCdnPrefix
+            : IsGitHubPackageUrl(uri, Label, Package.File) ? GitHubCdnPrefix : null;
+
+    public bool IsGitHubPackageRedirect(Uri source, Uri location)
+        => GitHubPackageCdnPrefix(source) is { } prefix && IsGitHubCdnRedirect(location, prefix);
 
     private static bool IsGitHubPackageUrl(Uri uri, string label, string file)
         => uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttps && string.Equals(uri.Host, GitHubHost, StringComparison.OrdinalIgnoreCase) && uri.IsDefaultPort
            && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0
            && string.Equals(uri.AbsolutePath, GitHubReleaseUrl(label, file).AbsolutePath, StringComparison.Ordinal);
 
-    /// <summary>The one redirect a GitHub package url may take: https to the release CDN of the approved repository (a signed query is
+    /// <summary>The one redirect a tagged GitHub asset url may take: https to the release CDN of the approved repository (a signed query is
     /// allowed; it is never logged or stored).</summary>
-    public static bool IsGitHubCdnRedirect(Uri location)
+    public static bool IsGitHubCdnRedirect(Uri location) => IsGitHubCdnRedirect(location, GitHubCdnPrefix);
+
+    private static bool IsGitHubCdnRedirect(Uri location, string prefix)
         => location.IsAbsoluteUri && location.Scheme == Uri.UriSchemeHttps && string.Equals(location.Host, GitHubCdnHost, StringComparison.OrdinalIgnoreCase)
            && location.IsDefaultPort && location.UserInfo.Length == 0 && location.Fragment.Length == 0
-           && location.AbsolutePath.StartsWith(GitHubCdnPrefix, StringComparison.Ordinal) && location.AbsolutePath.Length > GitHubCdnPrefix.Length
+           && location.AbsolutePath.StartsWith(prefix, StringComparison.Ordinal) && location.AbsolutePath.Length > prefix.Length
            && !location.AbsolutePath.Contains("/../", StringComparison.Ordinal);
 
     private static void CheckUrl(string text, UpdateConfig config, string label, string file)

@@ -1,0 +1,51 @@
+/* The Galaxy Director is also bundled as a standalone report, without index.css. */
+button.dropdown, .gd button.dropdown {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 0; padding-inline: 12px; text-align: left; cursor: pointer;
+}
+button.dropdown { --dropdown-accent: var(--accent); }
+button.dropdown:disabled { opacity: .55; cursor: default; }
+.dropdown-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropdown svg, .dropdown-menu svg { flex: none; }
+.dropdown svg {
+  color: var(--secondary); transition: color var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.dropdown:hover:enabled svg, .dropdown[aria-expanded=true] svg { color: var(--dropdown-accent); }
+.dropdown[aria-expanded=true] svg { transform: rotate(180deg); }
+.dropdown[aria-expanded=true] { box-shadow: inset 0 0 0 1.5px var(--dropdown-accent); }
+button.dropdown:focus-visible { outline: 2px solid var(--dropdown-accent); outline-offset: 2px; box-shadow: none; }
+.gd button.dropdown { --dropdown-accent: var(--gd-hud-b); padding-inline: 10px; }
+.gd button.dropdown[aria-expanded=true] {
+  background: var(--gd-hud-soft); border-color: var(--gd-hud); box-shadow: none;
+}
+.gd #gd-projection { flex-shrink: 0; }
+@media (max-width: 1100px) {
+  .gd nav button.dropdown, .gd nav .gd-search input { font-size: 12px; padding-inline: 6px; gap: 5px; }
+}
+
+.dropdown-menu {
+  --dropdown-accent: var(--accent);
+  --dropdown-soft: var(--accent-soft);
+  position: fixed; z-index: 45; box-sizing: border-box; width: max-content; padding: 5px;
+  background: var(--surface-solid); color: var(--text); border: 1px solid var(--stroke);
+  border-radius: var(--r-btn); box-shadow: var(--float-shadow);
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding: 5px;
+  font: 400 var(--fs-label)/1.35 var(--font); text-align: left; user-select: none;
+}
+.gd .dropdown-menu {
+  --dropdown-accent: var(--gd-hud-b);
+  --dropdown-soft: var(--gd-hud-soft);
+  border-color: var(--gd-hud-line);
+}
+.dropdown-menu [role=option] {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  min-height: 34px; border-radius: var(--r-sm); padding: 7px 10px; cursor: pointer;
+  overflow-wrap: anywhere; transition: background var(--t) var(--ease);
+}
+.dropdown-menu [aria-selected=true] { color: var(--dropdown-accent); font-weight: 600; }
+.dropdown-menu .active { background: var(--dropdown-soft); }
+.dropdown-menu [role=option]:hover { background: var(--hover); }
+.dropdown-menu [role=option].active:hover { background: var(--dropdown-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .dropdown svg, .dropdown-menu [role=option] { transition: none; }
+}

@@ -97,6 +97,12 @@ public static class HostApi
         });
         app.MapPost("/api/update/download", () => Ok(host.DownloadUpdate()));
         app.MapPost("/api/update/install", () => Ok(host.InstallUpdate()));
+        app.MapPost("/api/setup/uninstall", (HttpRequest request) =>
+        {
+            if (request.QueryString.HasValue || request.ContentLength is > 0 || request.Headers.ContainsKey("Transfer-Encoding"))
+                throw new ArgumentException("Uninstall does not accept parameters.");
+            return Ok(host.OpenUninstall());
+        });
         app.MapGet("/api/profiles/{name}/mods",async (string name,CancellationToken ct) =>
             Ok(await host.ManageMods(name,new JsonObject { ["action"]="list" },ct)));
         app.MapPut("/api/profiles/{name}/mods",async (string name,HttpRequest request,CancellationToken ct) => {
@@ -106,11 +112,19 @@ public static class HostApi
             return Ok(await host.ManageMods(name,new JsonObject { ["action"]="toggle",["id"]=Required(form,"id"),
                 ["version"]=Required(form,"version"),["enabled"]=enabled },ct));
         });
+        app.MapDelete("/api/profiles/{name}/mods",async (string name,HttpRequest request,CancellationToken ct) => {
+            var form=await Body(request);
+            return Ok(await host.ManageMods(name,new JsonObject { ["action"]="delete", ["id"]=Required(form,"id"),
+                ["version"]=Required(form,"version") },ct));
+        });
         app.MapPost("/api/profiles/{name}/mods",async (string name,HttpRequest request,CancellationToken ct) => {
+            if(request.HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)
+                limit.MaxRequestBodySize = PlayerMods.MaxBytes;
             using var bytes=new MemoryStream();
             await request.Body.CopyToAsync(bytes,ct);
-            if(bytes.Length is 0 or > 262144) throw new InvalidDataException("Invalid .edomod file size.");
-            return Ok(await host.ManageMods(name,new JsonObject { ["action"]="import",["data"]=Convert.ToBase64String(bytes.ToArray()) },ct));
+            if(bytes.Length is 0 or > PlayerMods.MaxBytes) throw new InvalidDataException("Invalid .edomod file size.");
+            return Ok(await host.ManageMods(name,new JsonObject { ["action"]="import",
+                ["data"]=Convert.ToBase64String(bytes.GetBuffer(),0,(int)bytes.Length) },ct));
         });
         // Server-owned mod sets (docs/mods/SERVER-MODS-S1.md). No password here: the admin operations go through the Tauri shell's admin route.
         app.MapGet("/api/profiles/{name}/server-mods/notice", async (string name, CancellationToken ct) => Ok(await host.ServerModsNoticeAsync(name, ct)));
@@ -251,9 +265,12 @@ public static class HostApi
         {
             var body = await Body(request);
             var operation = Required(body, "operation");
-            if (operation is not ("read" or "stage" or "discard" or "apply" or "restart"
+            if (operation is not ("read" or "stage" or "discard" or "apply" or "restart" or "registration"
                 or "mods.read" or "mods.upload" or "mods.stage" or "mods.discard" or "mods.apply")) throw new InvalidDataException("Unknown operation.");
             if (body["arguments"] is not (null or JsonObject)) throw new InvalidDataException("Field arguments must be an object.");
+            if (operation == "registration" && body["arguments"] is JsonObject args &&
+                args.Any(pair => pair.Key != "accepting" || pair.Value is not JsonValue value || !value.TryGetValue<bool>(out _)))
+                throw new InvalidDataException("Expected a boolean accepting field.");
             return Ok(await host.AdminAsync(name, Text(body, "password") ?? "", Text(body, "serverKey"), operation, body["arguments"] as JsonObject, cancel));
         });
         // Alarm mode (docs/ALARM-MODE.md). Called by the Tauri shell only (it holds the password). A server refusal is a 200 {ok:false, status, code, error}.

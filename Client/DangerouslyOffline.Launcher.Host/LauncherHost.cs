@@ -205,7 +205,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
             {
                 Terminal = TerminalOf(p, terminalPackage, accents.GetValueOrDefault(p.Name) ?? HudAccent.Amber),
                 Client = clients.GetValueOrDefault(p.Name) ?? ClientPlacement.Of(p, packageClient, _ => null),
-                ModsAvailable = mods.Available(p)
+                ModsAvailable = mods.Available(p) || mods.Player.Available(p)
             }).ToArray();
             var selected = repository.State.Selected is { } name && profiles.Any(p => ProfileMerge.SameName(p.Name, name)) ? profiles.First(p => ProfileMerge.SameName(p.Name, name)).Name : profiles.FirstOrDefault()?.Name;
             return new(profiles, selected, sessionView, steps.ToArray(), checks.ToArray(), log.ToArray(), OpenError ?? repository.LoadError, repository.OverflowNotice,
@@ -448,7 +448,14 @@ public sealed partial class LauncherHost : IAsyncDisposable
         if (!await operation.WaitAsync(0,cancellation)) throw Locked();
         try {
             lock(sync) { if(Busy) throw Locked(); }
-            return await mods.Execute(repository.Get(name),request,cancellation);
+            var profile = repository.Get(name);
+            if (!mods.Available(profile)) return await mods.Player.Execute(profile, request, cancellation);
+            if (request["action"]?.GetValue<string>() == "delete" || request["data"]?.GetValue<string>()?.Length > 349528)
+                throw new InvalidDataException("P1 does not support deletion or packages larger than 256 KiB.");
+            var legacy = await mods.Execute(profile, request, cancellation);
+            legacy["legacy"] = true;
+            legacy["canRemove"] = false;
+            return legacy;
         } finally { operation.Release(); }
     }
 
@@ -533,7 +540,14 @@ public sealed partial class LauncherHost : IAsyncDisposable
                 profile = serverSet.ApplyTo(profile);
                 Append(UiText.Tr("Моды сервера установлены. Обновлено файлов: {0}", "Server mods installed. Files updated: {0}", serverSet.Patched),"info");
             }
-            else if(mods.Available(profile) && mods.HasRecords(profile)) {
+            // The preinstalled galaxy layout is independent of client visuals. A server-owned visual set wins.
+            if ((!serverSet.Active || serverSet.LayoutOnly) && mods.Player.HasRecords(profile)) {
+                Append(UiText.Tr("Проверка визуальных модов", "Checking visual mods"), "info");
+                var resultMods = await mods.Player.Execute(profile, new JsonObject { ["action"] = "prepare" }, running!.Token);
+                Append(UiText.Tr("Моды проверены. Обновлено файлов: {0}", "Mods verified. Files updated: {0}",
+                    resultMods["patched"]?.GetValue<int>() ?? 0), "info");
+            }
+            else if(!serverSet.Active && mods.Available(profile) && mods.HasRecords(profile)) {
                 // A profile that never enabled or applied a mod launches stock: no Python, no SSH, no TEST pairing.
                 Append(UiText.Tr("Проверка ресурсов модов", "Checking mod resources"),"info");
                 var prepared=await mods.Prepare(profile,running!.Token);

@@ -36,6 +36,7 @@ public sealed partial class LauncherHost
             throw new InvalidDataException(UiText.Tr("Не удалось получить ключ тестового пилота.", "Could not obtain the test pilot credential."));
 
         const string commander = "Test Pilot";
+        RegistrationException? recovery = null;
         if (existing is null)
         {
             using var request = new RegistrationRequest
@@ -49,14 +50,18 @@ public sealed partial class LauncherHost
                 if (reply.Email != remote.Email || reply.CommanderName != commander)
                     throw new InvalidDataException(UiText.Tr("Сервер подтвердил другого пилота.", "The server returned a different pilot."));
             }
-            catch (RegistrationException error) when (error.Failure is RegistrationFailure.Closed or RegistrationFailure.Duplicate)
+            catch (RegistrationException error) when (error.Failure is RegistrationFailure.Closed or RegistrationFailure.Duplicate
+                or RegistrationFailure.InvalidInput or RegistrationFailure.Rejected)
             {
-                // A crash after the server committed registration leaves the one-pilot server closed.
-                // Only a successful pinned login for our original identity can recover it.
+                // An interrupted setup may have consumed the one-time offer. The regular pack can then
+                // reject the old start during local validation, before the duplicate ever reaches the server.
+                recovery = error;
             }
         }
 
         var login = await server.SummaryAsync(remote, password, cancellation);
+        if (recovery is not null && login is not { Status: SummaryStatus.Ok })
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(recovery).Throw();
         if (login is not { Status: SummaryStatus.Ok, Summary: { } summary } || summary.Commander != commander)
             throw new InvalidDataException(UiText.Tr("Сервер не подтвердил вход тестового пилота.", "The server did not confirm the test pilot login."));
         var pilot = existing ?? repository.Add(TemplateFor(null, game.Executable) with { Name = commander, RemoteSolo = remote });

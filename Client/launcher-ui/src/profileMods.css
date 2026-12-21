@@ -1,0 +1,30 @@
+/* Player packages stay separate from the server administrator's mod set. */
+.content.mods-content { grid-template-columns: minmax(0, 1fr); }
+.profile-mods { display: grid; gap: var(--s2); grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.profile-mods .sec-title { margin-bottom: 0; }
+.profile-mods .sec-title .ell { margin-left: 0; margin-right: auto; }
+.profile-mods .sec-title > .ibtn:first-of-type { margin-left: 0; }
+.profile-mods .sec-title .btn { flex: none; color: var(--accent); }
+.profile-mods .mods-info {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s3);
+  color: var(--secondary); font-size: var(--fs-small); margin-bottom: var(--s1);
+}
+.profile-mods .mod-pending { color: var(--accent); }
+.profile-mods .mod-issue { color: var(--warning); }
+.profile-mods .mods-error {
+  display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-row);
+  background: var(--danger-soft); color: var(--danger); font-size: var(--fs-label);
+}
+.profile-mods .mods-error button { flex: none; margin-left: auto; color: var(--text); }
+.profile-mods .mods-empty { margin: 0; padding: var(--s6); text-align: center; border-radius: var(--r-row); background: var(--raised); }
+.profile-mods .mod-entry { cursor: default; padding: 10px var(--s3) 10px var(--s4); }
+.profile-mods .mod-copy { min-width: 0; flex: 1; }
+.profile-mods .mod-copy small { margin-top: 0; font-size: var(--fs-small); }
+.profile-mods .mod-copy p { margin: var(--s1) 0 0; font-size: var(--fs-label); white-space: pre-line; }
+.profile-mods .mod-remove:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); }
+
+@media (max-height: 680px) {
+  .profile-mods .mod-entry { padding-block: 7px; }
+  .profile-mods .mod-copy p { margin-top: 2px; }
+  .profile-mods .mod-copy small { display: inline; margin-left: var(--s3); }
+}

@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
+import {Dropdown} from "./Dropdown";
 import {GalaxyCanvas,axes,blocColor,moveCamera,palette,starName,type Mark,type Star,type Camera} from "./GalaxyCanvas";
 import {LIVE_CODE,LIVE_COLOR,buildAtlas,buildLayer,isShown,liveKind,mergeLive,parseLive,permitLocked,sectorLabel,sectorOf,
  type Atlas as SpatialIndex,type LiveKind,type LiveRow} from "./galaxyIndex";
@@ -64,9 +65,12 @@ export function GalaxyDirector({call,ru,onClose,busy=false,preview=false}:{call:
   setCam({x:(left+right)/2,y:(bottom+top)/2,span:Math.max(3,right-left,(top-bottom)*ratio)*1.1})
  }
  function focus(s:Star,span=46){select(s);setCam({x:s[u],y:s[v],span});setQuery("");setPending(false);setNotice("")}
+ useEffect(()=>{close.current?.focus()},[]);
  useEffect(()=>{
-  close.current?.focus();
-  const esc=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!sending)onClose?.()}};
+  const esc=(e:KeyboardEvent)=>{
+   if(e.key!=="Escape"||e.target instanceof Element&&e.target.matches('[role="combobox"][aria-expanded="true"]'))return;
+   e.preventDefault();e.stopPropagation();if(!sending)onClose?.()
+  };
   window.addEventListener("keydown",esc,true);return ()=>window.removeEventListener("keydown",esc,true)
  },[sending,onClose]);
  useEffect(()=>{
@@ -200,21 +204,23 @@ export function GalaxyDirector({call,ru,onClose,busy=false,preview=false}:{call:
     <nav><div className="gd-search"><input placeholder={t("Система или адрес","System or address")} value={query} onChange={e=>setQuery(e.target.value)}
       onKeyDown={e=>{if(e.key==="Enter"&&results[0])focus(results[0])}}/>
      {query&&<div>{results.length?results.map(s=><button key={s[0]} onClick={()=>focus(s)}>{starName(s)}</button>):t("Нет в этом фильтре","No match in view")}</div>}</div>
-     {!data.digest&&<select aria-label="Catalogue" value={queue} onChange={e=>setQueue(+e.target.value)}>
-      <option value={-1}>{replay?t("Все участники","All participants"):t("Весь каталог","All systems")}</option>
-      {!replay&&<option value={5}>{t("Четыре списка","Four lists")}</option>}
-      {(ru?["Именные","Каталожные","Доколониальные","Постколониальные"]:["Named","Catalogue","Pre-colonial","Post-colonial"]).map((s,i)=><option key={s} value={i+1}>{s}</option>)}
-     </select>}
-     <select aria-label="Layer" value={mode} onChange={e=>{setMode(e.target.value);setPower("")}}>
-      {!data.digest&&<option value="power">{t("Суперсилы","Powers")}</option>}<option value="bloc">{t("Сверхдержавы","Allegiance")}</option><option value="people">{t("Население","Population")}</option>
-     </select>
-     {flags&&flags.size>0&&<select aria-label="Live" value={only} onChange={e=>setOnly(e.target.value)}>
-      <option value="">{t("✦ Без отбора","✦ No live filter")}</option><option value="live">{t("✦ Новые и изменённые","✦ New and changed")}</option>
-      <option value="mine">{t("✦ Мои колонии","✦ My colonies")}</option>
-     </select>}
-     <select aria-label="Projection" value={plane} onChange={e=>{const p=+e.target.value;setPlane(p);const [i,j]=axes[p];setCam(selected?{x:selected[i],y:selected[j],span:cam.span}:{x:0,y:0,span:cam.span})}}>
-      {["XZ","XY","ZY"].map((s,i)=><option key={s} value={i}>{s}</option>)}
-     </select>
+     {!data.digest&&<Dropdown id="gd-catalogue" label={t("Каталог","Catalogue")} value={queue} onChange={setQueue} options={[
+      {value:-1,label:replay?t("Все участники","All participants"):t("Весь каталог","All systems")},
+      ...(!replay?[{value:5,label:t("Четыре списка","Four lists")}]:[]),
+      ...(ru?["Именные","Каталожные","Доколониальные","Постколониальные"]:["Named","Catalogue","Pre-colonial","Post-colonial"])
+       .map((label,i)=>({value:i+1,label}))
+     ]}/>}
+     <Dropdown id="gd-layer" label={t("Слой","Layer")} value={mode} onChange={next=>{setMode(next);setPower("")}} options={[
+      ...(!data.digest?[{value:"power",label:t("Суперсилы","Powers")}]:[]),
+      {value:"bloc",label:t("Сверхдержавы","Allegiance")},{value:"people",label:t("Население","Population")}
+     ]}/>
+     {flags&&flags.size>0&&<Dropdown id="gd-live" label={t("Изменения","Live")} value={only} onChange={setOnly} options={[
+      {value:"",label:t("✦ Без отбора","✦ No live filter")},{value:"live",label:t("✦ Новые и изменённые","✦ New and changed")},
+      {value:"mine",label:t("✦ Мои колонии","✦ My colonies")}
+     ]}/>}
+     <Dropdown id="gd-projection" label={t("Проекция","Projection")} value={plane}
+      onChange={p=>{setPlane(p);const [i,j]=axes[p];setCam(selected?{x:selected[i],y:selected[j],span:cam.span}:{x:0,y:0,span:cam.span})}}
+      options={["XZ","XY","ZY"].map((label,value)=>({value,label}))}/>
     </nav>
     <div className="gd-map" ref={pane}>
      {atlas&&layer&&<GalaxyCanvas atlas={atlas} layer={layer} marks={marks} plane={plane} camera={cam} home={origin} selected={selected&&isShown(atlas,layer,selected)?selected:null}
@@ -255,17 +261,23 @@ export function GalaxyDirector({call,ru,onClose,busy=false,preview=false}:{call:
      {!replay&&detail&&<section>
       <h3>{t("Управление событиями","Direct events")}</h3>
       {detail.locked?<p>{t("Для сценария нужна обитаемая система с доступным портом и динамической картой.","Scenarios require a populated dynamic system with a port.")}</p>:<>
-       <select value={kind} disabled={sending} onChange={e=>{setKind(e.target.value);setPending(false)}}>{["war","disaster","invasion","goal"].map(k=><option key={k} value={k}>{labels[k]}</option>)}</select>
+       <Dropdown id="gd-kind" label={t("Тип события","Event type")} value={kind} disabled={sending} onChange={next=>{setKind(next);setPending(false)}}
+        options={["war","disaster","invasion","goal"].map(value=>({value,label:labels[value]}))}/>
        {kind==="goal"?<>
-        <select value={market} disabled={pending} onChange={e=>{setMarket(e.target.value);setCargo(detail.stations.find(s=>s.id===e.target.value)?.offers[0]?.id??0)}}>
-         {detail.stations.filter(s=>s.offers.length).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>
-        <select value={cargo} disabled={pending} onChange={e=>setCargo(+e.target.value)}>{station?.offers.map(g=><option value={g.id} key={g.id}>{ru?g.ru:g.en}</option>)}</select>
+        <Dropdown id="gd-market" label={t("Станция","Station")} value={market} disabled={pending}
+         onChange={next=>{setMarket(next);setCargo(detail.stations.find(s=>s.id===next)?.offers[0]?.id??0)}}
+         options={detail.stations.filter(s=>s.offers.length).map(s=>({value:s.id,label:s.name}))}/>
+        <Dropdown id="gd-cargo" label={t("Товар","Commodity")} value={cargo} disabled={pending} onChange={setCargo}
+         options={station?.offers.map(g=>({value:g.id,label:ru?g.ru:g.en}))??[]}/>
         <small>{t("Объём зависит от рынка и бюджета. До 128 т, награда до 512 000 кр.","Market and budget determine quantity. Up to 128 t and 512,000 CR in rewards.")}</small>
        </>:kind!=="invasion"&&<>
-        <select value={a} disabled={pending} onChange={e=>{setA(e.target.value);if(b===e.target.value)setB(a)}}>{detail.factions.map(f=><option key={f.name}>{f.name}</option>)}</select>
-        {kind==="war"&&<select value={b} disabled={pending} onChange={e=>setB(e.target.value)}>{detail.factions.filter(f=>f.name!==a).map(f=><option key={f.name}>{f.name}</option>)}</select>}
+        <Dropdown id="gd-faction-a" label={t("Фракция","Faction")} value={a} disabled={pending} onChange={next=>{setA(next);if(b===next)setB(a)}}
+         options={detail.factions.map(f=>({value:f.name,label:f.name}))}/>
+        {kind==="war"&&<Dropdown id="gd-faction-b" label={t("Противник","Opponent")} value={b} disabled={pending} onChange={setB}
+         options={detail.factions.filter(f=>f.name!==a).map(f=>({value:f.name,label:f.name}))}/>}
        </>}
-       <select value={hours} disabled={pending} onChange={e=>setHours(+e.target.value)}>{[6,24,72].map(h=><option value={h} key={h}>{h} {t("ч","h")}</option>)}</select>
+       <Dropdown id="gd-hours" label={t("Длительность","Duration")} value={hours} disabled={pending} onChange={setHours}
+        options={[6,24,72].map(value=>({value,label:value+" "+t("ч","h")}))}/>
        {disabled&&!sending&&<small>{busy?t("Сначала выйдите из игры.","Exit the game to edit."):t("Нет доступных условий или уже идёт событие.","Unavailable here or an event is already active.")}</small>}
        {pending&&<p>{labels[kind]} · {detail.name} · {hours} {t("ч. Изменится этот профиль.","h. Changes this profile.")}</p>}
        <button className="gd-primary" disabled={disabled} onClick={()=>pending?void submit():setPending(true)}>{sending?"…":pending?t("Подтвердить","Confirm"):t("Подготовить событие","Prepare event")}</button>
