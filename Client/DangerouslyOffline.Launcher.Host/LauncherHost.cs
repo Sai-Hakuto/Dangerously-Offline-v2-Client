@@ -76,7 +76,7 @@ public sealed record SummaryView(string Commander, long? Credits, SummaryShip? S
 }
 /// <summary>An admin call's outcome for the Tauri shell: a refusal by the server is a normal reply, not a failure of the sidecar.</summary>
 public sealed record AdminReply(bool Ok, int Status, System.Text.Json.Nodes.JsonNode? Data, string? Error, string? Code, int? RetryAfter);
-public sealed record HealthView(bool Online, int? Players, int? Protocol, string? Mode, string? Error);
+public sealed record HealthView(bool Online, int? Players, int? Protocol, string? Mode, string? Error, bool CanControlLocal = false);
 /// <summary><see cref="ServerKey"/> is the started profile's own key: the shell saves a password under it, never under a key the WebView named.</summary>
 /// <remarks><see cref="Warning"/> is set when the launch went ahead despite a problem the owner must know about (TEST still paired for mods).</remarks>
 public sealed record StartReply(bool Ok, bool Authenticated, string? Message, string? ServerKey = null, string? Warning = null);
@@ -288,6 +288,8 @@ public sealed partial class LauncherHost : IAsyncDisposable
         RequireVaultKey(profile, vaultKey);
         if (profile.RemoteSolo is not { } remote) return new(false, 404, null, UiText.Tr("Настройки сервера есть только у профиля удалённого сервера.", "Server settings exist only for a remote server profile."), "unavailable", null);
         if (string.IsNullOrEmpty(password)) return new(false, 401, null, UiText.Tr("Нужен пароль.", "A password is required."), "no_password", null);
+        if (operation is "local.start" or "local.stop")
+            return await LocalPowerAsync(name, remote, password, operation == "local.start");
         var result = ServerMods.HostOperation(operation) ? await serverMods.AdminAsync(remote, password, operation, arguments, cancellation)
             : await server.AdminAsync(remote, password, operation, arguments, cancellation);
         return new(result.Status == 200, result.Status, result.Data, result.Error, result.Code, result.RetryAfterSeconds);
@@ -344,7 +346,8 @@ public sealed partial class LauncherHost : IAsyncDisposable
         var profile = repository.Get(name);
         if (profile.RemoteSolo is not { } remote) return new(true, null, null, "local", null);
         var health = await server.HealthAsync(remote, cancellation);
-        var view = new HealthView(health.Online, health.Players, health.Protocol, health.Mode, health.Error);
+        var view = new HealthView(health.Online, health.Players, health.Protocol, health.Mode, health.Error,
+            OperatingSystem.IsWindows() && LocalServerFolder(package.Directory, remote) is { } dir && IsLocalAdmin(dir, remote));
         Publish("health", new { name = profile.Name, health = view });
         return view;
     }

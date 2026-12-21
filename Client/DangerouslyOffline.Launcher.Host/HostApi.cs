@@ -266,7 +266,7 @@ public static class HostApi
             var body = await Body(request);
             var operation = Required(body, "operation");
             if (operation is not ("read" or "stage" or "discard" or "apply" or "restart" or "registration"
-                or "mods.read" or "mods.upload" or "mods.stage" or "mods.discard" or "mods.apply")) throw new InvalidDataException("Unknown operation.");
+                or "local.start" or "local.stop" or "mods.read" or "mods.upload" or "mods.stage" or "mods.discard" or "mods.apply")) throw new InvalidDataException("Unknown operation.");
             if (body["arguments"] is not (null or JsonObject)) throw new InvalidDataException("Field arguments must be an object.");
             if (operation == "registration" && body["arguments"] is JsonObject args &&
                 args.Any(pair => pair.Key != "accepting" || pair.Value is not JsonValue value || !value.TryGetValue<bool>(out _)))

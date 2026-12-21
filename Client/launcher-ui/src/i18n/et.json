@@ -6,6 +6,127 @@
  "keyLanguage": "ru",
  "entries": [
   {
+   "key": "Его можно снова запустить здесь.",
+   "ru": "Его можно снова запустить здесь.",
+   "en": "You can start it again here.",
+   "et": "Siit saad selle uuesti käivitada.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:6121"
+   ]
+  },
+  {
+   "key": "Остановить локальный сервер?",
+   "ru": "Остановить локальный сервер?",
+   "en": "Stop the local server?",
+   "et": "Kas peatada kohalik server?",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:6119"
+   ]
+  },
+  {
+   "key": "Остановить сервер",
+   "ru": "Остановить сервер",
+   "en": "Stop server",
+   "et": "Peata server",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2174",
+    "Client/launcher-ui/src/App.tsx:6119"
+   ]
+  },
+  {
+   "key": "Остановка сервера…",
+   "ru": "Остановка сервера…",
+   "en": "Stopping server…",
+   "et": "Serveri peatamine…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2173"
+   ]
+  },
+  {
+   "key": "Проверьте пароль администратора.",
+   "ru": "Проверьте пароль администратора.",
+   "en": "Check the administrator password.",
+   "et": "Kontrolli administraatori parooli.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5804"
+   ]
+  },
+  {
+   "key": "Проверьте состояние сервера.",
+   "ru": "Проверьте состояние сервера.",
+   "en": "Check the server status.",
+   "et": "Kontrolli serveri olekut.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5807"
+   ]
+  },
+  {
+   "key": "Сервер остановлен",
+   "ru": "Сервер остановлен",
+   "en": "Server stopped",
+   "et": "Server on peatatud",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5808"
+   ]
+  },
+  {
+   "key": "Сервер сохранит прогресс и завершит работу.",
+   "ru": "Сервер сохранит прогресс и завершит работу.",
+   "en": "The server will save your progress and shut down.",
+   "et": "Server salvestab edenemise ja lülitub välja.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:6120"
+   ]
+  },
+  {
+   "key": "Сначала дождитесь выхода всех игроков.",
+   "ru": "Сначала дождитесь выхода всех игроков.",
+   "en": "Wait for all players to disconnect first.",
+   "et": "Oota, kuni kõik mängijad on lahkunud.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2170"
+   ]
+  },
+  {
+   "key": "Запустить сервер",
+   "ru": "Запустить сервер",
+   "en": "Start server",
+   "et": "Käivita server",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2177"
+   ]
+  },
+  {
+   "key": "Запуск сервера…",
+   "ru": "Запуск сервера…",
+   "en": "Starting server…",
+   "et": "Server käivitub…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2177"
+   ]
+  },
+  {
+   "key": "Сервер запущен",
+   "ru": "Сервер запущен",
+   "en": "Server started",
+   "et": "Server on käivitatud",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5795"
+   ]
+  },
+  {
    "key": "Принимать новых пилотов",
    "ru": "Принимать новых пилотов",
    "en": "Allow new pilots",

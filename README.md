@@ -10,9 +10,17 @@ An offline launcher for a certain space game.
 
 </div>
 
-## Windows x64 · Alpha 2b1fa545
+## Windows x64 · Alpha d2a6c63f
 
 **Game 4.5.0.2 (337764)**
+
+**Already on 2b1fa545?** Close the game and choose **Settings → Check for updates** in the launcher. The signed patch updates the launcher and local server together.
+
+Local administrators can start or stop their server beside its status in the launcher. Wait for all players to disconnect before stopping it. This update also restores permit requirements for new pilots.
+
+### New installation
+
+Install the matching 2b1fa545 pair below, then let the launcher apply the patch.
 
 | Download | When to use it |
 | --- | --- |
@@ -21,7 +29,7 @@ An offline launcher for a certain space game.
 
 [Download from the project site](https://dangerously-offline.online/)
 
-This release starts a new update channel. If you tested an earlier alpha, close the game and use the new Web Setup once in your existing EDO folder to keep your pilot. Confirm the Windows network protection prompt.
+If you tested an alpha before 2b1fa545, close the game and run Web Setup once in your existing EDO folder to keep your pilot. Confirm the Windows network protection prompt.
 
 The launcher checks for signed updates on startup. It downloads only changes for your installed version and rebuilds the installer locally. If a matching patch is unavailable or your files need repair, use the current Web Setup and Data pair.
 

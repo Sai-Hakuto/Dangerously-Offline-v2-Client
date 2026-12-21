@@ -107,6 +107,7 @@ export interface Summary {
 
 // The server admin tab (docs/SERVER-ADMIN-TAB.md). Mirrors ServerSettingsAdmin.View; values are always text, null = not set.
 export type AdminOperation = "read" | "stage" | "discard" | "apply" | "restart" | "registration"
+  | "local.start" | "local.stop"
   | "mods.read" | "mods.upload" | "mods.stage" | "mods.discard" | "mods.apply";
 import type { AdminSetting, AdminBlocked } from "./adminSettings";
 export type { AdminSetting, AdminBlocked } from "./adminSettings";
@@ -141,7 +142,7 @@ export interface AdminRequest { name: string; serverKey: string | null; password
 /** Alarm mode (docs/ALARM-MODE.md): the password (typed, else the saved one) is handled by Rust like the admin tab's. */
 export interface AlarmRequest { name: string; serverKey: string | null; password: string | null; operation: "status" | "rescue"; dryRun: boolean; requestId: string | null }
 
-export interface Health { online: boolean; players: number | null; protocol: number | null; mode: string | null; error: string | null }
+export interface Health { online: boolean; players: number | null; protocol: number | null; mode: string | null; error: string | null; canControlLocal?: boolean }
 
 /** The save gate S1 (sidecar PilotSaveView, RELEASE-ONBOARDING-SPEC.md 2.4): the official journals folder of a profile.
  *  `commander` is shown on this screen only (never logged); `message` is the name-free line the checks use. */
@@ -2144,7 +2145,8 @@ function PilotBar({ profiles, selected, liveProfile, locked, launcher, onSelect,
 //#region §14 — Hero: server status line, the commander name, facts
 
 /** The server line above the commander name: one dot and one sentence (no box). Offline profiles say so. */
-function ServerStrip({ sel, health }: { sel: ProfileView; health: Health | undefined }) {
+type LocalStart = { pending: "start" | "stop" | null; disabled: boolean; run: (stop: boolean) => void };
+function ServerStrip({ sel, health, local }: { sel: ProfileView; health: Health | undefined; local: LocalStart }) {
   if (!sel.remote) {
     return (
       <div className="server" title={tr("Офлайн-профиль работает без сервера")}>
@@ -2162,11 +2164,22 @@ function ServerStrip({ sel, health }: { sel: ProfileView; health: Health | undef
       </div>
     );
   }
+  const occupied = health.online && health.players !== 0;
+  const control = health.canControlLocal && (
+    <button type="button" className="btn secondary sm start-local" onClick={() => local.run(health.online)}
+      title={occupied ? tr("Сначала дождитесь выхода всех игроков.") : undefined}
+      disabled={!!local.pending || local.disabled || occupied} aria-busy={!!local.pending}>
+      {local.pending ? <span className="spin"/> : health.online ? <Icon name="power" size={14}/> : <PlayGlyph size={13}/>}
+      {local.pending === "start" ? tr("Запуск сервера…") : local.pending === "stop" ? tr("Остановка сервера…")
+        : health.online ? tr("Остановить сервер") : tr("Запустить сервер")}
+    </button>
+  );
   if (!health.online) {
     return (
       <div className="server" title={health.error ?? host}>
         <StatusDot tone="bad" />
-        <span className="t">{tr("Сервер не отвечает")}</span><span className="d">{health.error ?? host}</span>
+        <span className="t">{tr("Сервер не отвечает")}</span>
+        {control || <span className="d">{health.error ?? host}</span>}
       </div>
     );
   }
@@ -2178,6 +2191,7 @@ function ServerStrip({ sel, health }: { sel: ProfileView; health: Health | undef
     <div className="server" title={host}>
       <StatusDot tone={role === "test" ? "warn" : "ok"} />
       <span className="t">{serverOf(sel).label} {tr("в сети")}</span><span className="d">{parts.join(" · ") || host}</span>
+      {control}
     </div>
   );
 }
@@ -2211,7 +2225,7 @@ function PilotTitle({ name, title }: { name: string; title: string }) {
   return <h1 ref={heading} title={title}>{name}</h1>;
 }
 
-function Hero({ sel, summary, health }: { sel: ProfileView; summary: Summary | null | undefined; health: Health | undefined }) {
+function Hero({ sel, summary, health, local }: { sel: ProfileView; summary: Summary | null | undefined; health: Health | undefined; local: LocalStart }) {
   const s = summary ?? null;
   const title = s?.commander || sel.name;
   const ship = s ? fmtShip(s.ship) : null;
@@ -2220,7 +2234,7 @@ function Hero({ sel, summary, health }: { sel: ProfileView; summary: Summary | n
   return (
     <header className="hero">
       <div className="hero-micro">
-        <ServerStrip sel={sel} health={health} />
+        <ServerStrip sel={sel} health={health} local={local} />
         {s?.stale && <span className="badge warn" title={tr("Сервер не ответил, показаны сохранённые данные")}>{tr("данные на")} {fmtStamp(s.at)}</span>}
         {client?.foreignBuild && (
           <span className="badge warn" title={tr("Профиль запускает клиент из {0}, а не из папки этого лаунчера.", client.buildDirectory)}>{tr("клиент из другого пакета")}</span>
@@ -5488,6 +5502,8 @@ export default function App() {
   const [unreachable, setUnreachable] = useState(false);
   const [summaries, setSummaries] = useState<Record<string, Summary | null>>({});
   const [healths, setHealths] = useState<Record<string, Health>>({});
+  const [localAction, setLocalAction] = useState<LocalStart["pending"]>(null);
+  const [stopTarget, setStopTarget] = useState<string | null>(null);
   const [gameRunning, setGameRunning] = useState(false);
   const updates = useUpdates(backend, !!st);
 
@@ -5774,6 +5790,32 @@ export default function App() {
   };
 
   const onAdminRefused = useCallback(() => { if (sel) setAdminRefused(m => ({ ...m, [sel.name]: true })); setMainTab("run"); }, [sel]);
+  const powerLocal = async (stop: boolean) => {
+    if (!sel || !selKey || !healths[sel.name]?.canControlLocal || localAction || healths[sel.name].online !== stop) return;
+    const name = sel.name;
+    setLocalAction(stop ? "stop" : "start");
+    try {
+      const reply = await backend.admin({ name, serverKey: selKey, password: typedFor(name) || null,
+        operation: stop ? "local.stop" : "local.start" });
+      const status = await backend.health(name);
+      setHealths(m => ({ ...m, [name]: status }));
+      if (!reply.ok) {
+        if (reply.status === 401) { setSavedRejected(true); rejectedSaved.current.add(name); }
+        toast.error(reply.error || tr("Проверьте пароль администратора."));
+        return;
+      }
+      if (status.online === stop) { toast.error(tr("Проверьте состояние сервера.")); return; }
+      if (stop) { setMainTab("run"); toast.success(tr("Сервер остановлен")); return; }
+      toast.success(tr("Сервер запущен"));
+      // Keep the administration tab behind the normal authenticated summary.
+      if (stored && !rejectedSaved.current.has(name)) {
+        const refreshed = await backend.refreshSummary(name, selKey, selLegacy);
+        if (refreshed.savedPasswordRejected) rejectedSaved.current.add(name);
+        if (refreshed.summary) setSummaries(m => ({ ...m, [name]: refreshed.summary }));
+      }
+    } catch (e) { toast.error(errText(e)); }
+    finally { setLocalAction(null); }
+  };
 
   const onPlay = async (noticeSeen = false) => {
     if (!sel || primary.disabled || modsSaving) return;
@@ -6070,7 +6112,15 @@ export default function App() {
       <main className={`main role-${selServer?.role ?? "none"}${logOpen ? " with-log" : ""}`}>
         {sel ? (
           <>
-            <Hero key={sel.name} sel={sel} summary={summaries[sel.name]} health={healths[sel.name]} />
+            <Hero key={sel.name} sel={sel} summary={summaries[sel.name]} health={healths[sel.name]}
+              local={{ pending: localAction, disabled: busy || gameRunning || modsSaving,
+                run: stop => stop ? setStopTarget(selKey) : void powerLocal(false) }} />
+            {stopTarget && stopTarget === selKey && (
+              <ConfirmDialog title={tr("Остановить локальный сервер?")} icon="power" confirmLabel={tr("Остановить сервер")}
+                body={tr("Сервер сохранит прогресс и завершит работу.")}
+                hint={tr("Его можно снова запустить здесь.")}
+                onCancel={() => setStopTarget(null)} onConfirm={async () => { setStopTarget(null); await powerLocal(true); }} />
+            )}
 
             <div className="actions">
               <button className={`btn primary go${primary.kind === "stop" || primary.kind === "stopping" ? " stop" : ""}${primary.kind === "starting" || primary.kind === "stopping" ? " busy" : ""}`}

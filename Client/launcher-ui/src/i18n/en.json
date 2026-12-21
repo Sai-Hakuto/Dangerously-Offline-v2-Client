@@ -6,6 +6,115 @@
  "keyLanguage": "ru",
  "entries": [
   {
+   "key": "Его можно снова запустить здесь.",
+   "ru": "Его можно снова запустить здесь.",
+   "en": "You can start it again here.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:6121"
+   ]
+  },
+  {
+   "key": "Остановить локальный сервер?",
+   "ru": "Остановить локальный сервер?",
+   "en": "Stop the local server?",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:6119"
+   ]
+  },
+  {
+   "key": "Остановить сервер",
+   "ru": "Остановить сервер",
+   "en": "Stop server",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2174",
+    "Client/launcher-ui/src/App.tsx:6119"
+   ]
+  },
+  {
+   "key": "Остановка сервера…",
+   "ru": "Остановка сервера…",
+   "en": "Stopping server…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2173"
+   ]
+  },
+  {
+   "key": "Проверьте пароль администратора.",
+   "ru": "Проверьте пароль администратора.",
+   "en": "Check the administrator password.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5804"
+   ]
+  },
+  {
+   "key": "Проверьте состояние сервера.",
+   "ru": "Проверьте состояние сервера.",
+   "en": "Check the server status.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5807"
+   ]
+  },
+  {
+   "key": "Сервер остановлен",
+   "ru": "Сервер остановлен",
+   "en": "Server stopped",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5808"
+   ]
+  },
+  {
+   "key": "Сервер сохранит прогресс и завершит работу.",
+   "ru": "Сервер сохранит прогресс и завершит работу.",
+   "en": "The server will save your progress and shut down.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:6120"
+   ]
+  },
+  {
+   "key": "Сначала дождитесь выхода всех игроков.",
+   "ru": "Сначала дождитесь выхода всех игроков.",
+   "en": "Wait for all players to disconnect first.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2170"
+   ]
+  },
+  {
+   "key": "Запустить сервер",
+   "ru": "Запустить сервер",
+   "en": "Start server",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2177"
+   ]
+  },
+  {
+   "key": "Запуск сервера…",
+   "ru": "Запуск сервера…",
+   "en": "Starting server…",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:2177"
+   ]
+  },
+  {
+   "key": "Сервер запущен",
+   "ru": "Сервер запущен",
+   "en": "Server started",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5795"
+   ]
+  },
+  {
    "key": "Принимать новых пилотов",
    "ru": "Принимать новых пилотов",
    "en": "Allow new pilots",

@@ -187,6 +187,8 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .server .t { font-weight: 500; color: var(--text); white-space: nowrap; }
 .server .d { color: var(--secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .server .d::before { content: "· "; }
+.server .start-local { align-self: center; min-height: 28px; color: var(--accent); flex-shrink: 0; }
+.server:has(.start-local) { align-items: center; flex-wrap: wrap; }
 .hero-name { position: relative; display: flex; align-items: baseline; gap: 12px; margin-top: 6px; min-width: 0; padding-right: 35%; }
 .cmdr-k { flex: none; font: 500 12px/1 var(--font-display); letter-spacing: .2em; text-transform: uppercase; color: var(--secondary); }
 .hero h1 {

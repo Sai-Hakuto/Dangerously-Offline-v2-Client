@@ -572,9 +572,14 @@ async fn admin_settings(
     blocking(move || {
         let state = app.state::<AppState>();
         let path = format!("/api/profiles/{}/admin", encode_segment(&name));
+        let timeout = match operation.as_str() {
+            "local.start" => 185,
+            "local.stop" => 110,
+            _ => 30,
+        };
         let post = |body| {
             let (port, token) = connection(&state)?;
-            sidecar_post(port, &token, &path, body, Duration::from_secs(30))
+            sidecar_post(port, &token, &path, body, Duration::from_secs(timeout))
         };
         admin_with(state.vault.as_ref(), &state.rejected, &post, server_key.as_deref(), password, operation, arguments)
     })
