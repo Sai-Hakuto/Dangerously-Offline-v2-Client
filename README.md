@@ -21,7 +21,7 @@ An offline launcher for a certain space game.
 
 Web Setup installs the latest build from GitHub or the project site and resumes interrupted downloads. No GitHub account is required. For an offline installation, copy both files to a local drive and leave the ZIP compressed.
 
-If an earlier launcher reports a socket permission error, run the current Web Setup once over your installation. Confirm the Windows network protection step. The game stays isolated while the launcher checks for updates over HTTPS.
+**Updating an earlier alpha?** Close the game and run this Web Setup once. Select your existing EDO folder to keep your pilot. Patch 1 uses a new signing key, so earlier launchers cannot install it automatically. Confirm the Windows network protection prompt. The game stays isolated while the launcher checks for updates over HTTPS.
 
 Patch 1 adds three evolving Thargoid fronts to the launcher map. Search for newly discovered stars by name or system address. The launcher checks for signed updates at startup.
 
