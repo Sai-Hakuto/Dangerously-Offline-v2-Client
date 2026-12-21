@@ -65,7 +65,6 @@
 .gd i.gd-live-mine{border-radius:0;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.9}
 .gd i.gd-live-building{border-radius:0;background:transparent!important;border:1.5px dashed currentColor;width:9px;height:9px}
 .gd i.gd-live-npc{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);width:9px;height:9px}
-.gd i.gd-survey-icon{border-radius:0;background:currentColor;clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);width:10px;height:10px}
 .gd .gd-ax,.gd .gd-survey{padding:7px 10px;margin:10px 0;border-left:2px solid currentColor;background:var(--gd-raised);font-size:13px}
 .gd .gd-survey{color:#73e4ff}
 .gd .gd-ax small,.gd .gd-survey small{margin-top:4px}

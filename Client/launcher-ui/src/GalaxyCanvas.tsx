@@ -8,7 +8,7 @@ export type {Star,Camera};
 export {axes,moveCamera};
 // Event marks are diamonds / rings; live systems (shape set) are squares (own colony), dashed squares (under construction) or triangles (NPC
 // change) up close, and per-sector count badges at galaxy and sector zoom.
-export type Mark={star:Star,color:string,shape?:"square"|"dashed"|"triangle"|"front"|"survey";label?:string};
+export type Mark={star:Star,color:string,shape?:"square"|"dashed"|"triangle"|"front";label?:string};
 export const palette=["#ffb55a","#6bddfb","#f66388","#be8fff","#6fdba0","#ff9092","#68a2ff","#d9c575","#df7350","#e484c7","#91d46a","#8babe7"];
 export const blocColor=(name:string)=>({Empire:"#abb8ff",Federation:"#f58281",Alliance:"#72e1a2",Independent:"#f2c77c"} as Record<string,string>)[name]??"#7490ae";
 export const starName=(s:Star)=>s[1]||s[0];
@@ -227,7 +227,7 @@ function createEngine(el:HTMLCanvasElement,tip:HTMLDivElement,hud:HTMLDivElement
   let icons=0;
   frontPicks.length=0;
   for(const mk of marks){
-   if(mk.shape&&mk.shape!=="front"&&((wide&&mk.shape!=="survey")||icons>=LIVE_ICONS))continue;
+   if(mk.shape&&mk.shape!=="front"&&(wide||icons>=LIVE_ICONS))continue;
    const i=atlas.slot.get(mk.star);if(i===undefined)continue;
    const p=posOf(i);if(p.x<-8||p.x>w+8||p.y<-8||p.y>h+8||!free(p.x-7,p.y-7,p.x+7,p.y+7))continue;
    ctx.strokeStyle=mk.color;ctx.fillStyle=mk.color;ctx.lineWidth=1.6;ctx.beginPath();
@@ -244,8 +244,7 @@ function createEngine(el:HTMLCanvasElement,tip:HTMLDivElement,hud:HTMLDivElement
    }
    else if(mk.shape){
     icons++;
-    if(mk.shape==="survey"){const r=wide?3:5;ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x,p.y+r);ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x+r,p.y);ctx.stroke()}
-    else if(mk.shape==="triangle"){ctx.moveTo(p.x,p.y-7.5);ctx.lineTo(p.x+6.5,p.y+4.5);ctx.lineTo(p.x-6.5,p.y+4.5);ctx.closePath();ctx.stroke()}
+    if(mk.shape==="triangle"){ctx.moveTo(p.x,p.y-7.5);ctx.lineTo(p.x+6.5,p.y+4.5);ctx.lineTo(p.x-6.5,p.y+4.5);ctx.closePath();ctx.stroke()}
     else{
      if(mk.shape==="dashed")ctx.setLineDash([3,2]);
      ctx.rect(p.x-6,p.y-6,12,12);ctx.stroke();ctx.setLineDash([]);

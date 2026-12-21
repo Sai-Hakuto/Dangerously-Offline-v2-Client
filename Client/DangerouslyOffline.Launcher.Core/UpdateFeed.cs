@@ -24,6 +24,9 @@ public sealed class UpdateRejectedException(string code, string message) : Excep
 public sealed record UpdateConfig(string Channel, string Commit, DateTimeOffset ReleaseUtc, IReadOnlyList<Uri> Feeds, IReadOnlyList<byte[]> PublicKeys)
 {
     public const string Format = "edo-update-config/1";
+    // Old release verification tools may explicitly request protocol 1. Installed packages
+    // always require protocol 2. A manifest, cached feed or website cannot lower this.
+    public int MinFeedVersion { get; init; } = 2;
     /// <summary>The OID of the NIST P-256 curve: the only curve accepted for update signatures.</summary>
     public const string P256Oid = "1.2.840.10045.3.1.7";
     private static readonly Regex ChannelRule = new("^[a-z][a-z0-9-]{0,15}$", RegexOptions.CultureInvariant);
@@ -123,17 +126,25 @@ public sealed record UpdateNotes(string? Ru, string? En);
 
 public sealed record UpdatePackage(string File, long Size, string Sha256, IReadOnlyList<string> Urls, Uri? GitHubDataUrl = null);
 
+/// <summary>The transfer and the locally rebuilt installer have independent signed sizes and hashes.</summary>
+public sealed record UpdateDelta(string FromCommit, string File, long Size, string Sha256, long ResultSize, string ResultSha256);
+
 /// <summary>
 /// One verified feed (<c>update.json</c>, format <see cref="Format"/>). Only <see cref="Verify"/> makes one: the signature over the exact
 /// bytes is checked against the pinned keys BEFORE the JSON is read, then every field is checked (fail closed).
 /// </summary>
 public sealed record UpdateFeed(string Channel, string Label, string Commit, DateTimeOffset ReleaseUtc, DateTimeOffset PublishedUtc,
-    DateTimeOffset? MinLauncherReleaseUtc, UpdateNotes Notes, UpdatePackage Package)
+    DateTimeOffset? MinLauncherReleaseUtc, UpdateNotes Notes, UpdatePackage? Package)
 {
-    public const string Format = "edo-update-feed/1";
+    public const string Format = "edo-update-feed/2", LegacyFormat = "edo-update-feed/1";
     public const string FeedFile = "update.json", SignatureFile = "update.json.sig";
     public const int MaximumFeedBytes = 64 * 1024, MaxSignatureBytes = 1024, MaxNotes = 2000, MaxUrls = 8;
     public const long MaxPackageBytes = 32L * 1024 * 1024 * 1024;
+    public const long MaxDeltaResultBytes = 8L << 30;
+    public const int MaxDeltas = 64;
+    public bool Legacy { get; private init; }
+    public IReadOnlyList<UpdateDelta> Deltas { get; private init; } = [];
+    public UpdateDelta? Delta { get; private init; }
     private static readonly Regex LabelRule = new(@"^[A-Za-z0-9._()+-]{1,64}$", RegexOptions.CultureInvariant);
     private static readonly Regex FileRule = new(@"^EDO-[A-Za-z0-9._-]{1,80}\.zip$", RegexOptions.CultureInvariant);
     private static readonly Regex Sha256Rule = new("^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
@@ -152,7 +163,12 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
         using (document)
         {
             var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || UpdateConfig.Str(root, "format") != Format) throw Bad("format", UiText.Tr("Неизвестный формат файла обновления.", "Unknown update file format."));
+            if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Count(p => p.NameEquals("format")) != 1 ||
+                UpdateConfig.Str(root, "format") is not (Format or LegacyFormat))
+                throw Bad("format", UiText.Tr("Неизвестный формат файла обновления.", "Unknown update file format."));
+            var legacy = UpdateConfig.Str(root, "format") == LegacyFormat;
+            if (legacy && config.MinFeedVersion != 1)
+                throw Bad("format", UiText.Tr("Лента устарела. Используйте актуальные Web Setup и Data.", "This update feed is obsolete. Use the current Web Setup and Data ZIP."));
             var channel = UpdateConfig.Str(root, "channel");
             if (channel != config.Channel) throw Bad("channel", UiText.Tr("Обновление для другого канала ({0}), этот лаунчер — {1}.", "The update is for another channel ({0}); this launcher is {1}.", channel ?? "?", config.Channel));
             var label = UpdateConfig.Str(root, "label") ?? "";
@@ -169,6 +185,29 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
             {
                 if (n.ValueKind != JsonValueKind.Object) throw Bad("format", "Invalid notes.");
                 notes = new(Note(n, "ru"), Note(n, "en"));
+            }
+            if (!legacy)
+            {
+                if (channel != "alpha" || commit.Length != 40 || label != "alpha-" + commit[..8] ||
+                    root.TryGetProperty("package", out _) || !root.TryGetProperty("deltas", out var array)
+                    || array.ValueKind != JsonValueKind.Array || array.GetArrayLength() > MaxDeltas ||
+                    root.EnumerateObject().GroupBy(x => x.Name, StringComparer.Ordinal).Any(g => g.Count() > 1))
+                    throw Bad("format", "Invalid delta feed.");
+                var deltas = new List<UpdateDelta>();
+                var bases = new HashSet<string>(StringComparer.Ordinal);
+                var files = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var descriptor in array.EnumerateArray())
+                {
+                    var delta = ReadDelta(descriptor, commit);
+                    if (!bases.Add(delta.FromCommit) || !files.Add(delta.File))
+                        throw Bad("format", "Ambiguous delta source or file.");
+                    deltas.Add(delta);
+                }
+                var selected = deltas.SingleOrDefault(d => d.FromCommit == config.Commit);
+                UpdatePackage? transfer = selected is null ? null : new(selected.File, selected.Size, selected.Sha256,
+                    ["packages/" + selected.File], new Uri($"https://{GitHubHost}/{GitHubDataRepository}/releases/download/{label}/{selected.File}"));
+                return new(channel, label, commit, release, published, minimum, notes, transfer)
+                { Delta = selected, Deltas = deltas.AsReadOnly() };
             }
             if (!root.TryGetProperty("package", out var p) || p.ValueKind != JsonValueKind.Object) throw Bad("format", "Missing package.");
             var file = UpdateConfig.Str(p, "file") ?? "";
@@ -194,9 +233,29 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
                     throw Bad("url", UiText.Tr("Неверный адрес пакета GitHub Data.", "Invalid GitHub Data package URL."));
                 dataUrl = new Uri(expected);
             }
-            return new(channel, label, commit, release, published, minimum, notes, new(file, size, sha, urls, dataUrl));
+            return new(channel, label, commit, release, published, minimum, notes, new(file, size, sha, urls, dataUrl)) { Legacy = true };
         }
     }
+
+    private static UpdateDelta ReadDelta(JsonElement d, string commit)
+    {
+        if (d.ValueKind != JsonValueKind.Object || d.EnumerateObject().Count() != 7 || UpdateConfig.Str(d, "format") != "edo-delta/1")
+            throw Bad("format", "Invalid update delta.");
+        var from = UpdateConfig.Str(d, "fromCommit") ?? "";
+        var file = UpdateConfig.Str(d, "file") ?? "";
+        var sha = UpdateConfig.Str(d, "sha256") ?? "";
+        var resultSha = UpdateConfig.Str(d, "resultSha256") ?? "";
+        if (from.Length != 40 || !UpdateConfig.CommitRule.IsMatch(from) || from == commit
+            || file != $"EDO-delta-{from[..8]}-{commit[..8]}.zip"
+            || sha.Length != 64 || !Sha256Rule.IsMatch(sha) || resultSha.Length != 64 || !Sha256Rule.IsMatch(resultSha)
+            || !d.TryGetProperty("size", out var s) || s.ValueKind != JsonValueKind.Number || !s.TryGetInt64(out var size)
+            || size <= 0 || size >= 1L << 31
+            || !d.TryGetProperty("resultSize", out var r) || r.ValueKind != JsonValueKind.Number || !r.TryGetInt64(out var resultSize)
+            || resultSize <= 0 || resultSize > MaxDeltaResultBytes)
+            throw Bad("format", "Invalid update delta descriptor.");
+        return new(from, file, size, sha, resultSize, resultSha);
+    }
+
 
     /// <summary>The feed is a later build than the running package (strictly newer release time, another commit): no downgrade, no loop.</summary>
     public bool IsNewerThan(UpdateConfig config) => ReleaseUtc > config.ReleaseUtc && !string.Equals(Commit, config.Commit, StringComparison.OrdinalIgnoreCase);
@@ -208,6 +267,7 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
     /// the feed first, then of every other configured base. Absolute urls were checked by <see cref="Verify"/>.</summary>
     public IReadOnlyList<Uri> PackageUrls(UpdateConfig config, Uri? servedBy)
     {
+        if (Package is null || (Legacy ? config.MinFeedVersion != 1 : Delta?.FromCommit != config.Commit)) return [];
         var bases = config.Feeds.OrderBy(f => servedBy is not null && f == servedBy ? 0 : 1).ToList();
         var list = new List<Uri>();
         if (Package.GitHubDataUrl is { } dataUrl) list.Add(dataUrl);
@@ -236,7 +296,7 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
         return false;
     }
 
-    // Client serves metadata and legacy packages. Data serves the standalone ZIP. CDN paths are bound to each repository.
+    // Client serves metadata and legacy packages. Data serves updates. CDN paths are bound to each repository.
     public const string GitHubHost = "github.com", GitHubRepository = "Sai-Hakuto/Dangerously-Offline-v2-Client";
     public const string GitHubCdnHost = "release-assets.githubusercontent.com", GitHubCdnPrefix = "/github-production-release-asset/1504710509/";
     private const string GitHubDataRepository = "Sai-Hakuto/Dangerously-Offline-v2-Data", GitHubDataCdnPrefix = "/github-production-release-asset/1504710549/";
@@ -258,8 +318,8 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
     public bool IsGitHubPackageUrl(Uri uri) => GitHubPackageCdnPrefix(uri) is not null;
 
     private string? GitHubPackageCdnPrefix(Uri uri)
-        => Package.GitHubDataUrl?.OriginalString == uri.OriginalString ? GitHubDataCdnPrefix
-            : IsGitHubPackageUrl(uri, Label, Package.File) ? GitHubCdnPrefix : null;
+        => Package?.GitHubDataUrl?.OriginalString == uri.OriginalString ? GitHubDataCdnPrefix
+            : Legacy && Package is not null && IsGitHubPackageUrl(uri, Label, Package.File) ? GitHubCdnPrefix : null;
 
     public bool IsGitHubPackageRedirect(Uri source, Uri location)
         => GitHubPackageCdnPrefix(source) is { } prefix && IsGitHubCdnRedirect(location, prefix);

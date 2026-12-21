@@ -37,6 +37,7 @@ public sealed class UpdateService
     public const int MaxEntries = 200_000;
 
     private readonly UpdateConfig? config;
+    private readonly string launcherDirectory;
     private readonly string profilesDirectory;
     private readonly HttpMessageHandler? http;
     private readonly Func<ProcessStartInfo, bool>? starter;
@@ -67,7 +68,8 @@ public sealed class UpdateService
     {
         this.config = config; this.profilesDirectory = profilesDirectory; this.http = http; this.starter = starter;
         this.setupRunning = setupRunning ?? (() => false); this.clock = clock ?? TimeProvider.System; this.log = log ?? ((_, _) => { });
-        EdoRoot = RootOf(packageDirectory);
+        launcherDirectory = packageDirectory;
+        EdoRoot = RootOf(launcherDirectory);
         phase = Enabled ? "idle" : "disabled";
         if (Enabled) LoadState();
     }
@@ -101,12 +103,12 @@ public sealed class UpdateService
         lock (sync)
         {
             var o = offer is null || config is null ? null
-                : new UpdateOffer(offer.Label, offer.Commit, offer.ReleaseUtc, offer.PublishedUtc, offer.Notes.Ru, offer.Notes.En, offer.Package.Size, offer.LauncherSupported(config));
+                : new UpdateOffer(offer.Label, offer.Commit, offer.ReleaseUtc, offer.PublishedUtc, offer.Notes.Ru, offer.Notes.En,
+                    offer.Package?.Size ?? 0, offer.LauncherSupported(config));
             string? note = null;
             if (offer is not null && config is not null)
             {
-                if (!offer.LauncherSupported(config)) note = UiText.Tr("Эта версия лаунчера слишком старая для автоматической установки. Скачайте EDO-Setup новой версии и запустите его вручную.",
-                    "This launcher version is too old to install the update itself. Download the new EDO-Setup and run it by hand.");
+                if (!offer.LauncherSupported(config) || offer.Package is null) note = RepairNote();
                 else if (StagingRoot is null) note = UiText.Tr("Лаунчер запущен не из папки EDO Setup: установите новую версию через EDO-Setup вручную.",
                     "The launcher does not run from an EDO Setup folder: install the new version with EDO-Setup by hand.");
                 else if (http is null || starter is null) note = UiText.Tr("Установка обновлений недоступна в этом запуске.", "Installing updates is not available in this run.");
@@ -184,7 +186,8 @@ public sealed class UpdateService
                     var best = found.OrderByDescending(f => f.Feed.ReleaseUtc).First();
                     if (best.Feed.IsNewerThan(config))
                     {
-                        var same = offer?.Commit == best.Feed.Commit;
+                        var same = offer?.Commit == best.Feed.Commit && offer.Package?.Sha256 == best.Feed.Package?.Sha256
+                            && offer.Delta == best.Feed.Delta;
                         offer = best.Feed; servedBy = best.Base; offerFeed = best.Bytes; offerSignature = best.Signature;
                         if (!same) { received = 0; total = 0; bundleTop = null; error = null; }
                         bundleTop ??= ReadyBundle(best.Feed);
@@ -279,6 +282,7 @@ public sealed class UpdateService
             if (phase == "checking" || Work is { IsCompleted: false }) throw new HostBusyException(UiText.Tr("Идёт проверка обновлений, попробуйте через несколько секунд.", "An update check is running; try again in a few seconds."));
             var view = View();
             if (!view.CanInstall || http is null || StagingRoot is null) throw new HostBusyException(view.InstallNote ?? UiText.Tr("Установка недоступна.", "Installing is not available."));
+            if (offer.Package is null) throw new HostBusyException(RepairNote());
             phase = "downloading"; error = null; received = 0; total = offer.Package.Size;
             var feed = offer; var bytes = offerFeed!; var signature = offerSignature!; var from = servedBy;
             Work = Task.Run(() => PrepareAsync(feed, bytes, signature, from));
@@ -292,29 +296,78 @@ public sealed class UpdateService
         try
         {
             var folder = StagingFolder(feed);
-            RemoveOtherStaging(folder);
+            CheckStagingPath(folder);
             Directory.CreateDirectory(folder);
+            CheckStagingPath(folder);
             await File.WriteAllBytesAsync(Path.Combine(folder, UpdateFeed.FeedFile), feedBytes);
             await File.WriteAllBytesAsync(Path.Combine(folder, UpdateFeed.SignatureFile), signature);
-            var zip = await DownloadAsync(feed, folder, from);
-            SetPhase(feed, "verifying");
-            if (!HashMatches(zip, feed.Package)) { File.Delete(zip); throw new IOException(UiText.Tr("Скачанный пакет изменился на диске (SHA-256 не совпадает).", "The downloaded package changed on disk (SHA-256 mismatch).")); }
-            SetPhase(feed, "extracting");
-            var top = Extract(zip, folder, feed);
+            string top;
+            if (!feed.Legacy)
+                top = await RebuildAsync(feed, folder, from);
+            else
+            {
+                // Only explicit legacy verification tools may process a v1 archive.
+                if (config?.MinFeedVersion != 1 || feed.Package is null) throw new InvalidDataException(RepairNote());
+                var zip = await DownloadAsync(feed, folder, from);
+                SetPhase(feed, "verifying");
+                if (!HashMatches(zip, feed.Package)) { File.Delete(zip); throw new IOException(UiText.Tr("Скачанный пакет изменился на диске (SHA-256 не совпадает).", "The downloaded package changed on disk (SHA-256 mismatch).")); }
+                SetPhase(feed, "extracting");
+                top = Extract(zip, folder, feed);
+            }
+            // Rebuilding may need the current release's layout or Setup files, including after a retry.
+            RemoveOtherStaging(folder);
             lock (sync)
             {
                 if (offer?.Commit != feed.Commit) return;
-                bundleTop = top; phase = "ready"; received = total = feed.Package.Size;
+                bundleTop = top; phase = "ready"; received = total;
             }
             log(UiText.Tr("Обновление {0} скачано и проверено", "Update {0} downloaded and verified", feed.Label), "info");
         }
         catch (Exception e) when (e is IOException or HttpRequestException or UnauthorizedAccessException or InvalidDataException or UpdateRejectedException
-            or OperationCanceledException or JsonException or ArgumentException or NotSupportedException)
+            or OperationCanceledException or JsonException or ArgumentException or NotSupportedException or InvalidOperationException or OverflowException)
         {
-            lock (sync) { if (offer?.Commit == feed.Commit) { phase = "failed"; error = e.Message; } }
-            log(UiText.Tr("Обновление {0} не загружено: {1}", "Update {0} was not downloaded: {1}", feed.Label, e.Message), "err");
+            var failure = feed.Legacy ? e.Message : e.Message + " " + RepairNote();
+            lock (sync) { if (offer?.Commit == feed.Commit) { phase = "failed"; error = failure; } }
+            log(UiText.Tr("Обновление {0} не загружено: {1}", "Update {0} was not downloaded: {1}", feed.Label, failure), "err");
         }
         finally { staging.Release(); }
+    }
+
+    private static string RepairNote() => UiText.Tr(
+        "Скачайте актуальные Web Setup и Data с dangerously-offline.online. В Web Setup выберите ZIP с данными и существующую папку EDO.",
+        "Download the current Web Setup and Data ZIP from dangerously-offline.online. In Web Setup, select the ZIP and your existing EDO folder.");
+
+    /// <summary>Only the delta for this exact installation can produce a ready bundle.</summary>
+    private async Task<string> RebuildAsync(UpdateFeed feed, string folder, Uri? from)
+    {
+        if (feed.Delta is not { } delta || feed.Package is not { } transfer || delta.FromCommit != config?.Commit)
+            throw new InvalidDataException("Missing delta for this version.");
+        var rebuilt = Path.Combine(folder, "rebuilt.zip");
+        var temporary = rebuilt + ".tmp-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            var result = new UpdatePackage("rebuilt.zip", delta.ResultSize, delta.ResultSha256, []);
+            if (!HashMatches(rebuilt, result))
+            {
+                // The rebuilt archive and its extracted bundle must fit at the same time.
+                if (FreeSpace(folder) < transfer.Size + 2 * result.Size + Reserve)
+                    throw new IOException(UiText.Tr("Не хватает места на диске для сборки обновления.", "Not enough disk space to rebuild the update."));
+                var recipe = await DownloadAsync(feed, folder, from);
+                SetPhase(feed, "verifying");
+                if (!HashMatches(recipe, transfer)) throw new InvalidDataException("Delta digest mismatch.");
+                InstalledDelta.Rebuild(recipe, temporary, launcherDirectory, EdoRoot!, delta, feed.Commit);
+                if (!HashMatches(temporary, result)) throw new InvalidDataException("Rebuilt archive digest mismatch.");
+                File.Move(temporary, rebuilt, true);
+            }
+            SetPhase(feed, "extracting");
+            return Extract(rebuilt, folder, feed);
+        }
+        finally
+        {
+            try { File.Delete(temporary); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            { log(UiText.Tr("Временный файл обновления не удалён.", "Could not remove the temporary update file."), "warn"); }
+        }
     }
 
     private void SetPhase(UpdateFeed feed, string value) { lock (sync) if (offer?.Commit == feed.Commit) phase = value; }
@@ -324,7 +377,7 @@ public sealed class UpdateService
     /// <summary>Downloads to <c>&lt;file&gt;.part</c> (resumed with Range), then renames it after the size and SHA-256 match.</summary>
     private async Task<string> DownloadAsync(UpdateFeed feed, string folder, Uri? from)
     {
-        var package = feed.Package;
+        var package = feed.Package ?? throw new InvalidDataException(RepairNote());
         var final = Path.Combine(folder, package.File);
         if (File.Exists(final) && new FileInfo(final).Length == package.Size && HashMatches(final, package)) return final;
         var part = final + ".part";
@@ -364,7 +417,7 @@ public sealed class UpdateService
     /// this request only: never stored, never logged. No credentials exist to forward (no cookies, no auth header, a fresh request).</summary>
     private async Task FetchAsync(HttpClient client, Uri url, string part, UpdateFeed feed)
     {
-        var package = feed.Package;
+        var package = feed.Package ?? throw new InvalidDataException(RepairNote());
         var have = File.Exists(part) ? new FileInfo(part).Length : 0;
         if (have > package.Size) { File.Delete(part); have = 0; }
         lock (sync) received = have;
@@ -490,10 +543,13 @@ public sealed class UpdateService
     private string? ReadyBundle(UpdateFeed feed)
     {
         if (StagingRoot is null) return null;
+        // A directory name alone cannot prove which recipe was used. Verify the rebuilt ZIP before reuse.
+        if (!feed.Legacy) return null;
         try
         {
             var target = Path.Combine(StagingFolder(feed), BundleFolder);
             if (!Directory.Exists(target)) return null;
+            CheckStagingPath(target);
             var tops = Directory.GetDirectories(target);
             return tops.Length == 1 && File.Exists(Path.Combine(tops[0], SetupExe)) ? tops[0] : null;
         }
@@ -544,7 +600,7 @@ public sealed class UpdateService
     }
     // ---------------------------------------------------------------- staging cleanup and state
 
-    /// <summary>At start: removes staged downloads this launcher already is (or is newer than) and unverifiable ones. Skipped while an
+    /// <summary>At start: keeps the current release's reusable Setup files, removes stale downloads and unverifiable ones. Skipped while an
     /// EDO-Setup.exe runs (it may run from a staged bundle). Never throws.</summary>
     public void CleanupStaging()
     {
@@ -559,23 +615,82 @@ public sealed class UpdateService
             UpdateFeed? feed = null;
             try { feed = UpdateFeed.Verify(File.ReadAllBytes(Path.Combine(folder, UpdateFeed.FeedFile)), File.ReadAllBytes(Path.Combine(folder, UpdateFeed.SignatureFile)), config); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or UpdateRejectedException) { }
-            if (feed is not null && feed.IsNewerThan(config) && Path.GetFileName(folder) == config.Channel + "-" + feed.Commit[..12]) continue;
+            if (feed is not null && Path.GetFileName(folder) == config.Channel + "-" + feed.Commit[..12]
+                && (feed.IsNewerThan(config) || KeepInstalledBase(feed, folder))) continue;
             if (TryDelete(folder)) log(UiText.Tr("Удалена загрузка установленного обновления: {0}", "Removed the download of an installed update: {0}", Path.GetFileName(folder)), "info");
         }
         }
         finally { staging.Release(); }
     }
 
+    // Only the signed, currently installed alpha bundle can supply optional files missing
+    // from the installation (the original layout archive, Setup and documentation).
+    private bool KeepInstalledBase(UpdateFeed feed, string folder)
+    {
+        if (config is null || feed.Channel != "alpha" || feed.Commit != config.Commit || feed.Label != "alpha-" + feed.Commit[..8]) return false;
+        var bundle = Path.Combine(folder, BundleFolder);
+        var top = Path.Combine(bundle, "EDO-" + feed.Label);
+        var payload = Path.Combine(top, "payload");
+        var layouts = Path.Combine(payload, "layouts");
+        try
+        {
+            foreach (var path in new[] { StagingRoot!, folder, bundle, top, payload, layouts })
+                if (!Directory.Exists(path) || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return false;
+            if (!File.Exists(Path.Combine(layouts, "four-lists.zip"))) return false;
+            // Never remove the extracted files while Setup runs. The caller holds the staging lock.
+            if (feed is { Legacy: true, Package: { } package }) File.Delete(Path.Combine(folder, package.File));
+            File.Delete(Path.Combine(folder, "rebuilt.zip"));
+            foreach (var delta in feed.Deltas) File.Delete(Path.Combine(folder, delta.File));
+            foreach (var component in new[] { "server", "launcher", "data" })
+            {
+                var path = Path.Combine(payload, component);
+                if (Directory.Exists(path) && !File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) TryDelete(path);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        { log(UiText.Tr("Не удалось очистить кэш обновления.", "Could not trim the update cache."), "warn"); }
+        return true;
+    }
+
     private void RemoveOtherStaging(string keep)
     {
         foreach (var folder in SafeDirectories(StagingRoot!))
+        {
+            // The player can cancel Setup and then receive another offer from the same baseline.
+            if (Path.GetFileName(folder) == config!.Channel + "-" + config.Commit[..12]) continue;
             if (!string.Equals(Path.GetFullPath(folder), Path.GetFullPath(keep), StringComparison.OrdinalIgnoreCase)) TryDelete(folder);
+        }
     }
 
-    private static string[] SafeDirectories(string folder)
+    private void CheckStagingPath(string path)
     {
-        try { return Directory.Exists(folder) ? Directory.GetDirectories(folder) : []; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+        for (var current = new DirectoryInfo(path); current is not null; current = current.Parent)
+        {
+            if (current.Exists && current.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                throw new IOException(UiText.Tr("Временная папка обновления содержит ссылку.", "The update staging path contains a link."));
+            if (string.Equals(current.FullName, EdoRoot, StringComparison.OrdinalIgnoreCase)) return;
+        }
+        throw new IOException(UiText.Tr("Недопустимая папка обновления.", "Invalid update staging path."));
+    }
+
+    private string[] SafeDirectories(string folder)
+    {
+        try
+        {
+            if (!Directory.Exists(folder) || config is null) return [];
+            CheckStagingPath(folder);
+            var prefix = config.Channel + "-";
+            return new DirectoryInfo(folder).EnumerateDirectories()
+                .Where(d => d.Name.Length == prefix.Length + 12 && d.Name.StartsWith(prefix, StringComparison.Ordinal)
+                    && d.Name.AsSpan(prefix.Length).IndexOfAnyExcept("0123456789abcdef") < 0
+                    && !d.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                .Select(d => d.FullName).ToArray();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log(UiText.Tr("Не удалось проверить папку обновлений.", "Could not inspect the updates folder."), "warn");
+            return [];
+        }
     }
 
     private static bool TryDelete(string folder)

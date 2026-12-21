@@ -10,19 +10,21 @@ An offline launcher for a certain space game.
 
 </div>
 
-## Windows · Alpha
+## Windows x64 · Alpha 2b1fa545
 
-| Edition | Installation | Download |
-| --- | --- | --- |
-| **Web Setup** | Install Patch 1 or select matching component ZIPs. | [GitHub](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases/download/alpha-40456047/EDO-Web-Setup.exe) · [Site](https://dangerously-offline.online/downloads/app/edo-web-40456047/EDO-Web-Setup.exe) |
-| **Data** | Select the ZIP in Web Setup to install offline. | [GitHub](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data/releases/download/edo-web-40456047/EDO-Data-40456047.zip) · [Site](https://dangerously-offline.online/downloads/data/edo-web-40456047/EDO-Data-40456047.zip) |
+**Game 4.5.0.2 (337764)**
 
-**Required** · Game 4.5.0.2 (337764)
+| Download | When to use it |
+| --- | --- |
+| [Web Setup](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases/download/alpha-2b1fa545/EDO-Web-Setup.exe) | Run the installer. It downloads one verified Data ZIP. |
+| [Data ZIP](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data/releases/download/edo-web-2b1fa545/EDO-Data-2b1fa545.zip) | For offline installation, select this ZIP in the matching Web Setup. Leave it compressed. |
 
-Web Setup installs the latest build from GitHub or the project site and resumes interrupted downloads. No GitHub account is required. For an offline installation, copy both files to a local drive and leave the ZIP compressed.
+[Download from the project site](https://dangerously-offline.online/)
 
-**Updating an earlier alpha?** Close the game and run this Web Setup once. Select your existing EDO folder to keep your pilot. Patch 1 uses a new signing key, so earlier launchers cannot install it automatically. Confirm the Windows network protection prompt. The game stays isolated while the launcher checks for updates over HTTPS.
+This release starts a new update channel. If you tested an earlier alpha, close the game and use the new Web Setup once in your existing EDO folder to keep your pilot. Confirm the Windows network protection prompt.
 
-Patch 1 adds three evolving Thargoid fronts to the launcher map. Search for newly discovered stars by name or system address. The launcher checks for signed updates at startup.
+The launcher checks for signed updates on startup. It downloads only changes for your installed version and rebuilds the installer locally. If a matching patch is unavailable or your files need repair, use the current Web Setup and Data pair.
+
+In the galaxy map, choose **Discoveries** to highlight surveyed stars. The normal view displays them at the same scale as nearby stars.
 
 [Build from source](BUILD.md) · [Licence](LICENSE) · [Notices](NOTICES.md)

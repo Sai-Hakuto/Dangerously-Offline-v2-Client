@@ -136,10 +136,12 @@ export function GalaxyDirector({call,ru,onClose,busy=false,preview=false}:{call:
     &&(!power||leaders?.[shifts.get(s[0])??s[5]]===power)
     &&liveMatch(s[0],only,flags,fresh.fronts,fresh.observed)),[rows,queue,power,leaders,replay,shifts,only,flags,fresh]);
  // Map colour per row plus the controller colour the sector view counts (Power or allegiance of a populated system; none for population).
- const layer=useMemo(()=>atlas&&buildLayer(atlas,stars,s=>mode==="power"?palette[shifts.get(s[0])??s[5]]??"#62809c":
+ // A survey describes the origin of a position. It only changes star colour in its own filter.
+ const showDiscoveries=!replay&&only==="surveys";
+ const layer=useMemo(()=>atlas&&buildLayer(atlas,stars,s=>showDiscoveries?SURVEY_COLOR:mode==="power"?palette[shifts.get(s[0])??s[5]]??"#62809c":
    mode==="bloc"?blocColor(s[8]):s[6]===0?"#435468":s[6]>100000000?"#fff6ba":s[6]>1000000?"#72e7df":"#578ab1",
    s=>mode==="power"?palette[shifts.get(s[0])??s[5]]??"":mode==="bloc"&&s[6]>0&&s[8]?blocColor(s[8]):"",
-   flags?.size?s=>{const r=flags.get(s[0]);return r?LIVE_CODE[liveKind(r)]:0}:undefined),[atlas,stars,mode,shifts,flags]);
+   flags?.size?s=>{const r=flags.get(s[0]);return r?LIVE_CODE[liveKind(r)]:0}:undefined),[atlas,stars,mode,shifts,flags,showDiscoveries]);
  const marks=useMemo(()=>{const items=replay?period?.claims??[]:save?.events??[];
    const out:Mark[]=items.flatMap(m=>{const s=index.get(m.system);return s&&isShown(atlas,layer,s)?[{star:s,color:moods[m.kind]??"#fff"}]:[]});
    if(!replay)for(const [id,f] of fresh.fronts){
@@ -149,9 +151,6 @@ export function GalaxyDirector({call,ru,onClose,busy=false,preview=false}:{call:
    for(const pass of [0,1])for(const [id,r] of flags??[]){
     if((r.kind==="colony")!==(pass===0))continue;
     const s=index.get(id),k=liveKind(r);if(s&&isShown(atlas,layer,s))out.push({star:s,color:LIVE_COLOR[k],shape:SHAPES[k]})
-   }
-   if(!replay)for(const [id] of fresh.observed){
-    const s=index.get(id);if(s&&!flags?.has(id)&&!fresh.fronts.has(id)&&isShown(atlas,layer,s))out.push({star:s,color:SURVEY_COLOR,shape:"survey"})
    }
    return out
  },[period,save,index,atlas,layer,flags,replay,fresh,ru]);
@@ -256,7 +255,7 @@ export function GalaxyDirector({call,ru,onClose,busy=false,preview=false}:{call:
        {!preview&&!replay&&save&&index.has(save.current)&&<button onClick={()=>locate(index.get(save.current)!,100)}>{t("Пилот","Pilot")}</button>}
      </div>
      <div className="gd-key">{(period?["attack","defend","undermine"]:["war","invasion","disaster","goal"]).map(k=><span key={k}><i style={{background:moods[k]}}/>{labels[k]}</span>)}
-      {!replay&&fresh.observed.size>0&&<span><i className="gd-survey-icon" style={{color:SURVEY_COLOR}}/>{t("Открытия","Discoveries")}</span>}
+      {showDiscoveries&&<span><i style={{background:SURVEY_COLOR}}/>{t("Открытия","Discoveries")}</span>}
       {flags&&flags.size>0&&(["mine","building","npc"] as LiveKind[]).map(k=><span key={k}><i className={"gd-live-"+k} style={{background:LIVE_COLOR[k],color:LIVE_COLOR[k]}}/>{liveLabels[k]}</span>)}</div>
     </div>
     {period&&sim&&<footer><button onClick={()=>setRunning(!running)}>{running?"Ⅱ":"▶"}</button><b>{t("Неделя","Week")} {week+1} / {sim.weeks.length}</b>
@@ -277,7 +276,7 @@ export function GalaxyDirector({call,ru,onClose,busy=false,preview=false}:{call:
      {liveRow&&liveSection(liveRow)}
      <p>{[selected[8],factionName,selected[9],detail?.economy].filter(Boolean).join("  ·  ")}</p>
      <small>{(!fresh.added.has(selected[0])||liveRow?.port)&&<>{t("Население","Population")} &nbsp; {selected[6].toLocaleString()} · </>}{Math.hypot(selected[2],selected[3],selected[4]).toFixed(1)} {t("св. л. от Солнца","ly from Sol")} · {t("сектор","sector")} {sectorLabel(sectorOf(selected[2],selected[3],selected[4]))}</small>
-     {survey&&<div className="gd-survey"><b>{survey.local?t("Открыто на сервере","Server discovery"):t("Каталог открытий","Discovery catalogue")}</b>
+     {survey&&<div className="gd-survey"><b>{survey.local?t("Открыто на этом сервере","Discovered on this server"):t("Координаты из общего каталога","Coordinates from the shared catalogue")}</b>
       <small>{["X","Y","Z"].map((k,i)=>k+" "+(selected[i+2] as number).toFixed(2)).join(" · ")}</small></div>}
      {activeFront&&<div className="gd-ax" style={{color:FRONT_COLORS[activeFront.stage]}}>
       <b>AX · {frontLabels[activeFront.stage]}</b>
