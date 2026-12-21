@@ -54,6 +54,8 @@ public sealed class UpdateService
     private long received, total;
     private string? error, bundleTop;
     private DateTimeOffset? lastCheck;
+    // The persisted timestamp is for the UI. A fresh launcher must see updates published since the previous run.
+    private DateTimeOffset? lastCheckThisRun;
 
     /// <summary>Tests replace the free-space probe (the build PC's C: is nearly full).</summary>
     internal Func<string, long> FreeSpace { get; set; } = folder => new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))!).AvailableFreeSpace;
@@ -115,7 +117,7 @@ public sealed class UpdateService
 
     // ---------------------------------------------------------------- check
 
-    /// <summary>Automatic (at most every 6 h, failures silent) or manual (at most every 10 s, errors shown). Never throws for the network.</summary>
+    /// <summary>Check on startup, throttle reconnects for 6 h and manual checks for 10 s. Automatic failures are silent.</summary>
     public async Task<UpdateView> CheckAsync(bool manual, CancellationToken cancellation)
     {
         if (!Enabled || config is null) return View();
@@ -123,7 +125,7 @@ public sealed class UpdateService
         lock (sync)
         {
             if (phase is "downloading" or "verifying" or "extracting" or "starting" or "started") return View();
-            if (lastCheck is { } last && now - last < (manual ? ManualInterval : AutoInterval) && now >= last) return View();
+            if ((manual ? lastCheck : lastCheckThisRun) is { } last && now - last < (manual ? ManualInterval : AutoInterval) && now >= last) return View();
         }
         if (http is null)
         {
@@ -176,7 +178,7 @@ public sealed class UpdateService
             }
             lock (sync)
             {
-                lastCheck = now;
+                lastCheckThisRun = lastCheck = now;
                 if (found.Count > 0)
                 {
                     var best = found.OrderByDescending(f => f.Feed.ReleaseUtc).First();

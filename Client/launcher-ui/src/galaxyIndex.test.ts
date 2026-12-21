@@ -3,7 +3,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {BUCKET,PERMIT_SYSTEMS,permitLocked,anchored,bucketsIn,buildAtlas,buildLayer,clearRaster,columnLabel,isShown,lodOf,lookFor,makeRaster,moveCamera,
- rasterize,sectorColumns,sectorLabel,sectorOf,sectorStart,toWorld,type Star,LIVE_CODE,liveKind,mergeLive,parseLive,type LiveRow} from "./galaxyIndex.ts";
+ rasterize,sectorColumns,sectorLabel,sectorOf,sectorStart,toWorld,type Star,LIVE_CODE,liveKind,mergeLive,mergeMap,liveMatch,parseLive,type LiveRow} from "./galaxyIndex.ts";
 
 const star=(address:string,name:string,x:number,y:number,z:number,pop=0,power=-1):Star=>[address,name,x,y,z,power,pop,0,"",""];
 // Catalogue coordinates (director-galaxy rows 10477373803, 3238296097059, 20578934).
@@ -168,6 +168,40 @@ test("parseLive tolerates an older server and drops malformed rows",()=>{
  // Nested members are rebuilt with safe types, so the panel never calls a method on a wrong one.
  const odd=parseLive(liveReply([{...colony("5","building",[0,0,0]),arrived:"x",facilities:[null,{name:7,built:"yes"}],port:{population:"many"},depot:{provided:"4"}}])).rows[0];
  assert.deepEqual([odd.arrived,odd.facilities,odd.port?.population,odd.depot?.provided],[undefined,[{name:"",planetary:false,built:false}],0,0]);
+});
+
+test("map discovers new stars and fills missing names without overwriting known stars or duplicating colonies",()=>{
+ const data=[star("1","Published",0,0,0),star("2","",1,2,3)];
+ const live=parseLive(liveReply([colony("9007199254740993","building",[1,2,3],{name:"New home"})])).rows;
+ const surveys={format:1,rows:[
+  ["1","Another name",90,90,90,true],["2","Filled",7,8,9,false],["9007199254740993","Seen here",30,40,50,true],
+  ["9","First visit",0,0,20,true],["9","Earlier",2,3,4,false],["9","Last visit",20,-1,40,true],
+  ["3","Sky",20,30,40,false],["4","",1,2,3,true],["5","Wrong",0,NaN,0,true],[6,"Numeric",0,0,0,true],
+  ["7","Invalid",0,0,150000,false],["36028797018963968","Not a system",0,0,0,false]],truncated:5};
+ const merged=mergeMap(data,live,surveys,null);
+ assert.equal(merged.rows[0],data[0]);assert.equal(data[1][1],"");
+ assert.deepEqual(merged.rows.slice(1).map(s=>s.slice(0,5)),[["2","Filled",1,2,3],["9007199254740993","New home",30,40,50],["9","Last visit",20,-1,40],["3","Sky",20,30,40]]);
+ assert.deepEqual([...merged.added],["9007199254740993","9","3"]);assert.equal(merged.surveyTruncated,5);
+ assert.equal(merged.observed.get("9")?.local,true);
+ assert.equal(liveMatch("9","surveys",merged.flags,merged.fronts,merged.observed),true);
+ assert.equal(liveMatch("9","mine",merged.flags,merged.fronts,merged.observed),false);
+ assert.equal(mergeMap(data,[],undefined,undefined).rows,data)
+});
+
+test("AX fronts resolve exact addresses or names, deduplicate, keep estimates explicit and stay out of replay",()=>{
+ const data=[star("1","Deciat",2,3,4),star("2","Asterope",100,0,10)];
+ const m=mergeMap(data,[],undefined,[
+  {system:"",name:"deCIat",stage:"Invasion",dynamic:false},{system:"1",stage:"Alert",dynamic:true},
+  {system:"2",stage:"Incursion",dynamic:true,score:2,threshold:4,due:101},
+  {system:"3",stage:"Recovery",dynamic:true,name:"New",xyz:[30,0,90],est:8},
+  {system:"4",stage:"Alert",dynamic:false},{system:"",name:"Unmapped",stage:"Alert",dynamic:false},
+  {system:"1",stage:"__proto__",dynamic:true},{system:"5",stage:"Bogus",dynamic:true},{}]);
+ assert.equal(m.fronts.size,3);assert.equal(m.unmapped,2);assert.equal(m.fronts.get("1")?.stage,"Invasion");
+ assert.equal(m.fronts.get("2")?.threshold,4);assert.equal(m.fronts.get("3")?.est,8);
+ assert.deepEqual(m.rows[2],["3","New",30,0,90,-1,0,0,"",""]);
+ assert.equal(m.rows[2][7],0);assert.equal(liveMatch("2","ax",m.flags,m.fronts,m.observed),true);
+ assert.equal(liveMatch("9","ax",m.flags,m.fronts,m.observed),false);
+ assert.equal(liveMatch("9","ax",undefined,m.fronts,m.observed),true)
 });
 
 test("mergeLive appends new systems, flags catalogue ones and keeps 64-bit addresses exact",()=>{

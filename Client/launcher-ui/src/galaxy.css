@@ -58,13 +58,23 @@
 .gd-tools button{background:#0b0910;border-color:var(--gd-hud-line);color:var(--gd-hud-b);text-align:center;min-width:34px;
  font-weight:600;letter-spacing:.04em}
 .gd-tools button:hover:not(:disabled){background:#2a170b;border-color:var(--gd-hud);color:#fff}
-.gd-key{position:absolute;bottom:42px;left:12px;flex-wrap:wrap;background:#0b0910;border:1px solid var(--gd-line);border-radius:var(--gd-r);
+.gd-key{position:absolute;bottom:42px;left:12px;max-width:calc(100% - 24px);flex-wrap:wrap;background:#0b0910;border:1px solid var(--gd-line);border-radius:var(--gd-r);
  padding:5px 10px;font-size:12px;color:var(--gd-sub);pointer-events:none;z-index:1}
 .gd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;flex-shrink:0}
 /* Live systems: the canvas shapes (filled square = own colony, dashed square = under construction, triangle = NPC change). */
 .gd i.gd-live-mine{border-radius:0;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.9}
 .gd i.gd-live-building{border-radius:0;background:transparent!important;border:1.5px dashed currentColor;width:9px;height:9px}
 .gd i.gd-live-npc{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);width:9px;height:9px}
+.gd i.gd-survey-icon{border-radius:0;background:currentColor;clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);width:10px;height:10px}
+.gd .gd-ax,.gd .gd-survey{padding:7px 10px;margin:10px 0;border-left:2px solid currentColor;background:var(--gd-raised);font-size:13px}
+.gd .gd-survey{color:#73e4ff}
+.gd .gd-ax small,.gd .gd-survey small{margin-top:4px}
+.gd .gd-fronts>div{overflow:auto;max-height:170px;scrollbar-width:thin}
+.gd aside .gd-fronts .gd-link{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:6px 8px}
+.gd .gd-fronts .gd-link span{min-width:0;overflow-wrap:anywhere}
+.gd .gd-fronts .gd-link b{flex:none;font-size:12px;font-weight:600}
+.gd .gd-fronts .gd-link[aria-current]{background:var(--gd-raised)}
+.gd .gd-fronts h3::before{content:"";display:inline-block;margin-right:7px;vertical-align:-1px;width:11px;height:10px;background:#b6eb61;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%)}
 .gd-live-stage{display:inline-block;margin:0 0 8px;padding:2px 8px;border:1px solid currentColor;font:600 10.5px var(--gd-display);letter-spacing:.12em;text-transform:uppercase}
 .gd-meter{height:4px;background:var(--gd-line);margin:4px 0 8px}.gd-meter b{display:block;height:100%;background:currentColor}
 .gd-legend{flex-wrap:wrap;padding:7px 10px;gap:4px;font-size:12px;justify-content:center;border-top:1px solid var(--gd-line);background:#0b0910}

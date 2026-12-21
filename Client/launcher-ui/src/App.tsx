@@ -2554,7 +2554,7 @@ interface Updates {
   check(manual: boolean): Promise<void>; download(): Promise<void>; install(): Promise<void>; dismiss(): void;
 }
 
-/** The start check (automatic: the sidecar throttles it to once per 6 h and keeps its failures silent), polling while the sidecar downloads,
+/** The startup check runs once per launcher process. Reconnect checks are throttled for 6 h. Poll while the sidecar downloads,
  *  and the actions of the banner and the Settings section. Never blocks Play: every failure stays inside this hook. `connected`: the
  *  launcher state has loaded; the automatic check waits for it (the sidecar may still be starting) and runs again after a reconnect. */
 function useUpdates(backend: Backend, connected: boolean): Updates {

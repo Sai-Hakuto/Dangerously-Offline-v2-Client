@@ -165,6 +165,79 @@ export function mergeLive(rows:Star[],live:readonly LiveRow[]){
  return {rows:extra.length?rows.concat(extra):rows,flags,added,skipped}
 }
 
+// Read-only overlays from the running world. Scenarios the pilot can stop stay in the separate events list.
+export const FRONT_COLORS={Invasion:"#b6eb61",Controlled:"#ff835d",Alert:"#ffcd62",Incursion:"#db98ff",Rumour:"#9bb4e7",Recovery:"#56e2c3"};
+export const SURVEY_COLOR="#73e4ff";
+export type FrontStage=keyof typeof FRONT_COLORS;
+export type Front={system:string;stage:FrontStage;dynamic:boolean;score:number;threshold:number;due:number;est:number};
+type Survey={name:string;at:[number,number,number];local:boolean};
+const validAddress=(id:unknown):id is string=>typeof id==="string"&&ADDRESS.test(id)&&BigInt(id)<=36028797018963967n;
+const validPosition=(a:unknown):a is Survey["at"]=>Array.isArray(a)&&a.length===3&&a.every((c,i)=>finite(c)&&bucketOf(c,i)>=0&&bucketOf(c,i)<1024);
+const mapName=(value:unknown)=>typeof value==="string"&&value.length<=128&&![...value].some(c=>c.charCodeAt(0)<32)?value.trim():"";
+const countOf=(v:unknown)=>finite(v)&&v>0&&Number.isSafeInteger(v)?v:0;
+
+export function mergeMap(rows:Star[],live:readonly LiveRow[],surveys:unknown,frontData:unknown){
+ const section=surveys as {format?:unknown;rows?:unknown;truncated?:unknown}|null;
+ const observed=new Map<string,Survey>();
+ if(section?.format===1&&Array.isArray(section.rows))for(const v of section.rows){
+  if(!Array.isArray(v)||v.length!==6||!validAddress(v[0])||typeof v[5]!=="boolean")continue;
+  const name=mapName(v[1]),at=v.slice(2,5);
+  if(name&&validPosition(at)&&(!observed.get(v[0])?.local||v[5]))observed.set(v[0],{name,at,local:v[5]})
+ }
+ const pending=Array.isArray(frontData)?frontData:[];
+ const unresolved=new Set<string>();
+ for(const f of pending)if(f?.system===""&&mapName(f.name))unresolved.add(mapName(f.name).toLowerCase());
+ const byName=new Map<string,string>();
+ const merged=mergeLive(rows,live),added=merged.added;
+ let result=merged.rows;
+ // Only copy the row vector on the first actual edit. A named atlas always wins; reported coordinates
+ // place a missing colony ahead of any boxel estimate. Blank digest names can be filled by a real visit.
+ function writable(){if(result===rows)result=rows.slice();return result}
+ const missing=new Set(observed.keys()),unplaced=new Set<string>();
+ for(const f of pending)if(validAddress(f?.system))unplaced.add(f.system);
+ if(missing.size||unplaced.size||unresolved.size)for(let i=0;i<result.length;i++){
+  const star=result[i],id=star[0];
+  if(unresolved.size&&unresolved.has(star[1].toLowerCase()))byName.set(star[1].toLowerCase(),id);
+  unplaced.delete(id);
+  if(!missing.delete(id))continue;
+  const seen=observed.get(id)!;
+  if(added.has(id)||!star[1]){
+   const updated:Star=[...star];
+   updated[1]=star[1]||seen.name;
+   if(added.has(id)){[updated[2],updated[3],updated[4]]=seen.at}
+   writable()[i]=updated
+  }
+ }
+ for(const [id,seen] of observed){
+  if(unresolved.has(seen.name.toLowerCase())&&!byName.has(seen.name.toLowerCase()))byName.set(seen.name.toLowerCase(),id);
+  if(!missing.has(id))continue;
+  added.add(id);unplaced.delete(id);
+  writable().push([id,seen.name,...seen.at,-1,0,0,"",""])
+ }
+ const fronts=new Map<string,Front>();
+ let unmapped=0;
+ for(const f of pending){
+  if(!f||typeof f.stage!=="string"||!Object.hasOwn(FRONT_COLORS,f.stage)||typeof f.dynamic!=="boolean")continue;
+  const name=mapName(f.name),id=f.system===""?byName.get(name.toLowerCase()):f.system;
+  if(!validAddress(id)){unmapped++;continue}
+  if(fronts.has(id))continue;
+  let est=0;
+  if(unplaced.has(id)){
+   if(!validPosition(f.xyz)){unmapped++;continue}
+   writable().push([id,name,f.xyz[0],f.xyz[1],f.xyz[2],-1,0,0,"",""]);
+   added.add(id);est=finite(f.est)&&f.est>0?f.est:0
+  }
+  fronts.set(id,{system:id,stage:f.stage,dynamic:f.dynamic,score:countOf(f.score),threshold:countOf(f.threshold),due:countOf(f.due),est})
+ }
+ return {...merged,rows:result,observed,fronts,unmapped,surveyTruncated:countOf(section?.truncated)}
+}
+export function liveMatch(id:string,only:string,flags:Map<string,LiveRow>|undefined,fronts:Map<string,Front>,observed:Map<string,Survey>){
+ if(!only||!flags)return true;
+ if(only==="ax")return fronts.has(id);
+ if(only==="surveys")return observed.has(id);
+ return only==="mine"?flags.get(id)?.kind==="colony":flags.has(id)
+}
+
 export type Layer={
  mask:Uint8Array;      // 1 = passes the current filters
  rgb:Int32Array;       // 0xRRGGBB map colour

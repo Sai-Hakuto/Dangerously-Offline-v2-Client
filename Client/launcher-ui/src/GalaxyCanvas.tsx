@@ -8,7 +8,7 @@ export type {Star,Camera};
 export {axes,moveCamera};
 // Event marks are diamonds / rings; live systems (shape set) are squares (own colony), dashed squares (under construction) or triangles (NPC
 // change) up close, and per-sector count badges at galaxy and sector zoom.
-export type Mark={star:Star,color:string,shape?:"square"|"dashed"|"triangle"};
+export type Mark={star:Star,color:string,shape?:"square"|"dashed"|"triangle"|"front"|"survey";label?:string};
 export const palette=["#ffb55a","#6bddfb","#f66388","#be8fff","#6fdba0","#ff9092","#68a2ff","#d9c575","#df7350","#e484c7","#91d46a","#8babe7"];
 export const blocColor=(name:string)=>({Empire:"#abb8ff",Federation:"#f58281",Alliance:"#72e1a2",Independent:"#f2c77c"} as Record<string,string>)[name]??"#7490ae";
 export const starName=(s:Star)=>s[1]||s[0];
@@ -27,7 +27,7 @@ const css=(c:number,a=1)=>`rgba(${(c>>16)&255},${(c>>8)&255},${c&255},${a})`;
 
 type Props={atlas:Atlas;layer:Layer;plane:number;selected:Star|null;camera:Camera;home:Camera;
  onCamera:(c:Camera)=>void;onSelect:(s:Star)=>void;marks:Mark[];ru:boolean};
-type Pick={slot:number,count:number,x:number,y:number};
+type Pick={slot:number,count:number,x:number,y:number,label?:string};
 type Engine={request:(c:Camera)=>void;snapNext:()=>void;kick:()=>void;dispose:()=>void};
 
 function niceUnit(ly:number){const p=10**Math.floor(Math.log10(ly)),m=ly/p;return (m>=5?5:m>=2?2:1)*p}
@@ -37,6 +37,7 @@ function niceUnit(ly:number){const p=10**Math.floor(Math.log10(ly)),m=ly/p;retur
 function createEngine(el:HTMLCanvasElement,tip:HTMLDivElement,hud:HTMLDivElement,status:HTMLDivElement,props:{current:Props}):Engine{
  const ctx=el.getContext("2d")!,stars=document.createElement("canvas"),sctx=stars.getContext("2d")!;
  const motion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+ const frontPicks:Pick[]=[];
  let live:Camera={...props.current.camera},target:Camera={...live},anchor:{wx:number,wy:number,sx:number,sy:number}|null=null;
  let reported:Camera|null=null,snap=false,raf=0,last=0,paints=0,hover:Pick|null=null,lod:Lod="local";
  let raster:Raster|null=null,image:ImageData|null=null,lastBox:[number,number,number,number]=[0,0,-1,-1];
@@ -224,14 +225,27 @@ function createEngine(el:HTMLCanvasElement,tip:HTMLDivElement,hud:HTMLDivElement
   // 7. Event markers at every zoom level; live systems one by one from the local view in (at most LIVE_ICONS on screen).
   const wide=lod==="galaxy"||lod==="sector";
   let icons=0;
+  frontPicks.length=0;
   for(const mk of marks){
-   if(mk.shape&&(wide||icons>=LIVE_ICONS))continue;
+   if(mk.shape&&mk.shape!=="front"&&((wide&&mk.shape!=="survey")||icons>=LIVE_ICONS))continue;
    const i=atlas.slot.get(mk.star);if(i===undefined)continue;
    const p=posOf(i);if(p.x<-8||p.x>w+8||p.y<-8||p.y>h+8||!free(p.x-7,p.y-7,p.x+7,p.y+7))continue;
    ctx.strokeStyle=mk.color;ctx.fillStyle=mk.color;ctx.lineWidth=1.6;ctx.beginPath();
-   if(mk.shape){
+   if(mk.shape==="front"){
+    // AX fronts remain individually selectable in dense clusters, even when a nearby port is brighter.
+    frontPicks.push({slot:i,count:1,x:p.x,y:p.y,label:mk.label});
+    const radius=wide?6:9;
+    for(let j=0;j<6;j++){
+     const angle=j*Math.PI/3;
+     ctx.lineTo(p.x+radius*Math.cos(angle),p.y+radius*Math.sin(angle))
+    }
+    ctx.closePath();ctx.fillStyle=HALO;ctx.globalAlpha=.8;ctx.fill();ctx.globalAlpha=1;ctx.stroke();
+    ctx.fillStyle=mk.color;ctx.beginPath();ctx.arc(p.x,p.y,wide?2:3,0,Math.PI*2);ctx.fill()
+   }
+   else if(mk.shape){
     icons++;
-    if(mk.shape==="triangle"){ctx.moveTo(p.x,p.y-7.5);ctx.lineTo(p.x+6.5,p.y+4.5);ctx.lineTo(p.x-6.5,p.y+4.5);ctx.closePath();ctx.stroke()}
+    if(mk.shape==="survey"){const r=wide?3:5;ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x,p.y+r);ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x+r,p.y);ctx.stroke()}
+    else if(mk.shape==="triangle"){ctx.moveTo(p.x,p.y-7.5);ctx.lineTo(p.x+6.5,p.y+4.5);ctx.lineTo(p.x-6.5,p.y+4.5);ctx.closePath();ctx.stroke()}
     else{
      if(mk.shape==="dashed")ctx.setLineDash([3,2]);
      ctx.rect(p.x-6,p.y-6,12,12);ctx.stroke();ctx.setLineDash([]);
@@ -337,6 +351,11 @@ function createEngine(el:HTMLCanvasElement,tip:HTMLDivElement,hud:HTMLDivElement
   if(!raster)return null;
   const {atlas,plane}=props.current,[a,b]=planeAxes[plane],c=[atlas.x,atlas.y,atlas.z],k=size().w/live.span,{w,h}=size();
   const cx=Math.floor(x/PICK),cy=Math.floor(y/PICK);let best:Pick|null=null,dist=13*13;
+  for(const front of frontPicks){
+   const d=(front.x-x)**2+(front.y-y)**2;
+   if(d<dist&&d<=81&&props.current.layer.mask[front.slot]){dist=d;best=front}
+  }
+  if(best)return best;
   for(let j=cy-1;j<=cy+1;j++)for(let i=cx-1;i<=cx+1;i++){
    if(i<0||j<0||i>=raster.cw||j>=raster.ch)continue;
    const cell=j*raster.cw+i,s=raster.best[cell]-1;if(s<0)continue;
@@ -357,7 +376,7 @@ function createEngine(el:HTMLCanvasElement,tip:HTMLDivElement,hud:HTMLDivElement
   }else if(p){
    const s=atlas.rows[p.slot],cluster=p.count>1&&lod!=="close";
    title.textContent=cluster?p.count+(ru?" систем · приблизить":" systems · zoom in"):starName(s);
-   sub.textContent=(cluster?starName(s)+" · ":"")+sectorLabel(sectorOf(s[2],s[3],s[4]))+(s[6]>0?" · "+s[6].toLocaleString(ru?"ru-RU":"en-US"):"")
+   sub.textContent=p.label??((cluster?starName(s)+" · ":"")+sectorLabel(sectorOf(s[2],s[3],s[4]))+(s[6]>0?" · "+s[6].toLocaleString(ru?"ru-RU":"en-US"):""))
   }else{tip.hidden=true;return}
   tip.hidden=false;
   tip.style.left=Math.max(0,Math.min(w-230,(p?p.x:x)+14))+"px";tip.style.top=Math.max(0,(p?p.y:y)-46)+"px"
