@@ -15,11 +15,13 @@ An offline launcher for a certain space game.
 | Edition | Installation | Download |
 | --- | --- | --- |
 | **Web Setup** | Install Patch 1 or select matching component ZIPs. | [GitHub](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases/download/alpha-40456047/EDO-Web-Setup.exe) · [Site](https://dangerously-offline.online/downloads/app/edo-web-40456047/EDO-Web-Setup.exe) |
-| **Standalone** | Extract the complete ZIP and run EDO-Setup.exe. | [GitHub](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data/releases/download/alpha-49a4346e/EDO-alpha-49a4346e.zip) · [Site](https://dangerously-offline.online/updates/alpha/packages/EDO-alpha-49a4346e.zip) |
+| **Data** | Select the ZIP in Web Setup to install offline. | [GitHub](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data/releases/download/edo-web-40456047/EDO-Data-40456047.zip) · [Site](https://dangerously-offline.online/downloads/data/edo-web-40456047/EDO-Data-40456047.zip) |
 
 **Required** · Game 4.5.0.2 (337764)
 
-Standalone contains the original 49a4346e release. Web Setup installs the latest build from GitHub or the project site and resumes interrupted downloads. No GitHub account is required.
+Web Setup installs the latest build from GitHub or the project site and resumes interrupted downloads. No GitHub account is required. For an offline installation, copy both files to a local drive and leave the ZIP compressed.
+
+If an earlier launcher reports a socket permission error, run the current Web Setup once over your installation. Confirm the Windows network protection step. The game stays isolated while the launcher checks for updates over HTTPS.
 
 Patch 1 adds three evolving Thargoid fronts to the launcher map. Search for newly discovered stars by name or system address. The launcher checks for signed updates at startup.
 
