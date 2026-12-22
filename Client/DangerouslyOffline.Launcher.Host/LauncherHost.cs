@@ -406,6 +406,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
         var (normalizedAddress, normalizedPin) = RemoteRegistration.Normalize(address, pin);
         var template = templateName is not null && repository.Profiles.Any(p => ProfileMerge.SameName(p.Name, templateName)) ? repository.Get(templateName)
             : repository.Profiles.FirstOrDefault(p => p.RemoteSolo is not null) ?? repository.Profiles.FirstOrDefault();
+        repository.RequireStateRead();   // before the server is asked: an account whose profile cannot be saved would be lost to the player
         var result = await (register ?? RemoteRegistration.RegisterAsync)(normalizedAddress, normalizedPin, request, cancellation);
         // A template without a build folder or game file (a fresh PC) is completed from the package build and the setup checklist's game.
         var defaults = await SetupDefaultsAsync(cancellation);

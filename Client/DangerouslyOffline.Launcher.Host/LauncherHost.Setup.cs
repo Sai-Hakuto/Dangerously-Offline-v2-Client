@@ -20,11 +20,14 @@ public sealed class SetupRefusedException(string code, string message, Connectio
     public ConnectionChange? Change { get; } = change;
 }
 
-/// <summary>The read-only firewall look of the final check: the number of rules in the «EDO netguard» group (EDO Setup's own criterion),
-/// or null when the rules could not be read. Only Program.cs wires the real one (<see cref="WindowsNetguardProbe"/>); tests pass a fake.</summary>
+/// <summary>What the firewall holds for the network guard: the number of enabled rules in the «EDO netguard» group (EDO Setup's own criterion),
+/// the programs an enabled outbound block rule of that group names, and whether the Windows Firewall applies rules at all now.</summary>
+public sealed record NetguardRules(int Count, IReadOnlyCollection<string> Blocked, bool FirewallOn = true);
+
+/// <summary>The read-only firewall look of the final check, or null when the rules could not be read. Only Program.cs wires the real one (<see cref="WindowsNetguardProbe"/>); tests pass a fake.</summary>
 public interface INetguardProbe
 {
-    Task<int?> CountRulesAsync(CancellationToken cancellation);
+    Task<NetguardRules?> ReadRulesAsync(CancellationToken cancellation);
 }
 
 /// <summary>One checklist row. <see cref="Status"/>: ok, bad, wait (not done yet), locked (an earlier step is not done), later (a later
@@ -74,8 +77,8 @@ public sealed partial class LauncherHost
     private List<SetupCheckView>? lastChecks;
     // When the final check passed in THIS process. Never persisted: after a restart the check must run again.
     private DateTimeOffset? verifiedAt;
-    // The «EDO netguard» rule count read by the last final check of this run (null = not read or unreadable). Display only.
-    private (bool Read, int? Count)? netguardRules;
+    // The «EDO netguard» rules read by the last final check of this run (null = not read or unreadable). Display only.
+    private (bool Read, NetguardRules? Rules)? netguardRules;
     // Bumped (under setupGate) whenever the game folder or the server changes or the checklist reopens: a firewall read that started
     // before a bump is dropped, so a count read for the old choice never comes back after the reset.
     private int netguardEpoch;
@@ -269,6 +272,8 @@ public sealed partial class LauncherHost
     /// interrupted (the record still lists half-written files), or none.</summary>
     internal sealed record SetupInstall(string? Root, bool Launcher, string Copy)
     {
+        /// <summary>Step 1's verified game file: the program the network guard must block. Null while step 1 is not green.</summary>
+        public string? Game { get; init; }
         public bool FromSetup => Root is not null && Launcher;
     }
 
@@ -283,7 +288,7 @@ public sealed partial class LauncherHost
             true when game.Ok && state.GameFolder is { } folder && Inside(folder, Path.Combine(root, "Game")) => "complete",
             _ => "none"
         };
-        return new(root, launcher, copy);
+        return new(root, launcher, copy) { Game = game.Ok ? game.Executable : null };
     }
 
     /// <summary>True: a finished copy record; false: a record of a copy that did not finish (half-written files listed); null: no record, or
@@ -336,7 +341,7 @@ public sealed partial class LauncherHost
 
     /// <summary>The checks of spec 2.1 step 6 beyond G2, S1 and the server. Without EDO Setup they need the game copy (P3) and the network
     /// guard (P2): shown as «later», never green. After EDO Setup they say what Setup did ("info": not re-checked by the launcher); the
-    /// network guard shows the rule count of the last final check, and green only when rules were actually found.</summary>
+    /// network guard shows the last final check's reading: green only when an active outbound block rule names step 1's game file.</summary>
     private SetupCheckView[] LaterChecks(SetupInstall install)
     {
         var baseline = install.Copy == "complete"
@@ -363,34 +368,48 @@ public sealed partial class LauncherHost
             null => new("netguard", title, options.Netguard is null ? "info" : "wait", options.Netguard is null
                 ? UiText.Tr("Ставится в EDO Setup; эта сборка лаунчера правила брандмауэра не читает.", "Set up by EDO Setup; this launcher build does not read the firewall rules.")
                 : UiText.Tr("Не проверено", "Not checked")),
-            { Count: null } => new("netguard", title, "info",
+            { Rules: null } => new("netguard", title, "info",
                 UiText.Tr("Ставится в EDO Setup; лаунчер не смог прочитать правила брандмауэра.", "Set up by EDO Setup; the launcher could not read the firewall rules.")),
-            { Count: 0 } => new("netguard", title, "info",
+            { Rules.Count: 0 } => new("netguard", title, "info",
                 UiText.Tr("Правил группы «EDO netguard» нет: защита не ставилась (в EDO Setup её можно пропустить) или удалена. Чтобы поставить, запустите EDO Setup ещё раз.",
                     "There are no «EDO netguard» rules: the protection was skipped in EDO Setup (it is optional) or removed. To set it up, run EDO Setup again.")),
-            { Count: var count } => new("netguard", title, "ok",
-                UiText.Tr("Правил группы «EDO netguard»: {0}. Лаунчер только считает их; полная проверка — Verify-EdoFirewall.ps1.",
-                    "«EDO netguard» rules found: {0}. The launcher only counts them; the full check is Verify-EdoFirewall.ps1.", count))
+            { Rules.FirewallOn: false } => new("netguard", title, "info",
+                UiText.Tr("Правила «EDO netguard» есть, но брандмауэр Windows выключен для текущей сети, поэтому они не действуют. Включите его в «Безопасность Windows».",
+                    "The «EDO netguard» rules exist, but Windows Firewall is off for the current network, so they do nothing. Turn it on in Windows Security.")),
+            { Rules: { } rules } when install.Game is { } game && !rules.Blocked.Any(program => SameFile(program, game)) => new("netguard", title, "info",
+                UiText.Tr("Правила «EDO netguard» есть, но не для этого файла игры: {0}. Чтобы закрыть ему доступ в сеть, запустите EDO Setup ещё раз.",
+                    "The «EDO netguard» rules exist, but not for this game file: {0}. To block its network access, run EDO Setup again.", game)),
+            { Rules: not null } when install.Game is null => new("netguard", title, "wait", UiText.Tr("Не проверено", "Not checked")),
+            { Rules.Count: var count } => new("netguard", title, "ok",
+                UiText.Tr("Игра закрыта правилами «EDO netguard» (правил в группе: {0}). Полная проверка — Verify-EdoFirewall.ps1.",
+                    "The game is blocked by the «EDO netguard» rules (rules in the group: {0}). The full check is Verify-EdoFirewall.ps1.", count))
         };
+    }
+
+    /// <summary>The program path of a firewall rule names this file (Windows: any case, either slash, environment variables).</summary>
+    private static bool SameFile(string program, string file)
+    {
+        try { return Path.GetFullPath(Environment.ExpandEnvironmentVariables(program)).Equals(Path.GetFullPath(file), StringComparison.OrdinalIgnoreCase); }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
     }
 
     /// <summary>Forgets the firewall count of the last final check (call under setupGate).</summary>
     private void ResetNetguard() { netguardRules = null; netguardEpoch++; }
 
-    /// <summary>Reads the «EDO netguard» rule count for the final check (read-only, bounded by <see cref="NetguardProbeTimeout"/>); any failure is
+    /// <summary>Reads the «EDO netguard» rules for the final check (read-only, bounded by <see cref="NetguardProbeTimeout"/>); any failure is
     /// «could not read» (null), never a pass. Called with no gate held.</summary>
-    private static async Task<int?> ReadNetguardAsync(INetguardProbe probe, CancellationToken cancellation)
+    private static async Task<NetguardRules?> ReadNetguardAsync(INetguardProbe probe, CancellationToken cancellation)
     {
-        int? count;
+        NetguardRules? rules;
         try
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             limit.CancelAfter(NetguardProbeTimeout);
-            count = await probe.CountRulesAsync(limit.Token).WaitAsync(limit.Token);
+            rules = await probe.ReadRulesAsync(limit.Token).WaitAsync(limit.Token);
         }
-        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested) { count = null; }
-        catch (Exception error) when (error is not OperationCanceledException) { count = null; }
-        return count is < 0 ? null : count;
+        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested) { rules = null; }
+        catch (Exception error) when (error is not OperationCanceledException) { rules = null; }
+        return rules is { Count: >= 0 } ? rules : null;
     }
 
     private async Task<SetupGameView> GameOf(SetupStateFile state, bool force, CancellationToken cancellation)
@@ -599,7 +618,7 @@ public sealed partial class LauncherHost
 
     /// <summary>Step 6: the final check. G2 (hashed again), S1, and the server's health and onboarding over the pin. Without EDO Setup the
     /// copy baseline, client files and the network guard N1 are shown as «в следующей версии» and never pass; after EDO Setup they say what
-    /// Setup did, and N1 shows the «EDO netguard» rule count read now (<see cref="INetguardProbe"/>). None of them decides the result.</summary>
+    /// Setup did, and N1 shows the «EDO netguard» rules read now (<see cref="INetguardProbe"/>). None of them decides the result.</summary>
     public async Task<SetupView> SetupVerifyAsync(CancellationToken cancellation)
     {
         // The firewall read (COM, up to NetguardProbeTimeout) runs with no gate held, so GET /api/setup and the other steps are never blocked
@@ -609,11 +628,11 @@ public sealed partial class LauncherHost
         await setupGate.WaitAsync(cancellation);
         try { fromSetup = InstallOf(LoadSetup(), new SetupGameView(null, null, false, "")).FromSetup; epoch = netguardEpoch; }
         finally { setupGate.Release(); }
-        (bool Read, int? Count)? rules = fromSetup && options.Netguard is { } probe ? (true, await ReadNetguardAsync(probe, cancellation)) : null;
+        (bool Read, NetguardRules? Rules)? rules = fromSetup && options.Netguard is { } probe ? (true, await ReadNetguardAsync(probe, cancellation)) : null;
         return await Setup(state => VerifyLocked(state, rules, epoch, cancellation), cancellation);
     }
 
-    private async Task<SetupView> VerifyLocked(SetupStateFile state, (bool Read, int? Count)? rules, int epoch, CancellationToken cancellation)
+    private async Task<SetupView> VerifyLocked(SetupStateFile state, (bool Read, NetguardRules? Rules)? rules, int epoch, CancellationToken cancellation)
     {
         var checks = new List<SetupCheckView>();
         var game = await GameOf(state, true, cancellation);

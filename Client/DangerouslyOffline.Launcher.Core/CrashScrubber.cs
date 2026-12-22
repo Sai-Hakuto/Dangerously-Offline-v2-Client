@@ -73,21 +73,25 @@ public sealed class CrashScrubber
     private const RegexOptions Ignore = Options | RegexOptions.IgnoreCase;
     private const string WordBefore = @"(?<![\p{L}\p{N}_])", WordAfter = @"(?![\p{L}\p{N}_])";
 
-    private static readonly Regex UsersPath = new(@"(?<![\p{L}\p{N}_])([A-Za-z]:(?:\\\\|\\|/)(?:Users|Documents and Settings)(?:\\\\|\\|/))(?!<)([^\\/:*?""<>|\r\n]+)", Ignore);
-    private static readonly Regex EmailPattern = new(@"(?<![\w.%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w-])", Ignore);
-    private static readonly Regex UrlCredentials = new(@"\b((?:https?|wss?|tcp|udp)://)[^/\s""'<>\\?#]*@", Ignore);
-    private static readonly Regex UrlHost = new(@"\b((?:https?|wss?|tcp|udp)://)(?!<)(\[[0-9A-Fa-f:.]+\]|[^/\s:""'<>\\@]+)", Ignore);
+    // JSON printed inside an ordinary log line keeps its escapes. An escaped backslash before the "u" ("\\ubeef") is a path, not an escape.
+    private static readonly Regex EscapedCharacter = new(@"(?<!\\)((?:\\\\)*)\\u([0-9A-Fa-f]{4})", Options);
+    // One such character inside a value: a rule whose value cannot hold a backslash must still run past it, or the rest stays readable.
+    private const string Escape = @"\\u[0-9A-Fa-f]{4}";
+    private static readonly Regex UsersPath = new(@"(?<![\p{L}\p{N}_])([A-Za-z]:(?:\\\\|\\|/)(?:Users|Documents and Settings)(?:\\\\|\\|/))(?!<)((?:[^\\/:*?""<>|\r\n]|" + Escape + ")+)", Ignore);
+    private static readonly Regex EmailPattern = new(@"(?<![\w.%+-])(?:[A-Za-z0-9._%+-]|" + Escape + @")+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w-])", Ignore);
+    private static readonly Regex UrlCredentials = new(@"\b((?:https?|wss?|tcp|udp)://)(?:[^/\s""'<>\\?#]|" + Escape + ")*@", Ignore);
+    private static readonly Regex UrlHost = new(@"\b((?:https?|wss?|tcp|udp)://)(?!<)(\[[0-9A-Fa-f:.]+\]|(?:[^/\s:""'<>\\@]|" + Escape + ")+)", Ignore);
     private static readonly Regex Ipv4 = new(@"(?<![\w.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?!\w|\.\d)", Options);
     private static readonly Regex HexRun = new(@"(?<![0-9A-Fa-f])[0-9A-Fa-f]{32,}(?![0-9A-Fa-f])", Options);
-    private static readonly Regex BearerValue = new(@"\b(Bearer|Basic)\s+(?!<)[A-Za-z0-9._~+/=-]{4,}", Ignore);
+    private static readonly Regex BearerValue = new(@"\b(Bearer|Basic)\s+(?!<)(?:[A-Za-z0-9._~+/=-]|" + Escape + "){4,}", Ignore);
     // A quoted value runs to its closing quote ("two words"); a bare one to the next space or separator.
     private static readonly Regex SecretValue = new(WordBefore + @"(?<name>password|passwd|pwd|pass|token|access[_-]?token|refresh[_-]?token|id[_-]?token|secret|client[_-]?secret|passphrase|(?:private|signing|session|client)[_-]?key|authorization|api[_-]?key|cookie|set-cookie|nonce|ticket|credentials?)(?<sep>[""']?\s*[:=]\s*)(?:(?<q>[""'])(?!<|Bearer\b|Basic\b)(?:\\[^\r\n]|(?!\k<q>)[^\\\r\n])+(?:\k<q>|$)|(?!<|Bearer\b|Basic\b)[^""'\s,;&}\]]+)", Ignore);
     private static readonly Regex SystemKeyValue = new(@"(system[_-]?keys?[""']?\s*[:=]\s*[""']?)(\d{3,20})", Ignore);
     private static readonly Regex SystemKeysPath = new(@"(EDO_SYSTEM_KEYS[""']?\s*[:=]\s*[""']?)(?!<)([^""'\r\n;]+)", Ignore);
-    private static readonly Regex EncodedRun = new(@"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/_-]{64,}={0,2}(?![A-Za-z0-9+/=_-])", Options);
-    private static readonly Regex CommanderValue = new(WordBefore + @"(commander|commandername|commander_name|cmdr|pilotname|pilot_name)([""']?\s*[:=]\s*[""']?)(?!<)([^""'\r\n,;}\]]+)", Ignore);
+    private static readonly Regex EncodedRun = new(@"(?<![A-Za-z0-9+/=_-])(?:[A-Za-z0-9+/_-]|\\u00(?:2[BbDdFf]|5[Ff])){64,}(?:=|\\u003[Dd]){0,2}(?![A-Za-z0-9+/=_-])", Options);
+    private static readonly Regex CommanderValue = new(WordBefore + @"(commander|commandername|commander_name|cmdr|pilotname|pilot_name)([""']?\s*[:=]\s*[""']?)(?!<|\s*[""']?<COMMANDER>(?:[""'\r\n,;}\]]|$))([^""'\r\n,;}\]]+)", Ignore);
     // "CMDR First Last": the first word, plus up to two more that start with a capital (so "CMDR Kestrel left" keeps "left").
-    private static readonly Regex CmdrName = new(WordBefore + @"(CMDR)\s+(?!<)([\p{L}\p{N}_'-]+(?:[ \t]+(?-i:\p{Lu})[\p{L}\p{N}_'-]*){0,2})", Ignore);
+    private static readonly Regex CmdrName = new(WordBefore + @"(CMDR)\s+(?!<)((?:[\p{L}\p{N}_'-]|" + Escape + @")+(?:[ \t]+(?:(?-i:\p{Lu})|" + Escape + @")(?:[\p{L}\p{N}_'-]|" + Escape + "){0,64}){0,2})", Ignore);
     private static readonly Regex LongNumber = new(@"(?<!\d)\d{6,20}(?!\d)", Options);
 
     private static readonly string[] SecretNames = ["password", "passwd", "pwd", "token", "secret", "authorization", "apikey", "cookie", "nonce", "ticket", "credential", "privatekey", "signingkey", "passphrase", "sessionkey", "clientkey"];
@@ -100,7 +104,7 @@ public sealed class CrashScrubber
 
     public CrashScrubber(CrashScrubValues values)
     {
-        secrets = values.Secrets.Where(s => s is { Length: >= 4 }).Distinct(StringComparer.Ordinal).OrderByDescending(s => s.Length).ToArray();
+        secrets = values.Secrets.Where(s => s is { Length: >= 4 }).SelectMany(s => new[] { s, JavaScriptEncoder.Default.Encode(s) }).Distinct(StringComparer.Ordinal).OrderByDescending(s => s.Length).ToArray();
         systemKeys = new HashSet<string>(values.SystemKeys.Where(k => k is { Length: >= 6 }), StringComparer.Ordinal);
         profiles = Literal(values.UserProfiles.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => Path.TrimEndingDirectorySeparator(p.Trim()))
             .SelectMany(p => new[] { p, p.Replace('\\', '/'), p.Replace("\\", "\\\\") }), 3, "", @"(?![\p{L}\p{N}_])");
@@ -116,10 +120,19 @@ public sealed class CrashScrubber
         computer = Literal(values.MachineName is { } machine ? [machine] : [], 3, WordBefore, WordAfter);
     }
 
+    /// <summary>One character of a known name as a pattern: itself, or for those a JSON encoder escapes also the \uXXXX form of either case
+    /// ("Pat O\u0027Brien").</summary>
+    private static string AsWritten(char character)
+    {
+        var plain = Regex.Escape(character.ToString());
+        if (char.IsAsciiLetterOrDigit(character) || character is '\\' or '/' or ':' or '.' or '-' or '_') return plain;
+        return $@"(?:{plain}|\\u{(int)char.ToUpperInvariant(character):X4}|\\u{(int)char.ToLowerInvariant(character):X4})";
+    }
+
     private static Regex? Literal(IEnumerable<string> values, int shortest, string before, string after)
     {
         var list = values.Where(v => v is not null).Select(v => v.Trim()).Where(v => v.Length >= shortest)
-            .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(v => v.Length).Select(Regex.Escape).ToArray();
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(v => v.Length).Select(v => string.Concat(v.Select(AsWritten))).ToArray();
         return list.Length == 0 ? null : new Regex(before + "(?:" + string.Join("|", list) + ")" + after, Ignore, TimeSpan.FromSeconds(2));
     }
 
@@ -227,6 +240,28 @@ public sealed class CrashScrubber
     {
         if (string.IsNullOrEmpty(text)) return text;
         if (HasPrivateMaterial(text)) return LineRemoved;
+        if (!text.Contains(@"\u", StringComparison.Ordinal)) return ApplyRules(text);
+        // The text as written first: a decoded character could end a value early or join a word, and so let through what is hidden here.
+        // Whole values go before the parts of one (an e-mail with a tail). Then what is left of the escapes is decoded, for names and
+        // addresses only readable that way.
+        text = ApplyRules(NamedValues(text));
+        var decoded = EscapedCharacter.Replace(text, Unescape);
+        return decoded == text ? text : ApplyRules(decoded);
+    }
+
+    /// <summary>The values whose name says that they are personal.</summary>
+    private static string NamedValues(string text)
+    {
+        text = SystemKeysPath.Replace(text, "$1" + SystemKeysFile);
+        text = SecretValue.Replace(text, HideSecret);
+        return CommanderValue.Replace(text, "$1$2" + Commander);
+    }
+
+    private static string HideSecret(Match match) => match.Groups["name"].Value + match.Groups["sep"].Value
+        + (match.Groups["q"].Success ? match.Groups["q"].Value + Secret + match.Groups["q"].Value : Secret);
+
+    private string ApplyRules(string text)
+    {
         text = UrlCredentials.Replace(text, "$1");
         foreach (var secret in secrets) text = text.Replace(secret, Secret, StringComparison.Ordinal);
         if (text.Contains("edo-system-keys/1", StringComparison.OrdinalIgnoreCase)) return SystemKeysLine;
@@ -243,8 +278,7 @@ public sealed class CrashScrubber
         if (shortAccounts is not null) text = shortAccounts.Replace(text, Account);
         text = HexRun.Replace(text, Hex);
         text = BearerValue.Replace(text, "$1 " + Secret);
-        text = SecretValue.Replace(text, match => match.Groups["name"].Value + match.Groups["sep"].Value
-            + (match.Groups["q"].Success ? match.Groups["q"].Value + Secret + match.Groups["q"].Value : Secret));
+        text = SecretValue.Replace(text, HideSecret);
         text = SystemKeyValue.Replace(text, "$1" + SystemKey);
         if (systemKeys.Count > 0) text = LongNumber.Replace(text, match => systemKeys.Contains(match.Value) ? SystemKey : match.Value);
         text = EncodedRun.Replace(text, match => match.Value.Any(char.IsAsciiDigit) && match.Value.Any(char.IsAsciiLetter) ? Encoded : match.Value);
@@ -256,6 +290,14 @@ public sealed class CrashScrubber
         if (computer is not null) text = computer.Replace(text, Computer);
         if (user is not null) text = user.Replace(text, User);
         return text;
+    }
+
+    /// <summary>The character of a \uXXXX escape. The characters that end a value in any rule (quotes, separators, brackets, spaces, line
+    /// breaks) and the backslash stay escaped: decoded they would cut a value short.</summary>
+    private static string Unescape(Match match)
+    {
+        var character = (char)int.Parse(match.Groups[2].ValueSpan, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return char.IsControl(character) || char.IsWhiteSpace(character) || "\"'\\<>&;,{}[]".Contains(character) ? match.Value : match.Groups[1].Value + character;
     }
 
     internal static bool HasPrivateMaterial(string text) =>

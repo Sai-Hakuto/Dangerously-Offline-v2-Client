@@ -237,13 +237,14 @@ public sealed class ProfileRepository
         lock (sync)
         {
             var notes = new List<string>();
+            unread = StatePath;
             System.IO.Directory.CreateDirectory(Directory);
             State = ReadState(notes);
             LoadError = null; Overflow = null;
             List<LaunchProfile>? onDisk = null; string? diskHash = null; var corrupt = false;
             if (File.Exists(ProfilesPath))
             {
-                try { diskHash = Sha(File.ReadAllBytes(ProfilesPath)); onDisk = ProfileStore.Load(ProfilesPath).ToList(); }
+                try { diskHash = Sha(ReadSettled(ProfilesPath)); onDisk = ProfileStore.Load(ProfilesPath).ToList(); }
                 catch (Exception error) when (error is JsonException or InvalidDataException or IOException or UnauthorizedAccessException or NotSupportedException)
                 {
                     corrupt = true;
@@ -303,6 +304,7 @@ public sealed class ProfileRepository
                     + (report.Overflow > 0 ? UiText.Tr(", не поместилось {0}", ", {0} did not fit", report.Overflow) : "") + ".");
             }
             profiles = list;
+            unread = null;
             if (!corrupt) PruneProfileState();
             MigrateServerKeys();
             if (changed && !corrupt)
@@ -633,6 +635,7 @@ public sealed class ProfileRepository
 
     private void SaveCore()
     {
+        RequireStateRead();
         ProfileStore.Save(ProfilesPath, profiles);
         var bytes = File.ReadAllBytes(ProfilesPath);
         WriteAtomic(Path.Combine(Directory, MirrorFile), bytes);
@@ -643,7 +646,29 @@ public sealed class ProfileRepository
 
     public void SaveState()
     {
-        lock (sync) WriteAtomic(StatePath, JsonSerializer.SerializeToUtf8Bytes(State, StateJson));
+        lock (sync) { RequireStateRead(); WriteAtomic(StatePath, JsonSerializer.SerializeToUtf8Bytes(State, StateJson)); }
+    }
+
+    /// <summary>The file at which the last <see cref="Open"/> failed: what this launcher holds is empty, not the player's, and must not replace
+    /// the files. Null once everything was read.</summary>
+    private string? unread;
+
+    /// <summary>Throws when nothing can be saved because the last <see cref="Open"/> failed. For a step that must not run without its save.</summary>
+    public void RequireStateRead()
+    {
+        if (unread is { } file) throw new IOException(UiText.Tr("Настройки лаунчера не прочитаны при запуске, поэтому сейчас ничего не сохраняется. Закройте лаунчер и откройте снова. Если не поможет, проверьте файл {0}: у вас должно быть право на чтение, и его не должна держать другая программа.",
+            "The launcher settings were not read at start, so nothing is saved now. Close the launcher and open it again. If that does not help, check the file {0}: it must not be read-protected or held by another program.", file));
+    }
+
+    /// <summary>Reads a file another program may hold for a moment (a virus scanner, a backup): retries for two seconds, then reports the
+    /// original error. A held file is not a damaged one.</summary>
+    private byte[] ReadSettled(string path)
+    {
+        if (unread is not null) unread = path;
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+            try { return File.ReadAllBytes(path); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException && waited.ElapsedMilliseconds < 2000) { Thread.Sleep(50); }
     }
 
     /// <summary>The stored interface language (<see cref="LauncherStateFile.UiLanguage"/>) read without opening the repository, so the texts
@@ -668,7 +693,7 @@ public sealed class ProfileRepository
         try
         {
             if (new FileInfo(StatePath).Length > 4 * 1024 * 1024) throw new InvalidDataException("launcher-state.json is too large.");
-            var state = JsonSerializer.Deserialize<LauncherStateFile>(File.ReadAllBytes(StatePath), StateJson) ?? new();
+            var state = JsonSerializer.Deserialize<LauncherStateFile>(ReadSettled(StatePath), StateJson) ?? new();
             state.MigratedSources = new(state.MigratedSources ?? [], StringComparer.OrdinalIgnoreCase);
             state.Servers = new(state.Servers ?? [], StringComparer.Ordinal);
             state.MergedIdentities = new(state.MergedIdentities ?? [], StringComparer.Ordinal);
@@ -678,7 +703,8 @@ public sealed class ProfileRepository
             state.Terminals = new((state.Terminals ?? []).Where(pair => pair.Value is not null).ToDictionary(pair => pair.Key, pair => pair.Value.Clamped()), StringComparer.OrdinalIgnoreCase);
             return state;
         }
-        catch (Exception error) when (error is JsonException or InvalidDataException or IOException or NotSupportedException or UnauthorizedAccessException)
+        // Only a damaged file is started over. One that cannot be read (IOException, UnauthorizedAccessException) still holds the player's choices.
+        catch (Exception error) when (error is JsonException or InvalidDataException or NotSupportedException)
         {
             string copy;
             try { copy = Backup(StatePath, "state-corrupt"); }
@@ -692,7 +718,7 @@ public sealed class ProfileRepository
     {
         var mirror = Path.Combine(Directory, MirrorFile);
         if (!File.Exists(mirror)) return null;
-        if (expectedHash is not null && Sha(File.ReadAllBytes(mirror)) != expectedHash) return null;
+        if (expectedHash is not null && Sha(ReadSettled(mirror)) != expectedHash) return null;
         return TryLoad(mirror);
     }
 

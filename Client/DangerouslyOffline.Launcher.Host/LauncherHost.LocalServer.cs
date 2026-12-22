@@ -41,10 +41,17 @@ public sealed partial class LauncherHost
         try
         {
             var workspace = Path.Combine(dir, "data", "workspace");
-            var file = Path.Combine(workspace, "state.json");
-            if ((File.GetAttributes(workspace) | File.GetAttributes(file)).HasFlag(FileAttributes.ReparsePoint)) return false;
-            using var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-            return Core.OfflineWorkspace.LocalAdministrator(input, remote.Email, password);
+            // A power cut in the middle of a save leaves the state file missing or unreadable and the previous one as .bak: the server recovers it
+            // when it starts (StateStore), so the start is offered from the backup.
+            var state = Path.Combine(workspace, "state.json");
+            try { return Matches(state); }
+            catch (Exception e) when (e is FileNotFoundException or JsonException) { return Matches(state + ".bak"); }
+            bool Matches(string file)
+            {
+                if ((File.GetAttributes(workspace) | File.GetAttributes(file)).HasFlag(FileAttributes.ReparsePoint)) return false;
+                using var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                return Core.OfflineWorkspace.LocalAdministrator(input, remote.Email, password);
+            }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return false; }
     }
@@ -120,6 +127,23 @@ public sealed partial class LauncherHost
         catch (OperationCanceledException) { throw new HostBusyException(UiText.Tr("Сервер ещё сохраняет данные.", "Server is still saving.")); }
     }
 
+    // The two scripts of scripts/release/windows this launcher agrees to run. Every edit of either one needs its new hash here
+    // (LauncherIdentityTests.TheStartButtonAcceptsTheServerScriptsOfThisSource), else "Start server" refuses the server it ships with.
+    internal const string StartScriptSha256 = "EDB2543173EEC4A45742EBB96E7FBCF44F2FEEB2BDEA41FDC135240BCF799328",
+        CommonScriptSha256 = "F419D064B03A53D0C4B4B9FB4FBBD21698E35DD38E535BC8B1EE94A56CC27A3F";
+
+    // The pairs of the public builds: a launcher newer than the installed server must still start it. The other way round cannot be helped here:
+    // Setup updates the server first, so an upgrade that stops before the launcher step leaves an older launcher that refuses the new scripts
+    // (finish the upgrade, or use the desktop shortcut). Taken from git with CRLF, as packaged. Always a whole pair, never one script of each.
+    private static readonly (string Start, string Common)[] StartScripts =
+    [
+        (StartScriptSha256, CommonScriptSha256),
+        ("9EC004E0A4CC6D302D38A0153549BC811A95D3A57DA0C51187667C388945CCDE", "254916B2C4AAD4D9CF77AE1296CE673E7892D1295FFB52756818173B66423AD9"),   // 52c3937c, 49a4346e
+        ("9EC004E0A4CC6D302D38A0153549BC811A95D3A57DA0C51187667C388945CCDE", "DBC691F522EC9254EA4A87DC8977AA3785887393ADF00393F7083344A940ECB5"),   // 40456047, 2b1fa545, d2a6c63f
+    ];
+
+    internal static bool KnownStartScripts(string start, string common) => StartScripts.Contains((start, common));
+
     private static async Task StartInstalledAsync(string dir)
     {
         var script = Path.Combine(dir, "app", "tools", "Start-EdoServer.ps1");
@@ -127,8 +151,7 @@ public sealed partial class LauncherHost
         // Hold both verified files read-only until PowerShell has loaded the installed start gate.
         using var a = File.OpenRead(script);
         using var b = File.OpenRead(common);
-        if (Convert.ToHexString(SHA256.HashData(a)) != "9EC004E0A4CC6D302D38A0153549BC811A95D3A57DA0C51187667C388945CCDE" ||
-            Convert.ToHexString(SHA256.HashData(b)) != "DBC691F522EC9254EA4A87DC8977AA3785887393ADF00393F7083344A940ECB5")
+        if (!KnownStartScripts(Convert.ToHexString(SHA256.HashData(a)), Convert.ToHexString(SHA256.HashData(b))))
             throw new HostBusyException(UiText.Tr("Проверьте установку сервера.", "Check the server installation."));
         var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
         {
