@@ -6,6 +6,46 @@
  "keyLanguage": "ru",
  "entries": [
   {
+   "key": "Баланс EDO",
+   "ru": "Баланс EDO",
+   "en": "EDO balance",
+   "lv": "EDO balanss",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:35"
+   ]
+  },
+  {
+   "key": "Как в оригинале",
+   "ru": "Как в оригинале",
+   "en": "Vanilla-like",
+   "lv": "Kā oriģinālā",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:36"
+   ]
+  },
+  {
+   "key": "Действующие расценки EDO. Дополнительные надбавки регулируются отдельно.",
+   "ru": "Действующие расценки EDO. Дополнительные надбавки регулируются отдельно.",
+   "en": "Use current EDO rates. Extra bonuses have a separate switch.",
+   "lv": "Lietot EDO likmes. Papildu piemaksas ieslēdz atsevišķi.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:206"
+   ]
+  },
+  {
+   "key": "Оценка по записям оригинальной игры. Без дополнительных надбавок EDO за дальность, срок, риск и ранг. Принятые задания сохраняют цену.",
+   "ru": "Оценка по записям оригинальной игры. Без дополнительных надбавок EDO за дальность, срок, риск и ранг. Принятые задания сохраняют цену.",
+   "en": "Use estimates from recorded offers without extra EDO bonuses for distance, deadlines, risk or rank. Accepted missions keep their price.",
+   "lv": "Atlīdzību aprēķina pēc reģistrētiem piedāvājumiem bez EDO piemaksām par attālumu, termiņu, risku vai pakāpi. Pieņemto misiju atlīdzība nemainās.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:207"
+   ]
+  },
+  {
    "key": "Его можно снова запустить здесь.",
    "ru": "Его можно снова запустить здесь.",
    "en": "You can start it again here.",

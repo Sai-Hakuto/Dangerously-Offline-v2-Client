@@ -8,6 +8,15 @@ import type { AdminSetting } from "./adminSettings.ts";
 const t = (s: string, ...args: unknown[]) => s.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
 const pricing: AdminSetting = { name: "EDO_ENGINEER_PRICING", kind: "enum", value: "coins", default: "coins", values: ["coins", "credits"],
   group: "engineering", title: "Pricing", description: "", location: "settings", restartRequired: true, required: false, editable: true };
+test("mission payouts expose both price models with distinct help", () => {
+  const payout = { ...pricing, name: "online.missions.payout", default: "balanced", value: null, values: ["balanced", "vanilla-like"] };
+  assert.equal(optionLabel(payout, "balanced", t), "Баланс EDO");
+  assert.equal(optionLabel(payout, "vanilla-like", t), "Как в оригинале");
+  const help = settingOptions(payout, t);
+  assert.deepEqual(help.map(v => v.literal), payout.values);
+  assert.match(help[1].effect, /Принятые задания/);
+});
+
 const settings: AdminSetting = { ...pricing, name: "EDO_ZONE_FLOW_45", kind: "bool", location: "settings", default: "false", values: ["1"], value: "1" };
 
 test("coin payment is not ARX, states the exact conversion, and leaves the material requirement intact", () => {

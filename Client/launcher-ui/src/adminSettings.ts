@@ -31,6 +31,10 @@ export function writeBool(s: AdminSetting, next: boolean) {
 }
 
 export function optionLabel(s: AdminSetting, raw: string, tr: Translate) {
+  if (s.name === "online.missions.payout") {
+    if (raw === "balanced") return tr("Баланс EDO");
+    if (raw === "vanilla-like") return tr("Как в оригинале");
+  }
   if (s.name === "EDO_ENGINEER_PRICING") {
     if (raw === "coins") return tr("Монеты наёмника");
     if (raw === "credits") return tr("Кредиты");
@@ -197,6 +201,10 @@ export function settingOptions(s: AdminSetting, tr: Translate): Explanation[] {
       add("0", tr("Не запускать поэтапные войны фракций."));
       add("1", tr("Войны идут в системах с активной фоновой симуляцией."));
       add("2", tr("Включить также войны в непосещаемых системах."));
+      break;
+    case "online.missions.payout":
+      add("balanced", tr("Действующие расценки EDO. Дополнительные надбавки регулируются отдельно."));
+      add("vanilla-like", tr("Оценка по записям оригинальной игры. Без дополнительных надбавок EDO за дальность, срок, риск и ранг. Принятые задания сохраняют цену."));
       break;
     case "online.missions.logic":
       add("off", tr("Оставить исходную подборку миссий."));
