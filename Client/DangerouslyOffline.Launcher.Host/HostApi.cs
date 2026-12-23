@@ -158,6 +158,14 @@ public static class HostApi
             Ok(new { uiLanguage = host.SetUiLanguage(Text(await Body(request), "language") ?? throw new InvalidDataException("Missing field language.")) }));
         app.MapPut("/api/profiles/{name}/language", async (string name, HttpRequest request) =>
             Ok(new { changed = host.SetLanguage(name, Text(await Body(request), "language") ?? throw new InvalidDataException("Missing field language.")) }));
+        app.MapPut("/api/profiles/{name}/core-chance", async (string name, HttpRequest request) =>
+        {
+            var body = await Body(request);
+            if (!body.ContainsKey("chance")) throw new InvalidDataException("Missing field chance.");
+            var node = body["chance"];
+            if (node is null) return Ok(host.SetCoreChance(name, null));
+            return node is JsonValue value && value.TryGetValue<double>(out var chance) ? Ok(host.SetCoreChance(name, (float)chance)) : throw new InvalidDataException("chance must be a number or null.");
+        });
         app.MapPost("/api/register/probe", async (HttpRequest request, CancellationToken cancel) =>
         {
             var (address, pin) = await CertificateProbe.ProbeAsync(Required(await Body(request), "address"), cancel);

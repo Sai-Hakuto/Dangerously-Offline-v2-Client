@@ -339,6 +339,9 @@ public sealed class ProfileRepository
 
     public LaunchProfile Update(string name, LaunchProfile profile) => Update(name, profile, out _);
 
+    /// <summary>Changes part of a profile: read, change and save under one lock, so an edit saved in between is not lost.</summary>
+    public LaunchProfile Edit(string name, Func<LaunchProfile, LaunchProfile> change) { lock (sync) return Update(name, change(Get(name))); }
+
     private bool NotDeleted(LaunchProfile profile) => !State.DeletedIdentities.Contains(Identity(profile));
 
     /// <summary>Remembers <paramref name="gone"/> as deleted (bounded, oldest dropped first); <paramref name="kept"/> is un-deleted.</summary>

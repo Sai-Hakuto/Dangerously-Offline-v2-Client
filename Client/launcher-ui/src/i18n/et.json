@@ -52,7 +52,7 @@
    "et": "Siit saad selle uuesti käivitada.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6121"
+    "Client/launcher-ui/src/App.tsx:6162"
    ]
   },
   {
@@ -62,7 +62,7 @@
    "et": "Kas peatada kohalik server?",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6119"
+    "Client/launcher-ui/src/App.tsx:6160"
    ]
   },
   {
@@ -72,8 +72,8 @@
    "et": "Peata server",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2174",
-    "Client/launcher-ui/src/App.tsx:6119"
+    "Client/launcher-ui/src/App.tsx:2188",
+    "Client/launcher-ui/src/App.tsx:6160"
    ]
   },
   {
@@ -83,7 +83,7 @@
    "et": "Serveri peatamine…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2173"
+    "Client/launcher-ui/src/App.tsx:2187"
    ]
   },
   {
@@ -93,7 +93,7 @@
    "et": "Kontrolli administraatori parooli.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5804"
+    "Client/launcher-ui/src/App.tsx:5836"
    ]
   },
   {
@@ -103,7 +103,7 @@
    "et": "Kontrolli serveri olekut.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5807"
+    "Client/launcher-ui/src/App.tsx:5839"
    ]
   },
   {
@@ -113,7 +113,7 @@
    "et": "Server on peatatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5808"
+    "Client/launcher-ui/src/App.tsx:5840"
    ]
   },
   {
@@ -123,7 +123,7 @@
    "et": "Server salvestab edenemise ja lülitub välja.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6120"
+    "Client/launcher-ui/src/App.tsx:6161"
    ]
   },
   {
@@ -133,7 +133,7 @@
    "et": "Oota, kuni kõik mängijad on lahkunud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2170"
+    "Client/launcher-ui/src/App.tsx:2184"
    ]
   },
   {
@@ -143,7 +143,7 @@
    "et": "Käivita server",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2177"
+    "Client/launcher-ui/src/App.tsx:2188"
    ]
   },
   {
@@ -153,7 +153,7 @@
    "et": "Server käivitub…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2177"
+    "Client/launcher-ui/src/App.tsx:2187"
    ]
   },
   {
@@ -163,7 +163,7 @@
    "et": "Server on käivitatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5795"
+    "Client/launcher-ui/src/App.tsx:5841"
    ]
   },
   {
@@ -173,7 +173,8 @@
    "et": "Luba uusi piloote",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3005"
+    "Client/launcher-ui/src/App.tsx:3033",
+    "Client/launcher-ui/src/App.tsx:3038"
    ]
   },
   {
@@ -183,7 +184,7 @@
    "et": "Muudatus rakendub kohe kogu serveris. Olemasolevad piloodid säilitavad ligipääsu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3006"
+    "Client/launcher-ui/src/App.tsx:3034"
    ]
   },
   {
@@ -193,7 +194,7 @@
    "et": "Administraatorina saad lubada registreerumise kõigile, kes pääsevad sellesse serverisse. Registreerumise saad uuesti sulgeda serveri vahekaardil.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4953"
+    "Client/launcher-ui/src/App.tsx:4999"
    ]
   },
   {
@@ -203,7 +204,7 @@
    "et": "Ava registreerumine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4957"
+    "Client/launcher-ui/src/App.tsx:5003"
    ]
   },
   {
@@ -314,7 +315,7 @@
    "format": "composite",
    "where": [
     "Client/launcher-ui/src/AdminHelp.tsx:97",
-    "Client/launcher-ui/src/adminSettings.ts:236"
+    "Client/launcher-ui/src/adminSettings.ts:244"
    ]
   },
   {
@@ -334,7 +335,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1381"
+    "Client/launcher-ui/src/App.tsx:1395"
    ]
   },
   {
@@ -344,8 +345,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1398",
-    "Client/launcher-ui/src/App.tsx:2872"
+    "Client/launcher-ui/src/App.tsx:1412",
+    "Client/launcher-ui/src/App.tsx:2907"
    ]
   },
   {
@@ -355,7 +356,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1500"
+    "Client/launcher-ui/src/App.tsx:1519"
    ]
   },
   {
@@ -365,7 +366,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1505"
+    "Client/launcher-ui/src/App.tsx:1524"
    ]
   },
   {
@@ -375,7 +376,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1515"
+    "Client/launcher-ui/src/App.tsx:1534"
    ]
   },
   {
@@ -385,7 +386,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1526"
+    "Client/launcher-ui/src/App.tsx:1545"
    ]
   },
   {
@@ -395,7 +396,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1532"
+    "Client/launcher-ui/src/App.tsx:1551"
    ]
   },
   {
@@ -405,12 +406,12 @@
    "et": "Sulge",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1791",
-    "Client/launcher-ui/src/App.tsx:2470",
-    "Client/launcher-ui/src/App.tsx:3408",
-    "Client/launcher-ui/src/App.tsx:3447",
-    "Client/launcher-ui/src/App.tsx:3689",
-    "Client/launcher-ui/src/App.tsx:4005"
+    "Client/launcher-ui/src/App.tsx:1810",
+    "Client/launcher-ui/src/App.tsx:2504",
+    "Client/launcher-ui/src/App.tsx:3503",
+    "Client/launcher-ui/src/App.tsx:3542",
+    "Client/launcher-ui/src/App.tsx:3784",
+    "Client/launcher-ui/src/App.tsx:4099"
    ]
   },
   {
@@ -420,10 +421,10 @@
    "et": "Mängi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1980",
-    "Client/launcher-ui/src/App.tsx:1984",
-    "Client/launcher-ui/src/App.tsx:1985",
-    "Client/launcher-ui/src/App.tsx:1986"
+    "Client/launcher-ui/src/App.tsx:1999",
+    "Client/launcher-ui/src/App.tsx:2003",
+    "Client/launcher-ui/src/App.tsx:2004",
+    "Client/launcher-ui/src/App.tsx:2005"
    ]
   },
   {
@@ -433,8 +434,8 @@
    "et": "Peatamine…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1981",
-    "Client/launcher-ui/src/App.tsx:2002"
+    "Client/launcher-ui/src/App.tsx:2000",
+    "Client/launcher-ui/src/App.tsx:2021"
    ]
   },
   {
@@ -444,7 +445,7 @@
    "et": "Peata",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1982"
+    "Client/launcher-ui/src/App.tsx:2001"
    ]
   },
   {
@@ -454,8 +455,8 @@
    "et": "Käivitamine…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:1983",
-    "Client/launcher-ui/src/App.tsx:2005"
+    "Client/launcher-ui/src/App.tsx:2002",
+    "Client/launcher-ui/src/App.tsx:2024"
    ]
   },
   {
@@ -465,7 +466,7 @@
    "et": "Ootame, kuni mäng sulgub",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2002"
+    "Client/launcher-ui/src/App.tsx:2021"
    ]
   },
   {
@@ -475,7 +476,7 @@
    "et": "Peatamine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2002"
+    "Client/launcher-ui/src/App.tsx:2021"
    ]
   },
   {
@@ -485,8 +486,8 @@
    "et": "Mäng käib",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2003",
-    "Client/launcher-ui/src/App.tsx:3815"
+    "Client/launcher-ui/src/App.tsx:2022",
+    "Client/launcher-ui/src/App.tsx:3913"
    ]
   },
   {
@@ -496,9 +497,9 @@
    "et": "Käivitamine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2005",
-    "Client/launcher-ui/src/App.tsx:3525",
-    "Client/launcher-ui/src/App.tsx:5962"
+    "Client/launcher-ui/src/App.tsx:2024",
+    "Client/launcher-ui/src/App.tsx:3620",
+    "Client/launcher-ui/src/App.tsx:6196"
    ]
   },
   {
@@ -508,9 +509,9 @@
    "et": "Kontroll",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2009",
-    "Client/launcher-ui/src/App.tsx:3520",
-    "Client/launcher-ui/src/App.tsx:4383"
+    "Client/launcher-ui/src/App.tsx:2028",
+    "Client/launcher-ui/src/App.tsx:3615",
+    "Client/launcher-ui/src/App.tsx:4451"
    ]
   },
   {
@@ -520,9 +521,9 @@
    "et": "Kontrollimine…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2009",
-    "Client/launcher-ui/src/App.tsx:5323",
-    "Client/launcher-ui/src/App.tsx:5940"
+    "Client/launcher-ui/src/App.tsx:2028",
+    "Client/launcher-ui/src/App.tsx:5475",
+    "Client/launcher-ui/src/App.tsx:6178"
    ]
   },
   {
@@ -532,8 +533,8 @@
    "et": "Käivitamine ebaõnnestus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2011",
-    "Client/launcher-ui/src/App.tsx:3572"
+    "Client/launcher-ui/src/App.tsx:2030",
+    "Client/launcher-ui/src/App.tsx:3667"
    ]
   },
   {
@@ -543,12 +544,12 @@
    "et": "Mäng pole käivitatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2011",
-    "Client/launcher-ui/src/App.tsx:2014",
-    "Client/launcher-ui/src/App.tsx:2016",
-    "Client/launcher-ui/src/App.tsx:2017",
-    "Client/launcher-ui/src/App.tsx:2018",
-    "Client/launcher-ui/src/App.tsx:2019"
+    "Client/launcher-ui/src/App.tsx:2030",
+    "Client/launcher-ui/src/App.tsx:2033",
+    "Client/launcher-ui/src/App.tsx:2035",
+    "Client/launcher-ui/src/App.tsx:2036",
+    "Client/launcher-ui/src/App.tsx:2037",
+    "Client/launcher-ui/src/App.tsx:2038"
    ]
   },
   {
@@ -558,7 +559,7 @@
    "et": "Üksikasjad logis",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2011"
+    "Client/launcher-ui/src/App.tsx:2030"
    ]
   },
   {
@@ -568,8 +569,8 @@
    "et": "Käivitamine tühistati",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2013",
-    "Client/launcher-ui/src/App.tsx:5666"
+    "Client/launcher-ui/src/App.tsx:2032",
+    "Client/launcher-ui/src/App.tsx:5886"
    ]
   },
   {
@@ -579,7 +580,7 @@
    "et": "Seanss lõpetatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2013"
+    "Client/launcher-ui/src/App.tsx:2032"
    ]
   },
   {
@@ -589,7 +590,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2014"
+    "Client/launcher-ui/src/App.tsx:2033"
    ]
   },
   {
@@ -599,7 +600,7 @@
    "et": "Väljumiskood {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2014"
+    "Client/launcher-ui/src/App.tsx:2033"
    ]
   },
   {
@@ -609,7 +610,7 @@
    "et": "Loo piloot või lisa profiil",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2020"
+    "Client/launcher-ui/src/App.tsx:2035"
    ]
   },
   {
@@ -619,7 +620,7 @@
    "et": "Profiili pole",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2016"
+    "Client/launcher-ui/src/App.tsx:2035"
    ]
   },
   {
@@ -629,7 +630,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2017"
+    "Client/launcher-ui/src/App.tsx:2036"
    ]
   },
   {
@@ -639,7 +640,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2018"
+    "Client/launcher-ui/src/App.tsx:2037"
    ]
   },
   {
@@ -649,7 +650,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2018"
+    "Client/launcher-ui/src/App.tsx:2037"
    ]
   },
   {
@@ -659,7 +660,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2019"
+    "Client/launcher-ui/src/App.tsx:2038"
    ]
   },
   {
@@ -669,7 +670,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2019"
+    "Client/launcher-ui/src/App.tsx:2038"
    ]
   },
   {
@@ -679,7 +680,7 @@
    "et": "{0} · vajutage „Mängi“",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2020"
+    "Client/launcher-ui/src/App.tsx:2039"
    ]
   },
   {
@@ -689,7 +690,7 @@
    "et": "Valmis käivitamiseks",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2020"
+    "Client/launcher-ui/src/App.tsx:2039"
    ]
   },
   {
@@ -699,7 +700,7 @@
    "et": " · versioon {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2104"
+    "Client/launcher-ui/src/App.tsx:2123"
    ]
   },
   {
@@ -709,7 +710,7 @@
    "et": "Käivitatud kaustast {0}{1}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2104"
+    "Client/launcher-ui/src/App.tsx:2123"
    ]
   },
   {
@@ -719,7 +720,7 @@
    "et": "Käivitaja",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2107"
+    "Client/launcher-ui/src/App.tsx:2126"
    ]
   },
   {
@@ -729,7 +730,7 @@
    "et": "Profiilid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2110"
+    "Client/launcher-ui/src/App.tsx:2129"
    ]
   },
   {
@@ -739,7 +740,7 @@
    "et": "Profiile pole veel.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2111"
+    "Client/launcher-ui/src/App.tsx:2130"
    ]
   },
   {
@@ -749,9 +750,9 @@
    "et": "Mäng on käivitatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2122",
-    "Client/launcher-ui/src/App.tsx:4359",
-    "Client/launcher-ui/src/App.tsx:5954"
+    "Client/launcher-ui/src/App.tsx:2141",
+    "Client/launcher-ui/src/App.tsx:4427",
+    "Client/launcher-ui/src/App.tsx:6188"
    ]
   },
   {
@@ -761,8 +762,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2128",
-    "Client/launcher-ui/src/App.tsx:6014"
+    "Client/launcher-ui/src/App.tsx:2147",
+    "Client/launcher-ui/src/App.tsx:6255"
    ]
   },
   {
@@ -772,10 +773,10 @@
    "et": "Loo piloot",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2134",
-    "Client/launcher-ui/src/App.tsx:4926",
-    "Client/launcher-ui/src/App.tsx:4934",
-    "Client/launcher-ui/src/App.tsx:6165"
+    "Client/launcher-ui/src/App.tsx:2149",
+    "Client/launcher-ui/src/App.tsx:4972",
+    "Client/launcher-ui/src/App.tsx:4980",
+    "Client/launcher-ui/src/App.tsx:6256"
    ]
   },
   {
@@ -785,9 +786,9 @@
    "et": "Lisa profiil",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2136",
-    "Client/launcher-ui/src/App.tsx:4049",
-    "Client/launcher-ui/src/App.tsx:6166"
+    "Client/launcher-ui/src/App.tsx:2151",
+    "Client/launcher-ui/src/App.tsx:4095",
+    "Client/launcher-ui/src/App.tsx:6257"
    ]
   },
   {
@@ -797,7 +798,7 @@
    "et": "Võrguühenduseta profiil töötab ilma serverita",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2144"
+    "Client/launcher-ui/src/App.tsx:2166"
    ]
   },
   {
@@ -807,7 +808,7 @@
    "et": "Server pole vajalik",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2146"
+    "Client/launcher-ui/src/App.tsx:2168"
    ]
   },
   {
@@ -817,7 +818,7 @@
    "et": "Kontrollime serverit…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2155"
+    "Client/launcher-ui/src/App.tsx:2177"
    ]
   },
   {
@@ -827,7 +828,7 @@
    "et": "Server ei vasta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2163"
+    "Client/launcher-ui/src/App.tsx:2195"
    ]
   },
   {
@@ -837,8 +838,8 @@
    "et": "mängija",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2168",
-    "Client/launcher-ui/src/App.tsx:2696"
+    "Client/launcher-ui/src/App.tsx:2201",
+    "Client/launcher-ui/src/App.tsx:2732"
    ]
   },
   {
@@ -848,8 +849,8 @@
    "et": "mängijat",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2168",
-    "Client/launcher-ui/src/App.tsx:2696"
+    "Client/launcher-ui/src/App.tsx:2201",
+    "Client/launcher-ui/src/App.tsx:2732"
    ]
   },
   {
@@ -859,8 +860,8 @@
    "et": "mängijat",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2168",
-    "Client/launcher-ui/src/App.tsx:2696"
+    "Client/launcher-ui/src/App.tsx:2201",
+    "Client/launcher-ui/src/App.tsx:2732"
    ]
   },
   {
@@ -870,7 +871,7 @@
    "et": "protokoll {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2169"
+    "Client/launcher-ui/src/App.tsx:2202"
    ]
   },
   {
@@ -880,7 +881,7 @@
    "et": "võrgus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2174"
+    "Client/launcher-ui/src/App.tsx:2207"
    ]
   },
   {
@@ -890,7 +891,7 @@
    "et": "Server ei vastanud, näidatakse salvestatud andmeid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2218"
+    "Client/launcher-ui/src/App.tsx:2252"
    ]
   },
   {
@@ -900,7 +901,7 @@
    "et": "andmed seisuga",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2218"
+    "Client/launcher-ui/src/App.tsx:2252"
    ]
   },
   {
@@ -910,7 +911,7 @@
    "et": "Profiil käivitab klienti kaustast {0}, mitte selle käivitaja kaustast.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2220"
+    "Client/launcher-ui/src/App.tsx:2254"
    ]
   },
   {
@@ -920,7 +921,7 @@
    "et": "klient teisest paketist",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2220"
+    "Client/launcher-ui/src/App.tsx:2254"
    ]
   },
   {
@@ -930,11 +931,11 @@
    "et": "Profiil",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2224",
-    "Client/launcher-ui/src/App.tsx:3269",
-    "Client/launcher-ui/src/App.tsx:4844",
-    "Client/launcher-ui/src/App.tsx:4886",
-    "Client/launcher-ui/src/App.tsx:6052"
+    "Client/launcher-ui/src/App.tsx:2258",
+    "Client/launcher-ui/src/App.tsx:3357",
+    "Client/launcher-ui/src/App.tsx:4948",
+    "Client/launcher-ui/src/App.tsx:4990",
+    "Client/launcher-ui/src/App.tsx:6292"
    ]
   },
   {
@@ -944,8 +945,8 @@
    "et": "Laev",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2230",
-    "Client/launcher-ui/src/App.tsx:4837"
+    "Client/launcher-ui/src/App.tsx:2264",
+    "Client/launcher-ui/src/App.tsx:4941"
    ]
   },
   {
@@ -955,7 +956,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2232"
+    "Client/launcher-ui/src/App.tsx:2266"
    ]
   },
   {
@@ -965,7 +966,7 @@
    "et": "dokis",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2233"
+    "Client/launcher-ui/src/App.tsx:2267"
    ]
   },
   {
@@ -975,7 +976,7 @@
    "et": "lennus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2233"
+    "Client/launcher-ui/src/App.tsx:2267"
    ]
   },
   {
@@ -985,7 +986,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2236"
+    "Client/launcher-ui/src/App.tsx:2270"
    ]
   },
   {
@@ -995,7 +996,7 @@
    "et": "Komandöri andmed ilmuvad pärast esimest sisselogimist",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2241"
+    "Client/launcher-ui/src/App.tsx:2275"
    ]
   },
   {
@@ -1005,7 +1006,7 @@
    "et": "Sisselogimine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2265"
+    "Client/launcher-ui/src/App.tsx:2299"
    ]
   },
   {
@@ -1015,7 +1016,7 @@
    "et": "Parool on aegunud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2267"
+    "Client/launcher-ui/src/App.tsx:2301"
    ]
   },
   {
@@ -1025,8 +1026,8 @@
    "et": "Parool salvestatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2268",
-    "Client/launcher-ui/src/App.tsx:2297"
+    "Client/launcher-ui/src/App.tsx:2302",
+    "Client/launcher-ui/src/App.tsx:2331"
    ]
   },
   {
@@ -1036,7 +1037,7 @@
    "et": "e-post pole määratud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2274"
+    "Client/launcher-ui/src/App.tsx:2308"
    ]
   },
   {
@@ -1046,8 +1047,8 @@
    "et": "Salvestatud parool ei sobinud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2281",
-    "Client/launcher-ui/src/App.tsx:5663"
+    "Client/launcher-ui/src/App.tsx:2315",
+    "Client/launcher-ui/src/App.tsx:5883"
    ]
   },
   {
@@ -1057,7 +1058,7 @@
    "et": "Server ei aktsepteerinud seda — võib-olla parool on vahetatud. Sisestage uus: pärast edukat sisselogimist salvestatakse see vana asemel.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2282"
+    "Client/launcher-ui/src/App.tsx:2316"
    ]
   },
   {
@@ -1067,7 +1068,7 @@
    "et": "Sisesta uuesti",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2284"
+    "Client/launcher-ui/src/App.tsx:2318"
    ]
   },
   {
@@ -1077,9 +1078,9 @@
    "et": "Unusta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2285",
-    "Client/launcher-ui/src/App.tsx:2293",
-    "Client/launcher-ui/src/App.tsx:6057"
+    "Client/launcher-ui/src/App.tsx:2319",
+    "Client/launcher-ui/src/App.tsx:2327",
+    "Client/launcher-ui/src/App.tsx:6297"
    ]
   },
   {
@@ -1089,10 +1090,10 @@
    "et": "Parool",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2292",
-    "Client/launcher-ui/src/App.tsx:4790",
-    "Client/launcher-ui/src/App.tsx:4835",
-    "Client/launcher-ui/src/App.tsx:5160"
+    "Client/launcher-ui/src/App.tsx:2326",
+    "Client/launcher-ui/src/App.tsx:4894",
+    "Client/launcher-ui/src/App.tsx:4939",
+    "Client/launcher-ui/src/App.tsx:5266"
    ]
   },
   {
@@ -1102,7 +1103,7 @@
    "et": "Uus parool",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2297"
+    "Client/launcher-ui/src/App.tsx:2331"
    ]
   },
   {
@@ -1112,7 +1113,7 @@
    "et": "Serveri parool",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2297"
+    "Client/launcher-ui/src/App.tsx:2331"
    ]
   },
   {
@@ -1122,8 +1123,8 @@
    "et": "Näita",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2301",
-    "Client/launcher-ui/src/App.tsx:4728"
+    "Client/launcher-ui/src/App.tsx:2335",
+    "Client/launcher-ui/src/App.tsx:4827"
    ]
   },
   {
@@ -1133,9 +1134,9 @@
    "et": "Näita parooli",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2301",
-    "Client/launcher-ui/src/App.tsx:4728",
-    "Client/launcher-ui/src/App.tsx:5161"
+    "Client/launcher-ui/src/App.tsx:2335",
+    "Client/launcher-ui/src/App.tsx:4827",
+    "Client/launcher-ui/src/App.tsx:5267"
    ]
   },
   {
@@ -1145,9 +1146,9 @@
    "et": "Peida",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2301",
-    "Client/launcher-ui/src/App.tsx:3628",
-    "Client/launcher-ui/src/App.tsx:4728"
+    "Client/launcher-ui/src/App.tsx:2335",
+    "Client/launcher-ui/src/App.tsx:3723",
+    "Client/launcher-ui/src/App.tsx:4827"
    ]
   },
   {
@@ -1157,9 +1158,9 @@
    "et": "Peida parool",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2301",
-    "Client/launcher-ui/src/App.tsx:4728",
-    "Client/launcher-ui/src/App.tsx:5161"
+    "Client/launcher-ui/src/App.tsx:2335",
+    "Client/launcher-ui/src/App.tsx:4827",
+    "Client/launcher-ui/src/App.tsx:5267"
    ]
   },
   {
@@ -1169,7 +1170,7 @@
    "et": "Võib jätta tühjaks — käivitaja võtab salvestatud parooli.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2307"
+    "Client/launcher-ui/src/App.tsx:2341"
    ]
   },
   {
@@ -1179,7 +1180,7 @@
    "et": "Parool saadetakse ainult teie serverisse.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2307"
+    "Client/launcher-ui/src/App.tsx:2341"
    ]
   },
   {
@@ -1189,10 +1190,10 @@
    "et": "Jäta parool meelde",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2312",
-    "Client/launcher-ui/src/App.tsx:2314",
-    "Client/launcher-ui/src/App.tsx:4856",
-    "Client/launcher-ui/src/App.tsx:4858"
+    "Client/launcher-ui/src/App.tsx:2346",
+    "Client/launcher-ui/src/App.tsx:2348",
+    "Client/launcher-ui/src/App.tsx:4960",
+    "Client/launcher-ui/src/App.tsx:4962"
    ]
   },
   {
@@ -1202,7 +1203,7 @@
    "et": "Hoitakse Windowsis, krüpteeritud teie kasutajakonto jaoks. Salvestatakse ainult siis, kui server selle vastu võttis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2315"
+    "Client/launcher-ui/src/App.tsx:2349"
    ]
   },
   {
@@ -1212,7 +1213,7 @@
    "et": "Esc on hõivatud: see sulgeb terminaliaknad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2332"
+    "Client/launcher-ui/src/App.tsx:2366"
    ]
   },
   {
@@ -1222,7 +1223,7 @@
    "et": "See klahv ei sobi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2334"
+    "Client/launcher-ui/src/App.tsx:2368"
    ]
   },
   {
@@ -1232,7 +1233,7 @@
    "et": "Tähed, numbrid ja numbriklahvistik on vajalikud terminalile ja mängule: lisage Shift, Ctrl või Alt.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2336"
+    "Client/launcher-ui/src/App.tsx:2370"
    ]
   },
   {
@@ -1242,7 +1243,7 @@
    "et": "Alt+F4 sulgeb mängu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2337"
+    "Client/launcher-ui/src/App.tsx:2371"
    ]
   },
   {
@@ -1252,7 +1253,7 @@
    "et": "Ctrl+Alt+Delete on süsteemi poolt hõivatud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2338"
+    "Client/launcher-ui/src/App.tsx:2372"
    ]
   },
   {
@@ -1262,7 +1263,7 @@
    "et": "Terminali klahv: vajutage, seejärel klahvi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2357"
+    "Client/launcher-ui/src/App.tsx:2391"
    ]
   },
   {
@@ -1272,7 +1273,7 @@
    "et": "Vajutage klahvi…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2358"
+    "Client/launcher-ui/src/App.tsx:2392"
    ]
   },
   {
@@ -1282,7 +1283,7 @@
    "et": "Lähtesta F10-le",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2359"
+    "Client/launcher-ui/src/App.tsx:2393"
    ]
   },
   {
@@ -1292,7 +1293,7 @@
    "et": ". Töötab selle käivituse sees; mängu kausta midagi ei paigaldata.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2415"
+    "Client/launcher-ui/src/App.tsx:2449"
    ]
   },
   {
@@ -1302,7 +1303,7 @@
    "et": "Rahakott, nõuded, maine ja missioonid serverist mängu peal, klahv ",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2415"
+    "Client/launcher-ui/src/App.tsx:2449"
    ]
   },
   {
@@ -1312,7 +1313,7 @@
    "et": "Komandöri terminal (",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2426"
+    "Client/launcher-ui/src/App.tsx:2460"
    ]
   },
   {
@@ -1322,9 +1323,9 @@
    "et": "Komandöri terminal ({0})",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2428",
-    "Client/launcher-ui/src/App.tsx:2488",
-    "Client/launcher-ui/src/App.tsx:2489"
+    "Client/launcher-ui/src/App.tsx:2462",
+    "Client/launcher-ui/src/App.tsx:2523",
+    "Client/launcher-ui/src/App.tsx:2524"
    ]
   },
   {
@@ -1334,7 +1335,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2429"
+    "Client/launcher-ui/src/App.tsx:2463"
    ]
   },
   {
@@ -1344,7 +1345,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2430"
+    "Client/launcher-ui/src/App.tsx:2464"
    ]
   },
   {
@@ -1354,7 +1355,7 @@
    "et": "Sulge mäng ja oota, kuni kontroll on lõppenud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2450"
+    "Client/launcher-ui/src/App.tsx:2484"
    ]
   },
   {
@@ -1364,7 +1365,7 @@
    "et": "EDO Setup avaneb ja käiviti sulgub. Vali eemaldatavad komponendid ja kinnita valik.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2451"
+    "Client/launcher-ui/src/App.tsx:2485"
    ]
   },
   {
@@ -1374,8 +1375,8 @@
    "et": "Seaded",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2469",
-    "Client/launcher-ui/src/App.tsx:5947"
+    "Client/launcher-ui/src/App.tsx:2503",
+    "Client/launcher-ui/src/App.tsx:6181"
    ]
   },
   {
@@ -1385,8 +1386,9 @@
    "et": "EDO kasutajaliidese keel",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2474",
-    "Client/launcher-ui/src/App.tsx:3825"
+    "Client/launcher-ui/src/App.tsx:2508",
+    "Client/launcher-ui/src/App.tsx:2509",
+    "Client/launcher-ui/src/App.tsx:3924"
    ]
   },
   {
@@ -1396,8 +1398,7 @@
    "et": "Keel: auto",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2476",
-    "Client/launcher-ui/src/App.tsx:3827"
+    "Client/launcher-ui/src/App.tsx:3890"
    ]
   },
   {
@@ -1407,7 +1408,7 @@
    "et": "{0} Cr",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:248"
+    "Client/launcher-ui/src/App.tsx:251"
    ]
   },
   {
@@ -1417,10 +1418,12 @@
    "et": "Mängu keel",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2480",
-    "Client/launcher-ui/src/App.tsx:3283",
-    "Client/launcher-ui/src/App.tsx:3287",
-    "Client/launcher-ui/src/App.tsx:3987"
+    "Client/launcher-ui/src/App.tsx:2513",
+    "Client/launcher-ui/src/App.tsx:2514",
+    "Client/launcher-ui/src/App.tsx:3371",
+    "Client/launcher-ui/src/App.tsx:3375",
+    "Client/launcher-ui/src/App.tsx:4084",
+    "Client/launcher-ui/src/App.tsx:4085"
    ]
   },
   {
@@ -1430,8 +1433,8 @@
    "et": "Üks piloot — üks keel: see on kõigi selle piloodi serverite ühine ja rakendub mängu järgmisel käivitamisel.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2482",
-    "Client/launcher-ui/src/App.tsx:3285"
+    "Client/launcher-ui/src/App.tsx:2516",
+    "Client/launcher-ui/src/App.tsx:3373"
    ]
   },
   {
@@ -1441,9 +1444,10 @@
    "et": "Nagu mängus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2484",
-    "Client/launcher-ui/src/App.tsx:2500",
-    "Client/launcher-ui/src/App.tsx:3265"
+    "Client/launcher-ui/src/App.tsx:2519",
+    "Client/launcher-ui/src/App.tsx:2536",
+    "Client/launcher-ui/src/App.tsx:3335",
+    "Client/launcher-ui/src/App.tsx:3353"
    ]
   },
   {
@@ -1453,10 +1457,10 @@
    "et": "Muuda profiili",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2485",
-    "Client/launcher-ui/src/App.tsx:2534",
-    "Client/launcher-ui/src/App.tsx:3271",
-    "Client/launcher-ui/src/App.tsx:4002"
+    "Client/launcher-ui/src/App.tsx:2520",
+    "Client/launcher-ui/src/App.tsx:2570",
+    "Client/launcher-ui/src/App.tsx:3359",
+    "Client/launcher-ui/src/App.tsx:4095"
    ]
   },
   {
@@ -1466,7 +1470,7 @@
    "et": "Klahv",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2494"
+    "Client/launcher-ui/src/App.tsx:2529"
    ]
   },
   {
@@ -1476,7 +1480,7 @@
    "et": "Värv",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2496"
+    "Client/launcher-ui/src/App.tsx:2531"
    ]
   },
   {
@@ -1486,7 +1490,7 @@
    "et": "Terminali värv",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2498"
+    "Client/launcher-ui/src/App.tsx:2533"
    ]
   },
   {
@@ -1496,8 +1500,8 @@
    "et": "Oma värv",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2502",
-    "Client/launcher-ui/src/App.tsx:2505"
+    "Client/launcher-ui/src/App.tsx:2538",
+    "Client/launcher-ui/src/App.tsx:2541"
    ]
   },
   {
@@ -1507,7 +1511,7 @@
    "et": "Täisekraan",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2510"
+    "Client/launcher-ui/src/App.tsx:2546"
    ]
   },
   {
@@ -1517,7 +1521,7 @@
    "et": "Ava terminal mängu täisekraanil",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2510"
+    "Client/launcher-ui/src/App.tsx:2546"
    ]
   },
   {
@@ -1527,7 +1531,7 @@
    "et": "Ava minimeeritult",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2511"
+    "Client/launcher-ui/src/App.tsx:2547"
    ]
   },
   {
@@ -1537,7 +1541,7 @@
    "et": "Läbipaistvus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2512"
+    "Client/launcher-ui/src/App.tsx:2548"
    ]
   },
   {
@@ -1547,7 +1551,7 @@
    "et": "Paneeli läbipaistvus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2513"
+    "Client/launcher-ui/src/App.tsx:2549"
    ]
   },
   {
@@ -1557,7 +1561,7 @@
    "et": "Mõõtkava",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2515"
+    "Client/launcher-ui/src/App.tsx:2551"
    ]
   },
   {
@@ -1567,7 +1571,7 @@
    "et": "Liidese mõõtkava",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2516"
+    "Client/launcher-ui/src/App.tsx:2552"
    ]
   },
   {
@@ -1577,7 +1581,7 @@
    "et": "Skannimisread",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2518"
+    "Client/launcher-ui/src/App.tsx:2554"
    ]
   },
   {
@@ -1587,7 +1591,7 @@
    "et": "Punane märgis terminali nupul",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2519"
+    "Client/launcher-ui/src/App.tsx:2555"
    ]
   },
   {
@@ -1597,7 +1601,7 @@
    "et": "Päevakorra märgis",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2519"
+    "Client/launcher-ui/src/App.tsx:2555"
    ]
   },
   {
@@ -1607,7 +1611,7 @@
    "et": "Lühikesed summad",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2520"
+    "Client/launcher-ui/src/App.tsx:2556"
    ]
   },
   {
@@ -1617,7 +1621,7 @@
    "et": "„Nagu mängus“: värv arvutatakse selle profiili HUD-i seadetest (GraphicsConfigurationOverride.xml) igal käivitamisel; liiga tume värv heledatakse, et tekst oleks loetav. Mängus muudetud vaade (vaheleht „Vaade“, täisekraan, minimeeritud riba) salvestatakse siia pärast mängust väljumist.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2522"
+    "Client/launcher-ui/src/App.tsx:2558"
    ]
   },
   {
@@ -1627,7 +1631,7 @@
    "et": "Eemalda EDO…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2532"
+    "Client/launcher-ui/src/App.tsx:2568"
    ]
   },
   {
@@ -1637,12 +1641,12 @@
    "et": "Valmis",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2535",
-    "Client/launcher-ui/src/App.tsx:3416",
-    "Client/launcher-ui/src/App.tsx:3518",
-    "Client/launcher-ui/src/App.tsx:3700",
-    "Client/launcher-ui/src/App.tsx:4889",
-    "Client/launcher-ui/src/App.tsx:5259"
+    "Client/launcher-ui/src/App.tsx:2571",
+    "Client/launcher-ui/src/App.tsx:3511",
+    "Client/launcher-ui/src/App.tsx:3613",
+    "Client/launcher-ui/src/App.tsx:3795",
+    "Client/launcher-ui/src/App.tsx:4993",
+    "Client/launcher-ui/src/App.tsx:5365"
    ]
   },
   {
@@ -1652,7 +1656,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2604"
+    "Client/launcher-ui/src/App.tsx:2640"
    ]
   },
   {
@@ -1662,8 +1666,8 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2604",
-    "Client/launcher-ui/src/App.tsx:2774"
+    "Client/launcher-ui/src/App.tsx:2640",
+    "Client/launcher-ui/src/App.tsx:2809"
    ]
   },
   {
@@ -1673,7 +1677,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2615"
+    "Client/launcher-ui/src/App.tsx:2651"
    ]
   },
   {
@@ -1683,7 +1687,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2615"
+    "Client/launcher-ui/src/App.tsx:2651"
    ]
   },
   {
@@ -1693,7 +1697,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2623"
+    "Client/launcher-ui/src/App.tsx:2659"
    ]
   },
   {
@@ -1703,7 +1707,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2624"
+    "Client/launcher-ui/src/App.tsx:2660"
    ]
   },
   {
@@ -1713,7 +1717,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2624"
+    "Client/launcher-ui/src/App.tsx:2660"
    ]
   },
   {
@@ -1723,7 +1727,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2625"
+    "Client/launcher-ui/src/App.tsx:2661"
    ]
   },
   {
@@ -1733,7 +1737,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2627"
+    "Client/launcher-ui/src/App.tsx:2663"
    ]
   },
   {
@@ -1743,7 +1747,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2629"
+    "Client/launcher-ui/src/App.tsx:2665"
    ]
   },
   {
@@ -1753,7 +1757,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2630"
+    "Client/launcher-ui/src/App.tsx:2666"
    ]
   },
   {
@@ -1763,7 +1767,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2633"
+    "Client/launcher-ui/src/App.tsx:2669"
    ]
   },
   {
@@ -1773,7 +1777,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2633"
+    "Client/launcher-ui/src/App.tsx:2669"
    ]
   },
   {
@@ -1783,7 +1787,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2634"
+    "Client/launcher-ui/src/App.tsx:2670"
    ]
   },
   {
@@ -1793,7 +1797,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2637"
+    "Client/launcher-ui/src/App.tsx:2673"
    ]
   },
   {
@@ -1803,7 +1807,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2637"
+    "Client/launcher-ui/src/App.tsx:2673"
    ]
   },
   {
@@ -1813,7 +1817,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2638"
+    "Client/launcher-ui/src/App.tsx:2674"
    ]
   },
   {
@@ -1823,8 +1827,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2648",
-    "Client/launcher-ui/src/App.tsx:2652"
+    "Client/launcher-ui/src/App.tsx:2684",
+    "Client/launcher-ui/src/App.tsx:2688"
    ]
   },
   {
@@ -1834,7 +1838,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2649"
+    "Client/launcher-ui/src/App.tsx:2685"
    ]
   },
   {
@@ -1844,7 +1848,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2650"
+    "Client/launcher-ui/src/App.tsx:2686"
    ]
   },
   {
@@ -1854,7 +1858,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2651"
+    "Client/launcher-ui/src/App.tsx:2687"
    ]
   },
   {
@@ -1864,7 +1868,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2655"
+    "Client/launcher-ui/src/App.tsx:2691"
    ]
   },
   {
@@ -1874,7 +1878,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2657"
+    "Client/launcher-ui/src/App.tsx:2693"
    ]
   },
   {
@@ -1884,7 +1888,7 @@
    "et": "Galaktika",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2669"
+    "Client/launcher-ui/src/App.tsx:2705"
    ]
   },
   {
@@ -1894,8 +1898,8 @@
    "et": "Insenerid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2669",
-    "Client/launcher-ui/src/App.tsx:4163"
+    "Client/launcher-ui/src/App.tsx:2705",
+    "Client/launcher-ui/src/App.tsx:4231"
    ]
   },
   {
@@ -1905,7 +1909,7 @@
    "et": "Missioonid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2669"
+    "Client/launcher-ui/src/App.tsx:2705"
    ]
   },
   {
@@ -1915,7 +1919,7 @@
    "et": "Kandjad",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2669"
+    "Client/launcher-ui/src/App.tsx:2705"
    ]
   },
   {
@@ -1925,7 +1929,7 @@
    "et": "Sündmuste režissöör",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2669"
+    "Client/launcher-ui/src/App.tsx:2705"
    ]
   },
   {
@@ -1935,7 +1939,7 @@
    "et": "Majandus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2669"
+    "Client/launcher-ui/src/App.tsx:2705"
    ]
   },
   {
@@ -1945,7 +1949,7 @@
    "et": "Serveri andmed",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2670"
+    "Client/launcher-ui/src/App.tsx:2706"
    ]
   },
   {
@@ -1955,7 +1959,7 @@
    "et": "Diagnostika",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2670"
+    "Client/launcher-ui/src/App.tsx:2706"
    ]
   },
   {
@@ -1965,7 +1969,7 @@
    "et": "Pood",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2670"
+    "Client/launcher-ui/src/App.tsx:2706"
    ]
   },
   {
@@ -1975,7 +1979,7 @@
    "et": "Õigusemõistmine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2670"
+    "Client/launcher-ui/src/App.tsx:2706"
    ]
   },
   {
@@ -1985,7 +1989,7 @@
    "et": "Thargoid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2670"
+    "Client/launcher-ui/src/App.tsx:2706"
    ]
   },
   {
@@ -1995,7 +1999,7 @@
    "et": "Seaded rakendatud, server taaskäivitatud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2673"
+    "Client/launcher-ui/src/App.tsx:2709"
    ]
   },
   {
@@ -2005,7 +2009,7 @@
    "et": "Server ei käivitunud uute seadetega. Varasemad seaded taastati.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2674"
+    "Client/launcher-ui/src/App.tsx:2710"
    ]
   },
   {
@@ -2015,7 +2019,7 @@
    "et": "Tagasivõtmine ebaõnnestus: server ei käivitunud. Vaja on kontrolli serveris.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2675"
+    "Client/launcher-ui/src/App.tsx:2711"
    ]
   },
   {
@@ -2025,7 +2029,7 @@
    "et": "Server keeldus seadeid rakendamast. Midagi ei muudetud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2676"
+    "Client/launcher-ui/src/App.tsx:2712"
    ]
   },
   {
@@ -2035,7 +2039,7 @@
    "et": "Serveri abiline ei vastanud. Midagi ei muudetud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2677"
+    "Client/launcher-ui/src/App.tsx:2713"
    ]
   },
   {
@@ -2045,7 +2049,7 @@
    "et": "Server ei vastanud pärast käivitamist õigeks ajaks.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2680"
+    "Client/launcher-ui/src/App.tsx:2716"
    ]
   },
   {
@@ -2055,7 +2059,7 @@
    "et": "Teenus ei käivitunud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2680"
+    "Client/launcher-ui/src/App.tsx:2716"
    ]
   },
   {
@@ -2065,7 +2069,7 @@
    "et": "Serverisse ilmus mängija.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2681"
+    "Client/launcher-ui/src/App.tsx:2717"
    ]
   },
   {
@@ -2075,7 +2079,7 @@
    "et": "Serveri failid on käsitsi muudetud ega vasta kontrollitud manifestile.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2681"
+    "Client/launcher-ui/src/App.tsx:2717"
    ]
   },
   {
@@ -2085,7 +2089,7 @@
    "et": "Väärtus ei läbinud serveri kontrolli.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2682"
+    "Client/launcher-ui/src/App.tsx:2718"
    ]
   },
   {
@@ -2095,7 +2099,7 @@
    "et": "Serveri andmefailid muutusid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2682"
+    "Client/launcher-ui/src/App.tsx:2718"
    ]
   },
   {
@@ -2105,7 +2109,7 @@
    "et": "Serveri kontroll ei läbitud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2682"
+    "Client/launcher-ui/src/App.tsx:2718"
    ]
   },
   {
@@ -2115,7 +2119,7 @@
    "et": "Seade pole lubatud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2683"
+    "Client/launcher-ui/src/App.tsx:2719"
    ]
   },
   {
@@ -2125,7 +2129,7 @@
    "et": "Rakendamine katkes.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2683"
+    "Client/launcher-ui/src/App.tsx:2719"
    ]
   },
   {
@@ -2135,7 +2139,7 @@
    "et": "Server ei vastanud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2683"
+    "Client/launcher-ui/src/App.tsx:2719"
    ]
   },
   {
@@ -2145,7 +2149,7 @@
    "et": "Seadete failid muutusid pärast salvestamist.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2683"
+    "Client/launcher-ui/src/App.tsx:2719"
    ]
   },
   {
@@ -2155,7 +2159,7 @@
    "et": "Päring on aegunud: server käivitati uuesti või ootamine kestis liiga kaua. Proovige uuesti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2684"
+    "Client/launcher-ui/src/App.tsx:2720"
    ]
   },
   {
@@ -2165,7 +2169,7 @@
    "et": "Serveri abiline on seadistatud teise teenuse jaoks. Vaja on kontrolli serveris.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2684"
+    "Client/launcher-ui/src/App.tsx:2720"
    ]
   },
   {
@@ -2175,7 +2179,7 @@
    "et": "Server taaskäivitatud. Seaded ei muutunud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2687"
+    "Client/launcher-ui/src/App.tsx:2723"
    ]
   },
   {
@@ -2185,7 +2189,7 @@
    "et": "Server ei käivitunud pärast taaskäivitamist. Seaded ei muutunud, tagasi pole midagi võtta. Vaja on kontrolli serveris.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2688"
+    "Client/launcher-ui/src/App.tsx:2724"
    ]
   },
   {
@@ -2195,7 +2199,7 @@
    "et": "Taaskäivitus ei lõppenud korrektselt, kuid server töötab. Seaded ei muutunud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2689"
+    "Client/launcher-ui/src/App.tsx:2725"
    ]
   },
   {
@@ -2205,7 +2209,7 @@
    "et": "Taaskäivitus ei õnnestunud. Seaded ei muutunud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2690"
+    "Client/launcher-ui/src/App.tsx:2726"
    ]
   },
   {
@@ -2215,7 +2219,7 @@
    "et": "Serveri abiline ei vastanud. Taaskäivitus ei õnnestunud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2691"
+    "Client/launcher-ui/src/App.tsx:2727"
    ]
   },
   {
@@ -2225,7 +2229,7 @@
    "et": "Taaskäivitus katkes.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2693"
+    "Client/launcher-ui/src/App.tsx:2729"
    ]
   },
   {
@@ -2235,7 +2239,7 @@
    "et": "Teenus ei peatunud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2693"
+    "Client/launcher-ui/src/App.tsx:2729"
    ]
   },
   {
@@ -2245,8 +2249,8 @@
    "et": "Server taaskäivitub. Oodake.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2700",
-    "Client/launcher-ui/src/App.tsx:3142"
+    "Client/launcher-ui/src/App.tsx:2736",
+    "Client/launcher-ui/src/App.tsx:3218"
    ]
   },
   {
@@ -2256,8 +2260,8 @@
    "et": "Server rakendab seadeid ja taaskäivitub. Oodake.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2700",
-    "Client/launcher-ui/src/App.tsx:3142"
+    "Client/launcher-ui/src/App.tsx:2736",
+    "Client/launcher-ui/src/App.tsx:3218"
    ]
   },
   {
@@ -2267,7 +2271,7 @@
    "et": "Seadete failid muutusid pärast salvestamist. Need muudatused on aegunud: salvestage need uuesti või lähtestage.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2701"
+    "Client/launcher-ui/src/App.tsx:2737"
    ]
   },
   {
@@ -2277,7 +2281,7 @@
    "et": "Rakendamisteenus pole saadaval. Salvestatud muudatused jäävad ootele.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2702"
+    "Client/launcher-ui/src/App.tsx:2738"
    ]
   },
   {
@@ -2287,7 +2291,7 @@
    "et": "Sätete skeem ei sobi serveriga. Uuenda serverit enne rakendamist.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2703"
+    "Client/launcher-ui/src/App.tsx:2739"
    ]
   },
   {
@@ -2297,7 +2301,7 @@
    "et": "Serveris {0}. Muudatused ootavad: rakendada saab siis, kui kõik on välja loginud.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2704"
+    "Client/launcher-ui/src/App.tsx:2740"
    ]
   },
   {
@@ -2307,7 +2311,7 @@
    "et": "Server rakendab juba seadeid või taaskäivitub.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2712"
+    "Client/launcher-ui/src/App.tsx:2748"
    ]
   },
   {
@@ -2317,7 +2321,7 @@
    "et": "Taaskäivitus pole saadaval: serveris pole abilist paigaldatud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2713"
+    "Client/launcher-ui/src/App.tsx:2749"
    ]
   },
   {
@@ -2327,7 +2331,7 @@
    "et": "Taaskäivitus pole saadaval: serveris {0}. Saab siis, kui kõik on välja loginud.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2714"
+    "Client/launcher-ui/src/App.tsx:2750"
    ]
   },
   {
@@ -2337,7 +2341,7 @@
    "et": "See server ei oska käivituslt taaskäivituda. Server tuleb uuendada.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2715"
+    "Client/launcher-ui/src/App.tsx:2751"
    ]
   },
   {
@@ -2347,7 +2351,7 @@
    "et": "Praegune tee",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2742"
+    "Client/launcher-ui/src/App.tsx:2777"
    ]
   },
   {
@@ -2357,7 +2361,7 @@
    "et": "Vaikimisi ({0})",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2743"
+    "Client/launcher-ui/src/App.tsx:2778"
    ]
   },
   {
@@ -2367,7 +2371,7 @@
    "et": "Vaikimisi: {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2749"
+    "Client/launcher-ui/src/App.tsx:2784"
    ]
   },
   {
@@ -2377,7 +2381,7 @@
    "et": "{0} kuni {1}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2755"
+    "Client/launcher-ui/src/App.tsx:2790"
    ]
   },
   {
@@ -2387,7 +2391,7 @@
    "et": "ootel rakendamist",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2759"
+    "Client/launcher-ui/src/App.tsx:2794"
    ]
   },
   {
@@ -2397,7 +2401,7 @@
    "et": "muudetud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2759"
+    "Client/launcher-ui/src/App.tsx:2794"
    ]
   },
   {
@@ -2407,7 +2411,7 @@
    "et": " Lubatud: {0}.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2760"
+    "Client/launcher-ui/src/App.tsx:2795"
    ]
   },
   {
@@ -2417,7 +2421,7 @@
    "et": " Vaikimisi: {0}.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2760"
+    "Client/launcher-ui/src/App.tsx:2795"
    ]
   },
   {
@@ -2427,7 +2431,7 @@
    "et": "Praegu serveris:",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2761"
+    "Client/launcher-ui/src/App.tsx:2796"
    ]
   },
   {
@@ -2437,7 +2441,7 @@
    "et": "Kui valid tee asemel väärtuse, jääb tee serveris ainult varukoopiasse.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2762"
+    "Client/launcher-ui/src/App.tsx:2797"
    ]
   },
   {
@@ -2447,7 +2451,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2774"
+    "Client/launcher-ui/src/App.tsx:2809"
    ]
   },
   {
@@ -2457,7 +2461,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2775"
+    "Client/launcher-ui/src/App.tsx:2810"
    ]
   },
   {
@@ -2467,7 +2471,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2775"
+    "Client/launcher-ui/src/App.tsx:2810"
    ]
   },
   {
@@ -2477,7 +2481,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2775"
+    "Client/launcher-ui/src/App.tsx:2810"
    ]
   },
   {
@@ -2487,7 +2491,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2780"
+    "Client/launcher-ui/src/App.tsx:2815"
    ]
   },
   {
@@ -2497,7 +2501,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2812"
+    "Client/launcher-ui/src/App.tsx:2847"
    ]
   },
   {
@@ -2507,8 +2511,9 @@
    "et": "Sisestage parool vahekaardil „Käivitamine“.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2813",
-    "Client/launcher-ui/src/App.tsx:3006"
+    "Client/launcher-ui/src/App.tsx:2848",
+    "Client/launcher-ui/src/App.tsx:3004",
+    "Client/launcher-ui/src/App.tsx:3082"
    ]
   },
   {
@@ -2518,8 +2523,8 @@
    "et": "Server ei võtnud salvestatud parooli vastu. Sisestage uus vahekaardil „Käivitamine“.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2814",
-    "Client/launcher-ui/src/App.tsx:3007"
+    "Client/launcher-ui/src/App.tsx:2849",
+    "Client/launcher-ui/src/App.tsx:3083"
    ]
   },
   {
@@ -2529,8 +2534,9 @@
    "et": "Server ei vastanud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2815",
-    "Client/launcher-ui/src/App.tsx:3011"
+    "Client/launcher-ui/src/App.tsx:2850",
+    "Client/launcher-ui/src/App.tsx:3004",
+    "Client/launcher-ui/src/App.tsx:3087"
    ]
   },
   {
@@ -2540,7 +2546,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2841"
+    "Client/launcher-ui/src/App.tsx:2876"
    ]
   },
   {
@@ -2550,7 +2556,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2845"
+    "Client/launcher-ui/src/App.tsx:2880"
    ]
   },
   {
@@ -2560,7 +2566,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2851"
+    "Client/launcher-ui/src/App.tsx:2886"
    ]
   },
   {
@@ -2570,7 +2576,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2855"
+    "Client/launcher-ui/src/App.tsx:2890"
    ]
   },
   {
@@ -2580,7 +2586,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2858"
+    "Client/launcher-ui/src/App.tsx:2893"
    ]
   },
   {
@@ -2590,7 +2596,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2861"
+    "Client/launcher-ui/src/App.tsx:2896"
    ]
   },
   {
@@ -2600,7 +2606,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2862"
+    "Client/launcher-ui/src/App.tsx:2897"
    ]
   },
   {
@@ -2610,7 +2616,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2864"
+    "Client/launcher-ui/src/App.tsx:2899"
    ]
   },
   {
@@ -2620,7 +2626,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2865"
+    "Client/launcher-ui/src/App.tsx:2900"
    ]
   },
   {
@@ -2630,7 +2636,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2869"
+    "Client/launcher-ui/src/App.tsx:2904"
    ]
   },
   {
@@ -2640,7 +2646,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2873"
+    "Client/launcher-ui/src/App.tsx:2908"
    ]
   },
   {
@@ -2650,8 +2656,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2878",
-    "Client/launcher-ui/src/App.tsx:2886"
+    "Client/launcher-ui/src/App.tsx:2913",
+    "Client/launcher-ui/src/App.tsx:2921"
    ]
   },
   {
@@ -2661,12 +2667,12 @@
    "et": "Proovi uuesti",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2880",
-    "Client/launcher-ui/src/App.tsx:2941",
-    "Client/launcher-ui/src/App.tsx:3065",
-    "Client/launcher-ui/src/App.tsx:3150",
-    "Client/launcher-ui/src/App.tsx:3450",
-    "Client/launcher-ui/src/App.tsx:3729"
+    "Client/launcher-ui/src/App.tsx:2915",
+    "Client/launcher-ui/src/App.tsx:2976",
+    "Client/launcher-ui/src/App.tsx:3037",
+    "Client/launcher-ui/src/App.tsx:3141",
+    "Client/launcher-ui/src/App.tsx:3226",
+    "Client/launcher-ui/src/App.tsx:3545"
    ]
   },
   {
@@ -2676,7 +2682,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2880"
+    "Client/launcher-ui/src/App.tsx:2915"
    ]
   },
   {
@@ -2686,7 +2692,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2889"
+    "Client/launcher-ui/src/App.tsx:2924"
    ]
   },
   {
@@ -2696,8 +2702,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2889",
-    "Client/launcher-ui/src/App.tsx:2897"
+    "Client/launcher-ui/src/App.tsx:2924",
+    "Client/launcher-ui/src/App.tsx:2932"
    ]
   },
   {
@@ -2707,7 +2713,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2890"
+    "Client/launcher-ui/src/App.tsx:2925"
    ]
   },
   {
@@ -2717,7 +2723,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2897"
+    "Client/launcher-ui/src/App.tsx:2932"
    ]
   },
   {
@@ -2727,7 +2733,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2898"
+    "Client/launcher-ui/src/App.tsx:2933"
    ]
   },
   {
@@ -2737,7 +2743,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2899"
+    "Client/launcher-ui/src/App.tsx:2934"
    ]
   },
   {
@@ -2747,7 +2753,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2899"
+    "Client/launcher-ui/src/App.tsx:2934"
    ]
   },
   {
@@ -2757,10 +2763,10 @@
    "et": "Tühista",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2902",
-    "Client/launcher-ui/src/App.tsx:3163",
-    "Client/launcher-ui/src/App.tsx:4245",
-    "Client/launcher-ui/src/App.tsx:4254"
+    "Client/launcher-ui/src/App.tsx:2937",
+    "Client/launcher-ui/src/App.tsx:3240",
+    "Client/launcher-ui/src/App.tsx:4313",
+    "Client/launcher-ui/src/App.tsx:4322"
    ]
   },
   {
@@ -2770,10 +2776,10 @@
    "et": "Rakenda",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2903",
-    "Client/launcher-ui/src/App.tsx:2943",
-    "Client/launcher-ui/src/App.tsx:3130",
-    "Client/launcher-ui/src/App.tsx:3168"
+    "Client/launcher-ui/src/App.tsx:2938",
+    "Client/launcher-ui/src/App.tsx:2978",
+    "Client/launcher-ui/src/App.tsx:3206",
+    "Client/launcher-ui/src/App.tsx:3245"
    ]
   },
   {
@@ -2783,7 +2789,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2910"
+    "Client/launcher-ui/src/App.tsx:2945"
    ]
   },
   {
@@ -2793,7 +2799,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2911"
+    "Client/launcher-ui/src/App.tsx:2946"
    ]
   },
   {
@@ -2803,7 +2809,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2914"
+    "Client/launcher-ui/src/App.tsx:2949"
    ]
   },
   {
@@ -2813,7 +2819,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2924"
+    "Client/launcher-ui/src/App.tsx:2959"
    ]
   },
   {
@@ -2823,8 +2829,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2925",
-    "Client/launcher-ui/src/App.tsx:5322"
+    "Client/launcher-ui/src/App.tsx:2960",
+    "Client/launcher-ui/src/App.tsx:5484"
    ]
   },
   {
@@ -2834,7 +2840,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2929"
+    "Client/launcher-ui/src/App.tsx:2964"
    ]
   },
   {
@@ -2844,7 +2850,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2930"
+    "Client/launcher-ui/src/App.tsx:2965"
    ]
   },
   {
@@ -2854,7 +2860,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2931"
+    "Client/launcher-ui/src/App.tsx:2966"
    ]
   },
   {
@@ -2864,7 +2870,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2931"
+    "Client/launcher-ui/src/App.tsx:2966"
    ]
   },
   {
@@ -2874,7 +2880,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2932"
+    "Client/launcher-ui/src/App.tsx:2967"
    ]
   },
   {
@@ -2884,11 +2890,11 @@
    "et": "Kontrolli",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2936",
-    "Client/launcher-ui/src/App.tsx:3244",
-    "Client/launcher-ui/src/App.tsx:5059",
-    "Client/launcher-ui/src/App.tsx:5083",
-    "Client/launcher-ui/src/App.tsx:5940"
+    "Client/launcher-ui/src/App.tsx:2971",
+    "Client/launcher-ui/src/App.tsx:3321",
+    "Client/launcher-ui/src/App.tsx:5165",
+    "Client/launcher-ui/src/App.tsx:5189",
+    "Client/launcher-ui/src/App.tsx:6178"
    ]
   },
   {
@@ -2898,8 +2904,8 @@
    "et": "Salvesta ootele",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2937",
-    "Client/launcher-ui/src/App.tsx:3164"
+    "Client/launcher-ui/src/App.tsx:2972",
+    "Client/launcher-ui/src/App.tsx:3241"
    ]
   },
   {
@@ -2909,7 +2915,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2943"
+    "Client/launcher-ui/src/App.tsx:2978"
    ]
   },
   {
@@ -2919,7 +2925,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2944"
+    "Client/launcher-ui/src/App.tsx:2979"
    ]
   },
   {
@@ -2929,7 +2935,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:2945"
+    "Client/launcher-ui/src/App.tsx:2980"
    ]
   },
   {
@@ -2939,7 +2945,7 @@
    "et": "Serveri seaded pole saadaval",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3001"
+    "Client/launcher-ui/src/App.tsx:3077"
    ]
   },
   {
@@ -2949,7 +2955,7 @@
    "et": "Server ei aktsepteerinud parooli",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3008"
+    "Client/launcher-ui/src/App.tsx:3084"
    ]
   },
   {
@@ -2959,7 +2965,7 @@
    "et": "Liiga palju päringuid. Proovige uuesti {0} s pärast",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3018"
+    "Client/launcher-ui/src/App.tsx:3094"
    ]
   },
   {
@@ -2969,7 +2975,7 @@
    "et": "Taaskäivitamise päring ei jõudnud serverini. Proovige uuesti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3042"
+    "Client/launcher-ui/src/App.tsx:3118"
    ]
   },
   {
@@ -2979,7 +2985,7 @@
    "et": "Rakendamise päring ei jõudnud serverini. Muudatused ootavad, proovige uuesti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3042"
+    "Client/launcher-ui/src/App.tsx:3118"
    ]
   },
   {
@@ -2989,7 +2995,7 @@
    "et": "Server ei tulnud pärast taaskäivitamist tagasi ega andnud tulemust. Seaded ei muutunud. Vajalik on kontroll serveris.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3055"
+    "Client/launcher-ui/src/App.tsx:3131"
    ]
   },
   {
@@ -2999,7 +3005,7 @@
    "et": "Server ei andnud tulemust. Värskendage vahekaarti hiljem ja kontrollige, kas seaded rakendusid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3056"
+    "Client/launcher-ui/src/App.tsx:3132"
    ]
   },
   {
@@ -3009,7 +3015,7 @@
    "et": "Loeme serveri seadeid…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3064"
+    "Client/launcher-ui/src/App.tsx:3140"
    ]
   },
   {
@@ -3019,7 +3025,7 @@
    "et": "Muudatused salvestatud ja ootavad rakendamist",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3094"
+    "Client/launcher-ui/src/App.tsx:3170"
    ]
   },
   {
@@ -3029,7 +3035,7 @@
    "et": "Ootel muudatused lähtestatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3099"
+    "Client/launcher-ui/src/App.tsx:3175"
    ]
   },
   {
@@ -3039,7 +3045,7 @@
    "et": "Serveris on mängijaid: muudatused ootavad",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3111"
+    "Client/launcher-ui/src/App.tsx:3187"
    ]
   },
   {
@@ -3049,7 +3055,7 @@
    "et": "Ootavad rakendamist: {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3125"
+    "Client/launcher-ui/src/App.tsx:3201"
    ]
   },
   {
@@ -3059,7 +3065,7 @@
    "et": "Ootel muudatusi pole",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3125"
+    "Client/launcher-ui/src/App.tsx:3201"
    ]
   },
   {
@@ -3069,7 +3075,7 @@
    "et": "Salvestamine lisab muudatuse ootele. Kui mängijaid pole, vali serveri taaskäivitamiseks „Rakenda“.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3126"
+    "Client/launcher-ui/src/App.tsx:3202"
    ]
   },
   {
@@ -3079,7 +3085,7 @@
    "et": "Lähtesta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3129"
+    "Client/launcher-ui/src/App.tsx:3205"
    ]
   },
   {
@@ -3089,7 +3095,7 @@
    "et": "Vaikimisi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:313"
+    "Client/launcher-ui/src/App.tsx:316"
    ]
   },
   {
@@ -3099,7 +3105,7 @@
    "et": "Salvestage kõigepealt muudatused",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3130"
+    "Client/launcher-ui/src/App.tsx:3206"
    ]
   },
   {
@@ -3109,7 +3115,7 @@
    "et": "Serveri taaskäivitamine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3135"
+    "Client/launcher-ui/src/App.tsx:3211"
    ]
   },
   {
@@ -3119,7 +3125,7 @@
    "et": "Taaskäivitamine ilma seadeid muutmata. Saadaval ainult siis, kui keegi ei mängi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3136"
+    "Client/launcher-ui/src/App.tsx:3212"
    ]
   },
   {
@@ -3129,7 +3135,7 @@
    "et": "Taaskäivita server",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3139"
+    "Client/launcher-ui/src/App.tsx:3215"
    ]
   },
   {
@@ -3139,7 +3145,7 @@
    "et": "Viimane taaskäivitamine: server tõusis üles,",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3148"
+    "Client/launcher-ui/src/App.tsx:3224"
    ]
   },
   {
@@ -3149,7 +3155,7 @@
    "et": "Viimane rakendamine: seaded rakendati,",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3149"
+    "Client/launcher-ui/src/App.tsx:3225"
    ]
   },
   {
@@ -3159,9 +3165,9 @@
    "et": "Русский",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:315",
-    "Client/launcher-ui/src/App.tsx:2483",
-    "Client/launcher-ui/src/App.tsx:3264"
+    "Client/launcher-ui/src/App.tsx:318",
+    "Client/launcher-ui/src/App.tsx:2518",
+    "Client/launcher-ui/src/App.tsx:3352"
    ]
   },
   {
@@ -3171,7 +3177,7 @@
    "et": "Salvestamata muudatusi:",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3162"
+    "Client/launcher-ui/src/App.tsx:3239"
    ]
   },
   {
@@ -3181,7 +3187,7 @@
    "et": "Rakendada ja taaskäivitada?",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3168"
+    "Client/launcher-ui/src/App.tsx:3245"
    ]
   },
   {
@@ -3191,7 +3197,7 @@
    "et": ". Server käivitub uuesti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3169"
+    "Client/launcher-ui/src/App.tsx:3246"
    ]
   },
   {
@@ -3201,7 +3207,7 @@
    "et": "Muudatusi:",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3169"
+    "Client/launcher-ui/src/App.tsx:3246"
    ]
   },
   {
@@ -3211,7 +3217,7 @@
    "et": "Kui server uute seadetega üles ei tõuse, pöörduvad eelmised seaded automaatselt tagasi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3170"
+    "Client/launcher-ui/src/App.tsx:3247"
    ]
   },
   {
@@ -3221,8 +3227,8 @@
    "et": "Taaskäivita",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3174",
-    "Client/launcher-ui/src/App.tsx:5282"
+    "Client/launcher-ui/src/App.tsx:3251",
+    "Client/launcher-ui/src/App.tsx:5388"
    ]
   },
   {
@@ -3232,7 +3238,7 @@
    "et": "Taaskäivitada server?",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3174"
+    "Client/launcher-ui/src/App.tsx:3251"
    ]
   },
   {
@@ -3242,7 +3248,7 @@
    "et": "Server käivitub uuesti. Seaded ei muutu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3175"
+    "Client/launcher-ui/src/App.tsx:3252"
    ]
   },
   {
@@ -3252,7 +3258,7 @@
    "et": "{0}Kui server üles ei tõuse, pole midagi tagasi võtta: vahekaart sellest teatab ja vajalik on kontroll serveris.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3176"
+    "Client/launcher-ui/src/App.tsx:3253"
    ]
   },
   {
@@ -3262,7 +3268,7 @@
    "et": "Ootel muudatused ({0}) ei rakendu ja jäävad ootele. ",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3176"
+    "Client/launcher-ui/src/App.tsx:3253"
    ]
   },
   {
@@ -3272,7 +3278,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3208"
+    "Client/launcher-ui/src/App.tsx:3285"
    ]
   },
   {
@@ -3282,8 +3288,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3210",
-    "Client/launcher-ui/src/App.tsx:3222"
+    "Client/launcher-ui/src/App.tsx:3287",
+    "Client/launcher-ui/src/App.tsx:3299"
    ]
   },
   {
@@ -3293,7 +3299,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3214"
+    "Client/launcher-ui/src/App.tsx:3291"
    ]
   },
   {
@@ -3303,7 +3309,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3217"
+    "Client/launcher-ui/src/App.tsx:3294"
    ]
   },
   {
@@ -3313,7 +3319,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3221"
+    "Client/launcher-ui/src/App.tsx:3298"
    ]
   },
   {
@@ -3323,7 +3329,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3222"
+    "Client/launcher-ui/src/App.tsx:3299"
    ]
   },
   {
@@ -3333,10 +3339,10 @@
    "et": "Komandör",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3223",
-    "Client/launcher-ui/src/App.tsx:4383",
-    "Client/launcher-ui/src/App.tsx:4836",
-    "Client/launcher-ui/src/App.tsx:4885"
+    "Client/launcher-ui/src/App.tsx:3300",
+    "Client/launcher-ui/src/App.tsx:4451",
+    "Client/launcher-ui/src/App.tsx:4940",
+    "Client/launcher-ui/src/App.tsx:4989"
    ]
   },
   {
@@ -3346,7 +3352,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3224"
+    "Client/launcher-ui/src/App.tsx:3301"
    ]
   },
   {
@@ -3356,7 +3362,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3224"
+    "Client/launcher-ui/src/App.tsx:3301"
    ]
   },
   {
@@ -3366,7 +3372,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3225"
+    "Client/launcher-ui/src/App.tsx:3302"
    ]
   },
   {
@@ -3376,7 +3382,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3226"
+    "Client/launcher-ui/src/App.tsx:3303"
    ]
   },
   {
@@ -3386,7 +3392,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3233"
+    "Client/launcher-ui/src/App.tsx:3310"
    ]
   },
   {
@@ -3396,7 +3402,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3238"
+    "Client/launcher-ui/src/App.tsx:3315"
    ]
   },
   {
@@ -3406,12 +3412,12 @@
    "et": "Tühista",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3239",
-    "Client/launcher-ui/src/App.tsx:3404",
-    "Client/launcher-ui/src/App.tsx:3447",
-    "Client/launcher-ui/src/App.tsx:3730",
-    "Client/launcher-ui/src/App.tsx:4038",
-    "Client/launcher-ui/src/App.tsx:4064"
+    "Client/launcher-ui/src/App.tsx:3316",
+    "Client/launcher-ui/src/App.tsx:3499",
+    "Client/launcher-ui/src/App.tsx:3542",
+    "Client/launcher-ui/src/App.tsx:3825",
+    "Client/launcher-ui/src/App.tsx:4132",
+    "Client/launcher-ui/src/App.tsx:4158"
    ]
   },
   {
@@ -3421,7 +3427,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3245"
+    "Client/launcher-ui/src/App.tsx:3322"
    ]
   },
   {
@@ -3431,8 +3437,8 @@
    "et": "Vaikekaust",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3246",
-    "Client/launcher-ui/src/App.tsx:4851"
+    "Client/launcher-ui/src/App.tsx:3323",
+    "Client/launcher-ui/src/App.tsx:4955"
    ]
   },
   {
@@ -3442,7 +3448,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3249"
+    "Client/launcher-ui/src/App.tsx:3326"
    ]
   },
   {
@@ -3452,8 +3458,8 @@
    "et": "Võrguühenduseta mäng",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:327",
-    "Client/launcher-ui/src/App.tsx:2146"
+    "Client/launcher-ui/src/App.tsx:330",
+    "Client/launcher-ui/src/App.tsx:2168"
    ]
   },
   {
@@ -3463,7 +3469,7 @@
    "et": "Dubleeri",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3272"
+    "Client/launcher-ui/src/App.tsx:3360"
    ]
   },
   {
@@ -3473,7 +3479,7 @@
    "et": "Ava koostekaust",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3273"
+    "Client/launcher-ui/src/App.tsx:3361"
    ]
   },
   {
@@ -3483,8 +3489,10 @@
    "et": "Kustuta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3275",
-    "Client/launcher-ui/src/App.tsx:6051"
+    "Client/launcher-ui/src/App.tsx:3363",
+    "Client/launcher-ui/src/App.tsx:5501",
+    "Client/launcher-ui/src/App.tsx:5507",
+    "Client/launcher-ui/src/App.tsx:6291"
    ]
   },
   {
@@ -3494,9 +3502,9 @@
    "et": "Võrguühenduseta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3281",
-    "Client/launcher-ui/src/App.tsx:4012",
-    "Client/launcher-ui/src/App.tsx:4024"
+    "Client/launcher-ui/src/App.tsx:3369",
+    "Client/launcher-ui/src/App.tsx:4106",
+    "Client/launcher-ui/src/App.tsx:4118"
    ]
   },
   {
@@ -3506,8 +3514,8 @@
    "et": "Tüüp",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3281",
-    "Client/launcher-ui/src/App.tsx:4010"
+    "Client/launcher-ui/src/App.tsx:3369",
+    "Client/launcher-ui/src/App.tsx:4104"
    ]
   },
   {
@@ -3517,8 +3525,8 @@
    "et": "Kaugsolo",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3281",
-    "Client/launcher-ui/src/App.tsx:4012"
+    "Client/launcher-ui/src/App.tsx:3369",
+    "Client/launcher-ui/src/App.tsx:4106"
    ]
   },
   {
@@ -3528,8 +3536,8 @@
    "et": "Sõrmejälg",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3296",
-    "Client/launcher-ui/src/App.tsx:4832"
+    "Client/launcher-ui/src/App.tsx:3384",
+    "Client/launcher-ui/src/App.tsx:4936"
    ]
   },
   {
@@ -3539,7 +3547,7 @@
    "et": "Elav server",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:330"
+    "Client/launcher-ui/src/App.tsx:333"
    ]
   },
   {
@@ -3549,7 +3557,7 @@
    "et": "Elav server · 48081",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:330"
+    "Client/launcher-ui/src/App.tsx:333"
    ]
   },
   {
@@ -3559,8 +3567,8 @@
    "et": "Töökaust",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3300",
-    "Client/launcher-ui/src/App.tsx:4025"
+    "Client/launcher-ui/src/App.tsx:3388",
+    "Client/launcher-ui/src/App.tsx:4119"
    ]
   },
   {
@@ -3570,8 +3578,8 @@
    "et": "Konto",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3301",
-    "Client/launcher-ui/src/App.tsx:4383"
+    "Client/launcher-ui/src/App.tsx:3389",
+    "Client/launcher-ui/src/App.tsx:4451"
    ]
   },
   {
@@ -3581,7 +3589,7 @@
    "et": "Testserver",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:331"
+    "Client/launcher-ui/src/App.tsx:334"
    ]
   },
   {
@@ -3591,7 +3599,7 @@
    "et": "Testserver · 48091",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:331"
+    "Client/launcher-ui/src/App.tsx:334"
    ]
   },
   {
@@ -3601,7 +3609,7 @@
    "et": "EDO klient",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3313"
+    "Client/launcher-ui/src/App.tsx:3408"
    ]
   },
   {
@@ -3611,7 +3619,7 @@
    "et": "Server {0}{1}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:332"
+    "Client/launcher-ui/src/App.tsx:335"
    ]
   },
   {
@@ -3621,7 +3629,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3332"
+    "Client/launcher-ui/src/App.tsx:3427"
    ]
   },
   {
@@ -3631,7 +3639,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3333"
+    "Client/launcher-ui/src/App.tsx:3428"
    ]
   },
   {
@@ -3641,7 +3649,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3334"
+    "Client/launcher-ui/src/App.tsx:3429"
    ]
   },
   {
@@ -3651,7 +3659,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3335"
+    "Client/launcher-ui/src/App.tsx:3430"
    ]
   },
   {
@@ -3661,7 +3669,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3336"
+    "Client/launcher-ui/src/App.tsx:3431"
    ]
   },
   {
@@ -3671,7 +3679,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3337"
+    "Client/launcher-ui/src/App.tsx:3432"
    ]
   },
   {
@@ -3681,7 +3689,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3338"
+    "Client/launcher-ui/src/App.tsx:3433"
    ]
   },
   {
@@ -3691,8 +3699,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3339",
-    "Client/launcher-ui/src/App.tsx:3380"
+    "Client/launcher-ui/src/App.tsx:3434",
+    "Client/launcher-ui/src/App.tsx:3475"
    ]
   },
   {
@@ -3702,7 +3710,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3340"
+    "Client/launcher-ui/src/App.tsx:3435"
    ]
   },
   {
@@ -3712,7 +3720,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3341"
+    "Client/launcher-ui/src/App.tsx:3436"
    ]
   },
   {
@@ -3722,7 +3730,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3342"
+    "Client/launcher-ui/src/App.tsx:3437"
    ]
   },
   {
@@ -3732,7 +3740,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3343"
+    "Client/launcher-ui/src/App.tsx:3438"
    ]
   },
   {
@@ -3742,7 +3750,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3344"
+    "Client/launcher-ui/src/App.tsx:3439"
    ]
   },
   {
@@ -3752,7 +3760,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3345"
+    "Client/launcher-ui/src/App.tsx:3440"
    ]
   },
   {
@@ -3762,7 +3770,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3351"
+    "Client/launcher-ui/src/App.tsx:3446"
    ]
   },
   {
@@ -3772,7 +3780,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3352"
+    "Client/launcher-ui/src/App.tsx:3447"
    ]
   },
   {
@@ -3782,7 +3790,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3353"
+    "Client/launcher-ui/src/App.tsx:3448"
    ]
   },
   {
@@ -3792,7 +3800,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3364"
+    "Client/launcher-ui/src/App.tsx:3459"
    ]
   },
   {
@@ -3802,7 +3810,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3365"
+    "Client/launcher-ui/src/App.tsx:3460"
    ]
   },
   {
@@ -3812,7 +3820,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3368"
+    "Client/launcher-ui/src/App.tsx:3463"
    ]
   },
   {
@@ -3822,7 +3830,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3369"
+    "Client/launcher-ui/src/App.tsx:3464"
    ]
   },
   {
@@ -3832,7 +3840,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3381"
+    "Client/launcher-ui/src/App.tsx:3476"
    ]
   },
   {
@@ -3842,7 +3850,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3382"
+    "Client/launcher-ui/src/App.tsx:3477"
    ]
   },
   {
@@ -3852,7 +3860,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3383"
+    "Client/launcher-ui/src/App.tsx:3478"
    ]
   },
   {
@@ -3862,7 +3870,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3384"
+    "Client/launcher-ui/src/App.tsx:3479"
    ]
   },
   {
@@ -3872,8 +3880,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3389",
-    "Client/launcher-ui/src/App.tsx:3459"
+    "Client/launcher-ui/src/App.tsx:3484",
+    "Client/launcher-ui/src/App.tsx:3554"
    ]
   },
   {
@@ -3883,9 +3891,9 @@
    "et": "Tundmatu viga",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:339",
     "Client/launcher-ui/src/App.tsx:342",
-    "Client/launcher-ui/src/App.tsx:4476"
+    "Client/launcher-ui/src/App.tsx:345",
+    "Client/launcher-ui/src/App.tsx:4544"
    ]
   },
   {
@@ -3895,7 +3903,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3403"
+    "Client/launcher-ui/src/App.tsx:3498"
    ]
   },
   {
@@ -3905,7 +3913,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3407"
+    "Client/launcher-ui/src/App.tsx:3502"
    ]
   },
   {
@@ -3915,7 +3923,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3412"
+    "Client/launcher-ui/src/App.tsx:3507"
    ]
   },
   {
@@ -3925,7 +3933,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3412"
+    "Client/launcher-ui/src/App.tsx:3507"
    ]
   },
   {
@@ -3935,7 +3943,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3412"
+    "Client/launcher-ui/src/App.tsx:3507"
    ]
   },
   {
@@ -3945,7 +3953,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3413"
+    "Client/launcher-ui/src/App.tsx:3508"
    ]
   },
   {
@@ -3955,7 +3963,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3414"
+    "Client/launcher-ui/src/App.tsx:3509"
    ]
   },
   {
@@ -3965,7 +3973,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3420"
+    "Client/launcher-ui/src/App.tsx:3515"
    ]
   },
   {
@@ -3975,7 +3983,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3421"
+    "Client/launcher-ui/src/App.tsx:3516"
    ]
   },
   {
@@ -3985,7 +3993,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3422"
+    "Client/launcher-ui/src/App.tsx:3517"
    ]
   },
   {
@@ -3995,7 +4003,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3427"
+    "Client/launcher-ui/src/App.tsx:3522"
    ]
   },
   {
@@ -4005,7 +4013,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3427"
+    "Client/launcher-ui/src/App.tsx:3522"
    ]
   },
   {
@@ -4015,7 +4023,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3428"
+    "Client/launcher-ui/src/App.tsx:3523"
    ]
   },
   {
@@ -4025,7 +4033,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3428"
+    "Client/launcher-ui/src/App.tsx:3523"
    ]
   },
   {
@@ -4035,7 +4043,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3429"
+    "Client/launcher-ui/src/App.tsx:3524"
    ]
   },
   {
@@ -4045,7 +4053,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3430"
+    "Client/launcher-ui/src/App.tsx:3525"
    ]
   },
   {
@@ -4055,7 +4063,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3432"
+    "Client/launcher-ui/src/App.tsx:3527"
    ]
   },
   {
@@ -4065,7 +4073,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3432"
+    "Client/launcher-ui/src/App.tsx:3527"
    ]
   },
   {
@@ -4075,7 +4083,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3433"
+    "Client/launcher-ui/src/App.tsx:3528"
    ]
   },
   {
@@ -4085,7 +4093,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3434"
+    "Client/launcher-ui/src/App.tsx:3529"
    ]
   },
   {
@@ -4095,7 +4103,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3435"
+    "Client/launcher-ui/src/App.tsx:3530"
    ]
   },
   {
@@ -4105,7 +4113,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3440"
+    "Client/launcher-ui/src/App.tsx:3535"
    ]
   },
   {
@@ -4115,7 +4123,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3440"
+    "Client/launcher-ui/src/App.tsx:3535"
    ]
   },
   {
@@ -4125,7 +4133,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3441"
+    "Client/launcher-ui/src/App.tsx:3536"
    ]
   },
   {
@@ -4135,7 +4143,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3450"
+    "Client/launcher-ui/src/App.tsx:3545"
    ]
   },
   {
@@ -4145,7 +4153,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3450"
+    "Client/launcher-ui/src/App.tsx:3545"
    ]
   },
   {
@@ -4155,7 +4163,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3459"
+    "Client/launcher-ui/src/App.tsx:3554"
    ]
   },
   {
@@ -4165,7 +4173,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3460"
+    "Client/launcher-ui/src/App.tsx:3555"
    ]
   },
   {
@@ -4175,7 +4183,7 @@
    "et": "Viga",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3519"
+    "Client/launcher-ui/src/App.tsx:3614"
    ]
   },
   {
@@ -4185,7 +4193,7 @@
    "et": "Samm {0} / {1}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3520"
+    "Client/launcher-ui/src/App.tsx:3615"
    ]
   },
   {
@@ -4195,8 +4203,8 @@
    "et": "/",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3521",
-    "Client/launcher-ui/src/App.tsx:3547"
+    "Client/launcher-ui/src/App.tsx:3616",
+    "Client/launcher-ui/src/App.tsx:3642"
    ]
   },
   {
@@ -4206,7 +4214,7 @@
    "et": "«Mängi» kontrollib failid ise, logib serverisse ja käivitab mängu. «Kontrolli» — ainult kontroll.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3530"
+    "Client/launcher-ui/src/App.tsx:3625"
    ]
   },
   {
@@ -4216,7 +4224,7 @@
    "et": "«Mängi» kontrollib failid ise ja käivitab mängu. «Kontrolli» — ainult kontroll.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3531"
+    "Client/launcher-ui/src/App.tsx:3626"
    ]
   },
   {
@@ -4226,7 +4234,7 @@
    "et": "Põhjalik kontroll",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3553"
+    "Client/launcher-ui/src/App.tsx:3648"
    ]
   },
   {
@@ -4236,7 +4244,7 @@
    "et": "Samm «",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3574"
+    "Client/launcher-ui/src/App.tsx:3669"
    ]
   },
   {
@@ -4246,7 +4254,7 @@
    "et": "Parandage ja vajutage uuesti «Mängi» — üksikasjad on logis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3575"
+    "Client/launcher-ui/src/App.tsx:3670"
    ]
   },
   {
@@ -4256,7 +4264,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3578"
+    "Client/launcher-ui/src/App.tsx:3673"
    ]
   },
   {
@@ -4266,7 +4274,7 @@
    "et": "Kontroll ei läbitud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3588"
+    "Client/launcher-ui/src/App.tsx:3683"
    ]
   },
   {
@@ -4276,7 +4284,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3604"
+    "Client/launcher-ui/src/App.tsx:3699"
    ]
   },
   {
@@ -4286,7 +4294,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3604"
+    "Client/launcher-ui/src/App.tsx:3699"
    ]
   },
   {
@@ -4296,7 +4304,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3604"
+    "Client/launcher-ui/src/App.tsx:3699"
    ]
   },
   {
@@ -4306,7 +4314,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3604"
+    "Client/launcher-ui/src/App.tsx:3699"
    ]
   },
   {
@@ -4316,7 +4324,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3610"
+    "Client/launcher-ui/src/App.tsx:3705"
    ]
   },
   {
@@ -4326,7 +4334,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3611"
+    "Client/launcher-ui/src/App.tsx:3706"
    ]
   },
   {
@@ -4336,7 +4344,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3612"
+    "Client/launcher-ui/src/App.tsx:3707"
    ]
   },
   {
@@ -4346,7 +4354,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3622"
+    "Client/launcher-ui/src/App.tsx:3717"
    ]
   },
   {
@@ -4356,7 +4364,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3624"
+    "Client/launcher-ui/src/App.tsx:3719"
    ]
   },
   {
@@ -4366,7 +4374,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3627"
+    "Client/launcher-ui/src/App.tsx:3722"
    ]
   },
   {
@@ -4376,8 +4384,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3682",
-    "Client/launcher-ui/src/App.tsx:3772"
+    "Client/launcher-ui/src/App.tsx:3777",
+    "Client/launcher-ui/src/App.tsx:3867"
    ]
   },
   {
@@ -4387,7 +4395,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3684"
+    "Client/launcher-ui/src/App.tsx:3779"
    ]
   },
   {
@@ -4397,7 +4405,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3685"
+    "Client/launcher-ui/src/App.tsx:3780"
    ]
   },
   {
@@ -4407,7 +4415,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3686"
+    "Client/launcher-ui/src/App.tsx:3781"
    ]
   },
   {
@@ -4417,8 +4425,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3686",
-    "Client/launcher-ui/src/App.tsx:3705"
+    "Client/launcher-ui/src/App.tsx:3781",
+    "Client/launcher-ui/src/App.tsx:3800"
    ]
   },
   {
@@ -4428,7 +4436,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3693"
+    "Client/launcher-ui/src/App.tsx:3788"
    ]
   },
   {
@@ -4438,7 +4446,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3695"
+    "Client/launcher-ui/src/App.tsx:3790"
    ]
   },
   {
@@ -4448,7 +4456,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3695"
+    "Client/launcher-ui/src/App.tsx:3790"
    ]
   },
   {
@@ -4458,7 +4466,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3699"
+    "Client/launcher-ui/src/App.tsx:3794"
    ]
   },
   {
@@ -4468,7 +4476,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3703"
+    "Client/launcher-ui/src/App.tsx:3798"
    ]
   },
   {
@@ -4478,7 +4486,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3704"
+    "Client/launcher-ui/src/App.tsx:3799"
    ]
   },
   {
@@ -4488,7 +4496,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3708"
+    "Client/launcher-ui/src/App.tsx:3803"
    ]
   },
   {
@@ -4498,7 +4506,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3713"
+    "Client/launcher-ui/src/App.tsx:3808"
    ]
   },
   {
@@ -4508,7 +4516,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3713"
+    "Client/launcher-ui/src/App.tsx:3808"
    ]
   },
   {
@@ -4518,7 +4526,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3723"
+    "Client/launcher-ui/src/App.tsx:3818"
    ]
   },
   {
@@ -4528,7 +4536,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3724"
+    "Client/launcher-ui/src/App.tsx:3819"
    ]
   },
   {
@@ -4538,7 +4546,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3725"
+    "Client/launcher-ui/src/App.tsx:3820"
    ]
   },
   {
@@ -4548,7 +4556,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3732"
+    "Client/launcher-ui/src/App.tsx:3827"
    ]
   },
   {
@@ -4558,7 +4566,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3732"
+    "Client/launcher-ui/src/App.tsx:3827"
    ]
   },
   {
@@ -4568,7 +4576,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3744"
+    "Client/launcher-ui/src/App.tsx:3839"
    ]
   },
   {
@@ -4578,7 +4586,7 @@
    "et": "Logi kopeeritud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3763"
+    "Client/launcher-ui/src/App.tsx:3858"
    ]
   },
   {
@@ -4588,7 +4596,7 @@
    "et": "Logi kopeerimine ebaõnnestus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3763"
+    "Client/launcher-ui/src/App.tsx:3858"
    ]
   },
   {
@@ -4598,9 +4606,9 @@
    "et": "Logi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3766",
-    "Client/launcher-ui/src/App.tsx:3769",
-    "Client/launcher-ui/src/App.tsx:3829"
+    "Client/launcher-ui/src/App.tsx:3861",
+    "Client/launcher-ui/src/App.tsx:3864",
+    "Client/launcher-ui/src/App.tsx:3926"
    ]
   },
   {
@@ -4610,7 +4618,7 @@
    "et": "rida",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3770"
+    "Client/launcher-ui/src/App.tsx:3865"
    ]
   },
   {
@@ -4620,7 +4628,7 @@
    "et": "rida",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3770"
+    "Client/launcher-ui/src/App.tsx:3865"
    ]
   },
   {
@@ -4630,7 +4638,7 @@
    "et": "rida",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3770"
+    "Client/launcher-ui/src/App.tsx:3865"
    ]
   },
   {
@@ -4640,7 +4648,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3772"
+    "Client/launcher-ui/src/App.tsx:3867"
    ]
   },
   {
@@ -4650,7 +4658,7 @@
    "et": "Kopeeri",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3773"
+    "Client/launcher-ui/src/App.tsx:3868"
    ]
   },
   {
@@ -4660,7 +4668,7 @@
    "et": "Peida logi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3774"
+    "Client/launcher-ui/src/App.tsx:3869"
    ]
   },
   {
@@ -4670,7 +4678,7 @@
    "et": "Logi on tühi. Read ilmuvad pärast «Mängi» või «Kontrolli» vajutamist.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3778"
+    "Client/launcher-ui/src/App.tsx:3873"
    ]
   },
   {
@@ -4680,7 +4688,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3824"
+    "Client/launcher-ui/src/App.tsx:3922"
    ]
   },
   {
@@ -4690,7 +4698,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3826"
+    "Client/launcher-ui/src/App.tsx:3925"
    ]
   },
   {
@@ -4700,7 +4708,7 @@
    "et": "Sisestage nimi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3893"
+    "Client/launcher-ui/src/App.tsx:3990"
    ]
   },
   {
@@ -4710,7 +4718,7 @@
    "et": "Kuni 64 märki",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3894"
+    "Client/launcher-ui/src/App.tsx:3991"
    ]
   },
   {
@@ -4720,7 +4728,7 @@
    "et": "Sellise nimega profiil on juba olemas",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3895"
+    "Client/launcher-ui/src/App.tsx:3992"
    ]
   },
   {
@@ -4730,8 +4738,8 @@
    "et": "Sisestage serveri aadress",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3898",
-    "Client/launcher-ui/src/App.tsx:4439"
+    "Client/launcher-ui/src/App.tsx:3995",
+    "Client/launcher-ui/src/App.tsx:4507"
    ]
   },
   {
@@ -4741,8 +4749,8 @@
    "et": "Aadress peab algama https://",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3899",
-    "Client/launcher-ui/src/App.tsx:4440"
+    "Client/launcher-ui/src/App.tsx:3996",
+    "Client/launcher-ui/src/App.tsx:4508"
    ]
   },
   {
@@ -4752,8 +4760,8 @@
    "et": "Aadressi ei tuvastatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3900",
-    "Client/launcher-ui/src/App.tsx:4441"
+    "Client/launcher-ui/src/App.tsx:3997",
+    "Client/launcher-ui/src/App.tsx:4509"
    ]
   },
   {
@@ -4763,7 +4771,7 @@
    "et": "Sisestage sertifikaadi sõrmejälg",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3902"
+    "Client/launcher-ui/src/App.tsx:3999"
    ]
   },
   {
@@ -4773,8 +4781,8 @@
    "et": "Vaja on 64 kuueteistkümnendsüsteemi märki, praegu {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3903",
-    "Client/launcher-ui/src/App.tsx:4443"
+    "Client/launcher-ui/src/App.tsx:4000",
+    "Client/launcher-ui/src/App.tsx:4511"
    ]
   },
   {
@@ -4784,8 +4792,8 @@
    "et": "Sisestage e-post",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3905",
-    "Client/launcher-ui/src/App.tsx:4453"
+    "Client/launcher-ui/src/App.tsx:4002",
+    "Client/launcher-ui/src/App.tsx:4521"
    ]
   },
   {
@@ -4795,7 +4803,7 @@
    "et": "E-posti aadressi ei tuvastatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3906"
+    "Client/launcher-ui/src/App.tsx:4003"
    ]
   },
   {
@@ -4805,7 +4813,7 @@
    "et": "Määrake töökaust",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3908"
+    "Client/launcher-ui/src/App.tsx:4005"
    ]
   },
   {
@@ -4815,7 +4823,7 @@
    "et": "Vaja on täielik tee, näiteks D:\\EDO\\workspace",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3909"
+    "Client/launcher-ui/src/App.tsx:4006"
    ]
   },
   {
@@ -4825,7 +4833,7 @@
    "et": "Sisestage konto ID",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3910"
+    "Client/launcher-ui/src/App.tsx:4007"
    ]
   },
   {
@@ -4835,7 +4843,7 @@
    "et": "Ainult ladina tähed, numbrid, punkt, kriips ja allkriips",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3911"
+    "Client/launcher-ui/src/App.tsx:4008"
    ]
   },
   {
@@ -4845,7 +4853,7 @@
    "et": "Määrake ehituse kaust",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3913"
+    "Client/launcher-ui/src/App.tsx:4010"
    ]
   },
   {
@@ -4855,7 +4863,7 @@
    "et": "Vaja on täielik tee, näiteks D:\\EDO\\builds\\rs76",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3914"
+    "Client/launcher-ui/src/App.tsx:4011"
    ]
   },
   {
@@ -4865,7 +4873,7 @@
    "et": "Määrake tee failini EliteDangerous64.exe",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3915"
+    "Client/launcher-ui/src/App.tsx:4012"
    ]
   },
   {
@@ -4875,7 +4883,7 @@
    "et": "Vaja on täielik tee .exe-failini",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:3916"
+    "Client/launcher-ui/src/App.tsx:4013"
    ]
   },
   {
@@ -4885,7 +4893,7 @@
    "et": "Profiil salvestab olemasoleva konto sisselogimisseaded. Uue konto jaoks vali „Loo piloot“.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4051"
+    "Client/launcher-ui/src/App.tsx:4097"
    ]
   },
   {
@@ -4895,7 +4903,7 @@
    "et": "Nimi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4008"
+    "Client/launcher-ui/src/App.tsx:4102"
    ]
   },
   {
@@ -4905,7 +4913,7 @@
    "et": "Näiteks EDO remote",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4056"
+    "Client/launcher-ui/src/App.tsx:4102"
    ]
   },
   {
@@ -4915,7 +4923,7 @@
    "et": "Profiili tüüp",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4011"
+    "Client/launcher-ui/src/App.tsx:4105"
    ]
   },
   {
@@ -4925,7 +4933,7 @@
    "et": "https://server:48081/game/",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4017"
+    "Client/launcher-ui/src/App.tsx:4111"
    ]
   },
   {
@@ -4935,7 +4943,7 @@
    "et": "Serveri aadress (HTTPS)",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4017"
+    "Client/launcher-ui/src/App.tsx:4111"
    ]
   },
   {
@@ -4945,7 +4953,7 @@
    "et": "64 märki 0–9, A–F",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4018"
+    "Client/launcher-ui/src/App.tsx:4112"
    ]
   },
   {
@@ -4955,7 +4963,7 @@
    "et": "Käivitaja ühendub ainult siis, kui serveri sertifikaat ühtib.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4018"
+    "Client/launcher-ui/src/App.tsx:4112"
    ]
   },
   {
@@ -4965,7 +4973,7 @@
    "et": "Sertifikaadi sõrmejälg SHA-256",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4018"
+    "Client/launcher-ui/src/App.tsx:4112"
    ]
   },
   {
@@ -4975,9 +4983,9 @@
    "et": "E-post",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4019",
-    "Client/launcher-ui/src/App.tsx:4787",
-    "Client/launcher-ui/src/App.tsx:4834"
+    "Client/launcher-ui/src/App.tsx:4113",
+    "Client/launcher-ui/src/App.tsx:4891",
+    "Client/launcher-ui/src/App.tsx:4938"
    ]
   },
   {
@@ -4987,7 +4995,7 @@
    "et": "Konto ID",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4026"
+    "Client/launcher-ui/src/App.tsx:4120"
    ]
   },
   {
@@ -4997,7 +5005,7 @@
    "et": "Ehituse kaust",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4031"
+    "Client/launcher-ui/src/App.tsx:4125"
    ]
   },
   {
@@ -5007,7 +5015,7 @@
    "et": "Mängu fail (EliteDangerous64.exe)",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4032"
+    "Client/launcher-ui/src/App.tsx:4126"
    ]
   },
   {
@@ -5017,7 +5025,7 @@
    "et": "Parooli siin ei hoita.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4037"
+    "Client/launcher-ui/src/App.tsx:4131"
    ]
   },
   {
@@ -5027,8 +5035,8 @@
    "et": "Salvesta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4039",
-    "Client/launcher-ui/src/App.tsx:4341"
+    "Client/launcher-ui/src/App.tsx:4133",
+    "Client/launcher-ui/src/App.tsx:4409"
    ]
   },
   {
@@ -5038,7 +5046,7 @@
    "et": "Salvestame…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4039"
+    "Client/launcher-ui/src/App.tsx:4133"
    ]
   },
   {
@@ -5048,7 +5056,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4076"
+    "Client/launcher-ui/src/App.tsx:4170"
    ]
   },
   {
@@ -5058,7 +5066,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4076"
+    "Client/launcher-ui/src/App.tsx:4170"
    ]
   },
   {
@@ -5068,7 +5076,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4076"
+    "Client/launcher-ui/src/App.tsx:4170"
    ]
   },
   {
@@ -5078,7 +5086,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4077"
+    "Client/launcher-ui/src/App.tsx:4171"
    ]
   },
   {
@@ -5088,7 +5096,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4077"
+    "Client/launcher-ui/src/App.tsx:4171"
    ]
   },
   {
@@ -5098,7 +5106,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4077"
+    "Client/launcher-ui/src/App.tsx:4171"
    ]
   },
   {
@@ -5108,7 +5116,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4116"
+    "Client/launcher-ui/src/App.tsx:4184"
    ]
   },
   {
@@ -5118,7 +5126,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4117"
+    "Client/launcher-ui/src/App.tsx:4185"
    ]
   },
   {
@@ -5128,7 +5136,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4118"
+    "Client/launcher-ui/src/App.tsx:4186"
    ]
   },
   {
@@ -5138,8 +5146,8 @@
    "et": "Komandööri nimi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4124",
-    "Client/launcher-ui/src/App.tsx:4803"
+    "Client/launcher-ui/src/App.tsx:4192",
+    "Client/launcher-ui/src/App.tsx:4907"
    ]
   },
   {
@@ -5149,7 +5157,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4126"
+    "Client/launcher-ui/src/App.tsx:4194"
    ]
   },
   {
@@ -5159,8 +5167,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4129",
-    "Client/launcher-ui/src/App.tsx:4130"
+    "Client/launcher-ui/src/App.tsx:4197",
+    "Client/launcher-ui/src/App.tsx:4198"
    ]
   },
   {
@@ -5170,7 +5178,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4131"
+    "Client/launcher-ui/src/App.tsx:4199"
    ]
   },
   {
@@ -5180,7 +5188,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4161"
+    "Client/launcher-ui/src/App.tsx:4229"
    ]
   },
   {
@@ -5190,7 +5198,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4165"
+    "Client/launcher-ui/src/App.tsx:4233"
    ]
   },
   {
@@ -5200,7 +5208,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4167"
+    "Client/launcher-ui/src/App.tsx:4235"
    ]
   },
   {
@@ -5210,7 +5218,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4170"
+    "Client/launcher-ui/src/App.tsx:4238"
    ]
   },
   {
@@ -5220,7 +5228,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4170"
+    "Client/launcher-ui/src/App.tsx:4238"
    ]
   },
   {
@@ -5230,8 +5238,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4174",
-    "Client/launcher-ui/src/App.tsx:4234"
+    "Client/launcher-ui/src/App.tsx:4242",
+    "Client/launcher-ui/src/App.tsx:4302"
    ]
   },
   {
@@ -5241,7 +5249,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4183"
+    "Client/launcher-ui/src/App.tsx:4251"
    ]
   },
   {
@@ -5251,7 +5259,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4184"
+    "Client/launcher-ui/src/App.tsx:4252"
    ]
   },
   {
@@ -5261,7 +5269,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4214"
+    "Client/launcher-ui/src/App.tsx:4282"
    ]
   },
   {
@@ -5271,7 +5279,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4219"
+    "Client/launcher-ui/src/App.tsx:4287"
    ]
   },
   {
@@ -5281,7 +5289,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4225"
+    "Client/launcher-ui/src/App.tsx:4293"
    ]
   },
   {
@@ -5291,7 +5299,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4228"
+    "Client/launcher-ui/src/App.tsx:4296"
    ]
   },
   {
@@ -5301,7 +5309,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4231"
+    "Client/launcher-ui/src/App.tsx:4299"
    ]
   },
   {
@@ -5311,7 +5319,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4234"
+    "Client/launcher-ui/src/App.tsx:4302"
    ]
   },
   {
@@ -5321,7 +5329,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4245"
+    "Client/launcher-ui/src/App.tsx:4313"
    ]
   },
   {
@@ -5331,7 +5339,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4245"
+    "Client/launcher-ui/src/App.tsx:4313"
    ]
   },
   {
@@ -5341,7 +5349,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4251"
+    "Client/launcher-ui/src/App.tsx:4319"
    ]
   },
   {
@@ -5351,7 +5359,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4256"
+    "Client/launcher-ui/src/App.tsx:4324"
    ]
   },
   {
@@ -5361,7 +5369,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4256"
+    "Client/launcher-ui/src/App.tsx:4324"
    ]
   },
   {
@@ -5371,7 +5379,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4261"
+    "Client/launcher-ui/src/App.tsx:4329"
    ]
   },
   {
@@ -5381,7 +5389,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4280"
+    "Client/launcher-ui/src/App.tsx:4348"
    ]
   },
   {
@@ -5391,9 +5399,9 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4289",
-    "Client/launcher-ui/src/App.tsx:4303",
-    "Client/launcher-ui/src/App.tsx:4310"
+    "Client/launcher-ui/src/App.tsx:4357",
+    "Client/launcher-ui/src/App.tsx:4371",
+    "Client/launcher-ui/src/App.tsx:4378"
    ]
   },
   {
@@ -5403,8 +5411,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4314",
-    "Client/launcher-ui/src/App.tsx:5859"
+    "Client/launcher-ui/src/App.tsx:4382",
+    "Client/launcher-ui/src/App.tsx:6089"
    ]
   },
   {
@@ -5414,7 +5422,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4315"
+    "Client/launcher-ui/src/App.tsx:4383"
    ]
   },
   {
@@ -5424,7 +5432,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4316"
+    "Client/launcher-ui/src/App.tsx:4384"
    ]
   },
   {
@@ -5434,7 +5442,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4317"
+    "Client/launcher-ui/src/App.tsx:4385"
    ]
   },
   {
@@ -5444,7 +5452,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4318"
+    "Client/launcher-ui/src/App.tsx:4386"
    ]
   },
   {
@@ -5454,7 +5462,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4319"
+    "Client/launcher-ui/src/App.tsx:4387"
    ]
   },
   {
@@ -5464,7 +5472,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4320"
+    "Client/launcher-ui/src/App.tsx:4388"
    ]
   },
   {
@@ -5474,8 +5482,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4326",
-    "Client/launcher-ui/src/App.tsx:5856"
+    "Client/launcher-ui/src/App.tsx:4394",
+    "Client/launcher-ui/src/App.tsx:6086"
    ]
   },
   {
@@ -5485,8 +5493,8 @@
    "et": "Jaotis",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4327",
-    "Client/launcher-ui/src/App.tsx:5961"
+    "Client/launcher-ui/src/App.tsx:4395",
+    "Client/launcher-ui/src/App.tsx:6194"
    ]
   },
   {
@@ -5496,7 +5504,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4328"
+    "Client/launcher-ui/src/App.tsx:4396"
    ]
   },
   {
@@ -5506,7 +5514,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4328"
+    "Client/launcher-ui/src/App.tsx:4396"
    ]
   },
   {
@@ -5516,7 +5524,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4328"
+    "Client/launcher-ui/src/App.tsx:4396"
    ]
   },
   {
@@ -5526,7 +5534,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4338"
+    "Client/launcher-ui/src/App.tsx:4406"
    ]
   },
   {
@@ -5536,7 +5544,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4346"
+    "Client/launcher-ui/src/App.tsx:4414"
    ]
   },
   {
@@ -5546,7 +5554,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4346"
+    "Client/launcher-ui/src/App.tsx:4414"
    ]
   },
   {
@@ -5556,7 +5564,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4347"
+    "Client/launcher-ui/src/App.tsx:4415"
    ]
   },
   {
@@ -5566,7 +5574,7 @@
    "et": "Sulge käivitaja ja",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4360"
+    "Client/launcher-ui/src/App.tsx:4428"
    ]
   },
   {
@@ -5576,7 +5584,7 @@
    "et": "peata mäng",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4360"
+    "Client/launcher-ui/src/App.tsx:4428"
    ]
   },
   {
@@ -5586,7 +5594,7 @@
    "et": "Tavapärane peatamine: laadur sulgeb mängu ja seansi. «Minimeeri salve» jätab mängu tööle, käivitaja jääb kella juurde.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4361"
+    "Client/launcher-ui/src/App.tsx:4429"
    ]
   },
   {
@@ -5596,7 +5604,7 @@
    "et": "Minimeeri salve",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4364"
+    "Client/launcher-ui/src/App.tsx:4432"
    ]
   },
   {
@@ -5606,7 +5614,7 @@
    "et": "Peata ja sulge",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4365"
+    "Client/launcher-ui/src/App.tsx:4433"
    ]
   },
   {
@@ -5616,8 +5624,8 @@
    "et": "Start",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4383",
-    "Client/launcher-ui/src/App.tsx:4838"
+    "Client/launcher-ui/src/App.tsx:4451",
+    "Client/launcher-ui/src/App.tsx:4942"
    ]
   },
   {
@@ -5627,7 +5635,7 @@
    "et": "Naine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4409"
+    "Client/launcher-ui/src/App.tsx:4477"
    ]
   },
   {
@@ -5637,7 +5645,7 @@
    "et": "Mees",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4409"
+    "Client/launcher-ui/src/App.tsx:4477"
    ]
   },
   {
@@ -5647,7 +5655,7 @@
    "et": "Ei ühti serveri saadetud sõrmejäljega. Ärge jätkake — küsige serveri omanikult.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4444"
+    "Client/launcher-ui/src/App.tsx:4512"
    ]
   },
   {
@@ -5657,7 +5665,7 @@
    "et": "Kontrollige sõrmejälg omanikuga ja märkige «Sõrmejälg ühtib»",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4445"
+    "Client/launcher-ui/src/App.tsx:4513"
    ]
   },
   {
@@ -5667,7 +5675,7 @@
    "et": "Küsige sõrmejälg serverilt või kleepige see omanikult",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4445"
+    "Client/launcher-ui/src/App.tsx:4513"
    ]
   },
   {
@@ -5677,7 +5685,7 @@
    "et": "Sisestage serveri omaniku kutsekood",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4448"
+    "Client/launcher-ui/src/App.tsx:4516"
    ]
   },
   {
@@ -5687,7 +5695,7 @@
    "et": "Kood kuni {0} märki",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4449"
+    "Client/launcher-ui/src/App.tsx:4517"
    ]
   },
   {
@@ -5697,7 +5705,7 @@
    "et": "Sisestage e-post kujul pilot@example.org",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4454"
+    "Client/launcher-ui/src/App.tsx:4522"
    ]
   },
   {
@@ -5707,7 +5715,7 @@
    "et": "Mõelge välja parool",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4455"
+    "Client/launcher-ui/src/App.tsx:4523"
    ]
   },
   {
@@ -5717,7 +5725,7 @@
    "et": "Liiga lühike parool: vaja on vähemalt {0} {1}, praegu {2}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4456"
+    "Client/launcher-ui/src/App.tsx:4524"
    ]
   },
   {
@@ -5727,7 +5735,7 @@
    "et": "märki",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4456"
+    "Client/launcher-ui/src/App.tsx:4524"
    ]
   },
   {
@@ -5737,8 +5745,8 @@
    "et": "märki",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4456",
-    "Client/launcher-ui/src/App.tsx:4805"
+    "Client/launcher-ui/src/App.tsx:4524",
+    "Client/launcher-ui/src/App.tsx:4909"
    ]
   },
   {
@@ -5748,7 +5756,7 @@
    "et": "Parool kuni {0} märki",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4457"
+    "Client/launcher-ui/src/App.tsx:4525"
    ]
   },
   {
@@ -5758,8 +5766,8 @@
    "et": "Korrake parooli",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4458",
-    "Client/launcher-ui/src/App.tsx:4792"
+    "Client/launcher-ui/src/App.tsx:4526",
+    "Client/launcher-ui/src/App.tsx:4896"
    ]
   },
   {
@@ -5769,7 +5777,7 @@
    "et": "Paroolid ei ühti",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4459"
+    "Client/launcher-ui/src/App.tsx:4527"
    ]
   },
   {
@@ -5779,7 +5787,7 @@
    "et": "Sisesta komandööri nimi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4462"
+    "Client/launcher-ui/src/App.tsx:4530"
    ]
   },
   {
@@ -5789,7 +5797,7 @@
    "et": "Komandööri nimi: {0} kuni {1} tähemärki",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4463"
+    "Client/launcher-ui/src/App.tsx:4531"
    ]
   },
   {
@@ -5799,7 +5807,7 @@
    "et": "Lubatud on tähed, numbrid, tühik ja . _ ' -; esimene ja viimane märk on täht või number",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4464"
+    "Client/launcher-ui/src/App.tsx:4532"
    ]
   },
   {
@@ -5809,7 +5817,7 @@
    "et": "Vali komandööri sugu",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4465"
+    "Client/launcher-ui/src/App.tsx:4533"
    ]
   },
   {
@@ -5819,7 +5827,7 @@
    "et": "Vali saadaval olev laev",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4466"
+    "Client/launcher-ui/src/App.tsx:4534"
    ]
   },
   {
@@ -5829,7 +5837,7 @@
    "et": "Vali saadaval alguskoht",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4467"
+    "Client/launcher-ui/src/App.tsx:4535"
    ]
   },
   {
@@ -5839,7 +5847,7 @@
    "et": "Kutsekood on vale või juba kasutatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4478"
+    "Client/launcher-ui/src/App.tsx:4546"
    ]
   },
   {
@@ -5849,7 +5857,7 @@
    "et": "See e-post on juba registreeritud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4479"
+    "Client/launcher-ui/src/App.tsx:4547"
    ]
   },
   {
@@ -5859,7 +5867,7 @@
    "et": "See komandööri nimi on juba hõivatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4480"
+    "Client/launcher-ui/src/App.tsx:4548"
    ]
   },
   {
@@ -5869,7 +5877,7 @@
    "et": "Server ei ole kättesaadav",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4485"
+    "Client/launcher-ui/src/App.tsx:4553"
    ]
   },
   {
@@ -5879,7 +5887,7 @@
    "et": "Liiga palju katseid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4487"
+    "Client/launcher-ui/src/App.tsx:4555"
    ]
   },
   {
@@ -5889,7 +5897,7 @@
    "et": "Ühendamine ebaõnnestus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4496"
+    "Client/launcher-ui/src/App.tsx:4564"
    ]
   },
   {
@@ -5899,7 +5907,7 @@
    "et": "Registreerimine ebaõnnestus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4496"
+    "Client/launcher-ui/src/App.tsx:4564"
    ]
   },
   {
@@ -5909,7 +5917,7 @@
    "et": "Vale kutsekood.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4527"
+    "Client/launcher-ui/src/App.tsx:4604"
    ]
   },
   {
@@ -5919,7 +5927,7 @@
    "et": "Server ei ole kättesaadav. Kontrolli aadressi ja võrku.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4530"
+    "Client/launcher-ui/src/App.tsx:4607"
    ]
   },
   {
@@ -5929,8 +5937,8 @@
    "et": "Selle serveri registreerimine on suletud. Palu serveri omanikul see avada.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4533",
-    "Client/launcher-ui/src/App.tsx:4645"
+    "Client/launcher-ui/src/App.tsx:4610",
+    "Client/launcher-ui/src/App.tsx:4718"
    ]
   },
   {
@@ -5940,7 +5948,7 @@
    "et": "pole saadaval",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4570"
+    "Client/launcher-ui/src/App.tsx:4647"
    ]
   },
   {
@@ -5950,7 +5958,7 @@
    "et": "Võib uuesti proovida.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4717"
+    "Client/launcher-ui/src/App.tsx:4816"
    ]
   },
   {
@@ -5960,7 +5968,7 @@
    "et": "Uuesti saab proovida {0} s pärast.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4717"
+    "Client/launcher-ui/src/App.tsx:4816"
    ]
   },
   {
@@ -5970,7 +5978,7 @@
    "et": "Serveri aadress",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4738"
+    "Client/launcher-ui/src/App.tsx:4837"
    ]
   },
   {
@@ -5980,7 +5988,7 @@
    "et": "https://server:48081",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4739"
+    "Client/launcher-ui/src/App.tsx:4838"
    ]
   },
   {
@@ -5990,7 +5998,7 @@
    "et": "Aadressi annab serveri omanik. Tee /game/ lisab launcher ise.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4740"
+    "Client/launcher-ui/src/App.tsx:4839"
    ]
   },
   {
@@ -6000,8 +6008,8 @@
    "et": "Ühendame…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4744",
-    "Client/launcher-ui/src/App.tsx:4867"
+    "Client/launcher-ui/src/App.tsx:4843",
+    "Client/launcher-ui/src/App.tsx:4971"
    ]
   },
   {
@@ -6011,7 +6019,7 @@
    "et": "Näita sõrmejälge",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4744"
+    "Client/launcher-ui/src/App.tsx:4843"
    ]
   },
   {
@@ -6021,7 +6029,7 @@
    "et": "Serveri sertifikaadi sõrmejälg · SHA-256",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4749"
+    "Client/launcher-ui/src/App.tsx:4848"
    ]
   },
   {
@@ -6031,8 +6039,8 @@
    "et": "Sertifikaadi sõrmejälg",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4750",
-    "Client/launcher-ui/src/App.tsx:5147"
+    "Client/launcher-ui/src/App.tsx:4849",
+    "Client/launcher-ui/src/App.tsx:5253"
    ]
   },
   {
@@ -6042,7 +6050,7 @@
    "et": "Ühtib allpool oleva omaniku sõrmejäljega",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4752"
+    "Client/launcher-ui/src/App.tsx:4851"
    ]
   },
   {
@@ -6052,7 +6060,7 @@
    "et": "Kontrolli sõrmejälge serveri omanikuga: kõik 64 märki peavad ühtima.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4755"
+    "Client/launcher-ui/src/App.tsx:4854"
    ]
   },
   {
@@ -6062,7 +6070,7 @@
    "et": "Sõrmejälg ühtib",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4759"
+    "Client/launcher-ui/src/App.tsx:4858"
    ]
   },
   {
@@ -6072,7 +6080,7 @@
    "et": "· kui teil see on",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4766"
+    "Client/launcher-ui/src/App.tsx:4865"
    ]
   },
   {
@@ -6082,7 +6090,7 @@
    "et": "Või kleebi omaniku sõrmejälg",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4766"
+    "Client/launcher-ui/src/App.tsx:4865"
    ]
   },
   {
@@ -6092,7 +6100,7 @@
    "et": "Omaniku sõrmejälg",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4766"
+    "Client/launcher-ui/src/App.tsx:4865"
    ]
   },
   {
@@ -6102,7 +6110,7 @@
    "et": "64 märki 0–9, A–F; tühikud ja koolonid on lubatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4767"
+    "Client/launcher-ui/src/App.tsx:4866"
    ]
   },
   {
@@ -6112,7 +6120,7 @@
    "et": "Launcher ühendub ainult siis, kui serveri sertifikaat ühtib selle sõrmejäljega.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4768"
+    "Client/launcher-ui/src/App.tsx:4867"
    ]
   },
   {
@@ -6122,7 +6130,8 @@
    "et": "Ühendatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4771"
+    "Client/launcher-ui/src/App.tsx:4870",
+    "Client/launcher-ui/src/App.tsx:4887"
    ]
   },
   {
@@ -6132,7 +6141,7 @@
    "et": "Registreerimine avatud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4772"
+    "Client/launcher-ui/src/App.tsx:4871"
    ]
   },
   {
@@ -6142,7 +6151,7 @@
    "et": "Registreerimine kutsega",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4772"
+    "Client/launcher-ui/src/App.tsx:4871"
    ]
   },
   {
@@ -6152,7 +6161,7 @@
    "et": "stardis",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4773"
+    "Client/launcher-ui/src/App.tsx:4872"
    ]
   },
   {
@@ -6162,7 +6171,7 @@
    "et": "Kutsekood",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4777"
+    "Client/launcher-ui/src/App.tsx:4876"
    ]
   },
   {
@@ -6172,7 +6181,7 @@
    "et": "Koodi annab serveri omanik",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4778"
+    "Client/launcher-ui/src/App.tsx:4877"
    ]
   },
   {
@@ -6182,7 +6191,7 @@
    "et": "Üks kood — üks registreerimine.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4778"
+    "Client/launcher-ui/src/App.tsx:4877"
    ]
   },
   {
@@ -6192,7 +6201,7 @@
    "et": "See on sisselogimisnimi serveris. E-kirju ei saadeta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4788"
+    "Client/launcher-ui/src/App.tsx:4892"
    ]
   },
   {
@@ -6202,7 +6211,7 @@
    "et": "{0} kuni {1} tähemärki",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4791"
+    "Client/launcher-ui/src/App.tsx:4895"
    ]
   },
   {
@@ -6212,7 +6221,7 @@
    "et": "Parool saadetakse ainult sellele serverile. Launcher salvestab selle ainult siis, kui palute seda viimasel sammul.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4795"
+    "Client/launcher-ui/src/App.tsx:4899"
    ]
   },
   {
@@ -6222,7 +6231,7 @@
    "et": "Näiteks Nova Vey",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4804"
+    "Client/launcher-ui/src/App.tsx:4908"
    ]
   },
   {
@@ -6232,7 +6241,7 @@
    "et": ". Nime näevad teised mängijad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4805"
+    "Client/launcher-ui/src/App.tsx:4909"
    ]
   },
   {
@@ -6242,7 +6251,7 @@
    "et": ": tähed, numbrid, tühik ja . _ ' -; esimene ja viimane märk on täht või number",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4805"
+    "Client/launcher-ui/src/App.tsx:4909"
    ]
   },
   {
@@ -6252,7 +6261,7 @@
    "et": "Alates",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4805"
+    "Client/launcher-ui/src/App.tsx:4909"
    ]
   },
   {
@@ -6262,7 +6271,7 @@
    "et": "kuni",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4805"
+    "Client/launcher-ui/src/App.tsx:4909"
    ]
   },
   {
@@ -6272,7 +6281,7 @@
    "et": "Sugu",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4807"
+    "Client/launcher-ui/src/App.tsx:4911"
    ]
   },
   {
@@ -6282,7 +6291,7 @@
    "et": "Komandööri sugu",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4808"
+    "Client/launcher-ui/src/App.tsx:4912"
    ]
   },
   {
@@ -6292,7 +6301,7 @@
    "et": "Alguslaev",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4818"
+    "Client/launcher-ui/src/App.tsx:4922"
    ]
   },
   {
@@ -6302,7 +6311,7 @@
    "et": "Kust alustada",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4819"
+    "Client/launcher-ui/src/App.tsx:4923"
    ]
   },
   {
@@ -6312,7 +6321,7 @@
    "et": "Krediite stardis:",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4821"
+    "Client/launcher-ui/src/App.tsx:4925"
    ]
   },
   {
@@ -6322,7 +6331,7 @@
    "et": "Kutse",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4833"
+    "Client/launcher-ui/src/App.tsx:4937"
    ]
   },
   {
@@ -6332,7 +6341,7 @@
    "et": "· ei näidata",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4835"
+    "Client/launcher-ui/src/App.tsx:4939"
    ]
   },
   {
@@ -6342,7 +6351,7 @@
    "et": "Krediidid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4839"
+    "Client/launcher-ui/src/App.tsx:4943"
    ]
   },
   {
@@ -6352,7 +6361,7 @@
    "et": "· nagu «",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4847"
+    "Client/launcher-ui/src/App.tsx:4951"
    ]
   },
   {
@@ -6362,8 +6371,8 @@
    "et": "Ehitus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4847",
-    "Client/launcher-ui/src/App.tsx:4851"
+    "Client/launcher-ui/src/App.tsx:4951",
+    "Client/launcher-ui/src/App.tsx:4955"
    ]
   },
   {
@@ -6373,7 +6382,7 @@
    "et": "· saab hiljem profiilis muuta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4851"
+    "Client/launcher-ui/src/App.tsx:4955"
    ]
   },
   {
@@ -6383,7 +6392,7 @@
    "et": "Salvestatud Windowsis, krüpteeritud teie kasutajakonto jaoks. Ilma selleta küsime parooli käivitamisel.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4859"
+    "Client/launcher-ui/src/App.tsx:4963"
    ]
   },
   {
@@ -6393,7 +6402,7 @@
    "et": "Ühenda",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4867"
+    "Client/launcher-ui/src/App.tsx:4971"
    ]
   },
   {
@@ -6403,8 +6412,8 @@
    "et": "Edasi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4868",
-    "Client/launcher-ui/src/App.tsx:5261"
+    "Client/launcher-ui/src/App.tsx:4972",
+    "Client/launcher-ui/src/App.tsx:5367"
    ]
   },
   {
@@ -6414,7 +6423,7 @@
    "et": "Registreerime…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4868"
+    "Client/launcher-ui/src/App.tsx:4972"
    ]
   },
   {
@@ -6424,7 +6433,7 @@
    "et": "Uus konto ja komandöör nullist. Launcher loob profiili ise.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4877"
+    "Client/launcher-ui/src/App.tsx:4981"
    ]
   },
   {
@@ -6434,7 +6443,7 @@
    "et": "registreeritud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4885"
+    "Client/launcher-ui/src/App.tsx:4989"
    ]
   },
   {
@@ -6444,7 +6453,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4886"
+    "Client/launcher-ui/src/App.tsx:4990"
    ]
   },
   {
@@ -6454,7 +6463,7 @@
    "et": "Parool on Windowsis salvestatud — võite kohe vajutada «Mängi».",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4887"
+    "Client/launcher-ui/src/App.tsx:4991"
    ]
   },
   {
@@ -6464,7 +6473,7 @@
    "et": "Parooli ei salvestatud — sisestage see käivitamisel.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4888"
+    "Client/launcher-ui/src/App.tsx:4992"
    ]
   },
   {
@@ -6474,8 +6483,9 @@
    "et": "Registreerimine on sellel serveril suletud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4894",
-    "Client/launcher-ui/src/App.tsx:4895"
+    "Client/launcher-ui/src/App.tsx:4802",
+    "Client/launcher-ui/src/App.tsx:4998",
+    "Client/launcher-ui/src/App.tsx:5000"
    ]
   },
   {
@@ -6485,7 +6495,8 @@
    "et": "Muu server",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4897"
+    "Client/launcher-ui/src/App.tsx:4889",
+    "Client/launcher-ui/src/App.tsx:5002"
    ]
   },
   {
@@ -6495,7 +6506,7 @@
    "et": "Registreerimise sammud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4903"
+    "Client/launcher-ui/src/App.tsx:5009"
    ]
   },
   {
@@ -6505,9 +6516,9 @@
    "et": "Samm",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4924",
-    "Client/launcher-ui/src/App.tsx:5241",
-    "Client/launcher-ui/src/App.tsx:5248"
+    "Client/launcher-ui/src/App.tsx:5030",
+    "Client/launcher-ui/src/App.tsx:5347",
+    "Client/launcher-ui/src/App.tsx:5354"
    ]
   },
   {
@@ -6517,7 +6528,7 @@
    "et": "5-st",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4924"
+    "Client/launcher-ui/src/App.tsx:5030"
    ]
   },
   {
@@ -6527,8 +6538,8 @@
    "et": "Tagasi",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4925",
-    "Client/launcher-ui/src/App.tsx:5256"
+    "Client/launcher-ui/src/App.tsx:5031",
+    "Client/launcher-ui/src/App.tsx:5362"
    ]
   },
   {
@@ -6538,7 +6549,7 @@
    "et": "Sulgeda registreerimine?",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4936"
+    "Client/launcher-ui/src/App.tsx:5042"
    ]
   },
   {
@@ -6548,7 +6559,7 @@
    "et": "Sisestatud andmed kaovad. Serveris kontot ei loodud.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4937"
+    "Client/launcher-ui/src/App.tsx:5043"
    ]
   },
   {
@@ -6558,7 +6569,7 @@
    "et": "Jätka",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4939"
+    "Client/launcher-ui/src/App.tsx:5045"
    ]
   },
   {
@@ -6568,7 +6579,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4956"
+    "Client/launcher-ui/src/App.tsx:5062"
    ]
   },
   {
@@ -6578,7 +6589,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4957"
+    "Client/launcher-ui/src/App.tsx:5063"
    ]
   },
   {
@@ -6588,7 +6599,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4958"
+    "Client/launcher-ui/src/App.tsx:5064"
    ]
   },
   {
@@ -6598,7 +6609,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4959"
+    "Client/launcher-ui/src/App.tsx:5065"
    ]
   },
   {
@@ -6608,7 +6619,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4960"
+    "Client/launcher-ui/src/App.tsx:5066"
    ]
   },
   {
@@ -6618,7 +6629,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:4961"
+    "Client/launcher-ui/src/App.tsx:5067"
    ]
   },
   {
@@ -6628,7 +6639,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5034"
+    "Client/launcher-ui/src/App.tsx:5140"
    ]
   },
   {
@@ -6638,7 +6649,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5035"
+    "Client/launcher-ui/src/App.tsx:5141"
    ]
   },
   {
@@ -6648,7 +6659,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5039"
+    "Client/launcher-ui/src/App.tsx:5145"
    ]
   },
   {
@@ -6658,7 +6669,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5039"
+    "Client/launcher-ui/src/App.tsx:5145"
    ]
   },
   {
@@ -6668,7 +6679,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5055"
+    "Client/launcher-ui/src/App.tsx:5161"
    ]
   },
   {
@@ -6678,7 +6689,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5056"
+    "Client/launcher-ui/src/App.tsx:5162"
    ]
   },
   {
@@ -6688,7 +6699,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5057"
+    "Client/launcher-ui/src/App.tsx:5163"
    ]
   },
   {
@@ -6698,7 +6709,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5067"
+    "Client/launcher-ui/src/App.tsx:5173"
    ]
   },
   {
@@ -6708,7 +6719,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5069"
+    "Client/launcher-ui/src/App.tsx:5175"
    ]
   },
   {
@@ -6718,7 +6729,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5070"
+    "Client/launcher-ui/src/App.tsx:5176"
    ]
   },
   {
@@ -6728,7 +6739,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5078"
+    "Client/launcher-ui/src/App.tsx:5184"
    ]
   },
   {
@@ -6738,7 +6749,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5079"
+    "Client/launcher-ui/src/App.tsx:5185"
    ]
   },
   {
@@ -6748,7 +6759,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5081"
+    "Client/launcher-ui/src/App.tsx:5187"
    ]
   },
   {
@@ -6758,7 +6769,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5085"
+    "Client/launcher-ui/src/App.tsx:5191"
    ]
   },
   {
@@ -6768,7 +6779,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5085"
+    "Client/launcher-ui/src/App.tsx:5191"
    ]
   },
   {
@@ -6778,7 +6789,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5093"
+    "Client/launcher-ui/src/App.tsx:5199"
    ]
   },
   {
@@ -6788,7 +6799,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5095"
+    "Client/launcher-ui/src/App.tsx:5201"
    ]
   },
   {
@@ -6798,7 +6809,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5095"
+    "Client/launcher-ui/src/App.tsx:5201"
    ]
   },
   {
@@ -6808,7 +6819,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5096"
+    "Client/launcher-ui/src/App.tsx:5202"
    ]
   },
   {
@@ -6818,7 +6829,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5096"
+    "Client/launcher-ui/src/App.tsx:5202"
    ]
   },
   {
@@ -6828,7 +6839,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5105"
+    "Client/launcher-ui/src/App.tsx:5211"
    ]
   },
   {
@@ -6838,7 +6849,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5106"
+    "Client/launcher-ui/src/App.tsx:5212"
    ]
   },
   {
@@ -6848,7 +6859,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5111"
+    "Client/launcher-ui/src/App.tsx:5217"
    ]
   },
   {
@@ -6858,7 +6869,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5112"
+    "Client/launcher-ui/src/App.tsx:5218"
    ]
   },
   {
@@ -6868,7 +6879,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5115"
+    "Client/launcher-ui/src/App.tsx:5221"
    ]
   },
   {
@@ -6878,7 +6889,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5116"
+    "Client/launcher-ui/src/App.tsx:5222"
    ]
   },
   {
@@ -6888,7 +6899,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5119"
+    "Client/launcher-ui/src/App.tsx:5225"
    ]
   },
   {
@@ -6898,7 +6909,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5119"
+    "Client/launcher-ui/src/App.tsx:5225"
    ]
   },
   {
@@ -6908,7 +6919,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5122"
+    "Client/launcher-ui/src/App.tsx:5228"
    ]
   },
   {
@@ -6918,7 +6929,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5128"
+    "Client/launcher-ui/src/App.tsx:5234"
    ]
   },
   {
@@ -6928,7 +6939,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5132"
+    "Client/launcher-ui/src/App.tsx:5238"
    ]
   },
   {
@@ -6938,7 +6949,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5134"
+    "Client/launcher-ui/src/App.tsx:5240"
    ]
   },
   {
@@ -6948,7 +6959,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5135"
+    "Client/launcher-ui/src/App.tsx:5241"
    ]
   },
   {
@@ -6958,7 +6969,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5137"
+    "Client/launcher-ui/src/App.tsx:5243"
    ]
   },
   {
@@ -6968,7 +6979,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5140"
+    "Client/launcher-ui/src/App.tsx:5246"
    ]
   },
   {
@@ -6978,7 +6989,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5146"
+    "Client/launcher-ui/src/App.tsx:5252"
    ]
   },
   {
@@ -6988,7 +6999,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5146"
+    "Client/launcher-ui/src/App.tsx:5252"
    ]
   },
   {
@@ -6998,7 +7009,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5146"
+    "Client/launcher-ui/src/App.tsx:5252"
    ]
   },
   {
@@ -7008,7 +7019,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5149"
+    "Client/launcher-ui/src/App.tsx:5255"
    ]
   },
   {
@@ -7018,7 +7029,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5150"
+    "Client/launcher-ui/src/App.tsx:5256"
    ]
   },
   {
@@ -7028,7 +7039,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5155"
+    "Client/launcher-ui/src/App.tsx:5261"
    ]
   },
   {
@@ -7038,7 +7049,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5159"
+    "Client/launcher-ui/src/App.tsx:5265"
    ]
   },
   {
@@ -7048,7 +7059,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5164"
+    "Client/launcher-ui/src/App.tsx:5270"
    ]
   },
   {
@@ -7058,7 +7069,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5167"
+    "Client/launcher-ui/src/App.tsx:5273"
    ]
   },
   {
@@ -7068,7 +7079,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5170"
+    "Client/launcher-ui/src/App.tsx:5276"
    ]
   },
   {
@@ -7078,7 +7089,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5173"
+    "Client/launcher-ui/src/App.tsx:5279"
    ]
   },
   {
@@ -7088,7 +7099,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5193"
+    "Client/launcher-ui/src/App.tsx:5299"
    ]
   },
   {
@@ -7098,7 +7109,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5194"
+    "Client/launcher-ui/src/App.tsx:5300"
    ]
   },
   {
@@ -7108,7 +7119,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5211"
+    "Client/launcher-ui/src/App.tsx:5317"
    ]
   },
   {
@@ -7118,7 +7129,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5214"
+    "Client/launcher-ui/src/App.tsx:5320"
    ]
   },
   {
@@ -7128,7 +7139,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5216"
+    "Client/launcher-ui/src/App.tsx:5322"
    ]
   },
   {
@@ -7138,7 +7149,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5217"
+    "Client/launcher-ui/src/App.tsx:5323"
    ]
   },
   {
@@ -7148,7 +7159,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5218"
+    "Client/launcher-ui/src/App.tsx:5324"
    ]
   },
   {
@@ -7158,7 +7169,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5229"
+    "Client/launcher-ui/src/App.tsx:5335"
    ]
   },
   {
@@ -7168,7 +7179,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5230"
+    "Client/launcher-ui/src/App.tsx:5336"
    ]
   },
   {
@@ -7178,7 +7189,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5235"
+    "Client/launcher-ui/src/App.tsx:5341"
    ]
   },
   {
@@ -7188,7 +7199,7 @@
    "et": "Launcher ei saa ühendust oma teenusega. Taaskäivitage see — profiilid ja salvestatud paroolid ei kahjustu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5279"
+    "Client/launcher-ui/src/App.tsx:5385"
    ]
   },
   {
@@ -7198,7 +7209,7 @@
    "et": "Taaskäivitame…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5282"
+    "Client/launcher-ui/src/App.tsx:5388"
    ]
   },
   {
@@ -7208,7 +7219,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5303"
+    "Client/launcher-ui/src/App.tsx:5418",
+    "Client/launcher-ui/src/App.tsx:5443"
    ]
   },
   {
@@ -7218,7 +7230,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5304"
+    "Client/launcher-ui/src/App.tsx:5450"
    ]
   },
   {
@@ -7228,8 +7240,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5310",
-    "Client/launcher-ui/src/App.tsx:5944"
+    "Client/launcher-ui/src/App.tsx:6197"
    ]
   },
   {
@@ -7239,7 +7250,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5315"
+    "Client/launcher-ui/src/App.tsx:5465"
    ]
   },
   {
@@ -7249,7 +7260,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5323"
+    "Client/launcher-ui/src/App.tsx:5477"
    ]
   },
   {
@@ -7259,8 +7270,8 @@
    "et": "Launcheri teenus ei vasta",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:559",
-    "Client/launcher-ui/src/App.tsx:5278"
+    "Client/launcher-ui/src/App.tsx:563",
+    "Client/launcher-ui/src/App.tsx:5384"
    ]
   },
   {
@@ -7270,7 +7281,7 @@
    "et": "Sisesta parool",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5644"
+    "Client/launcher-ui/src/App.tsx:5864"
    ]
   },
   {
@@ -7280,7 +7291,7 @@
    "et": "Salvestatud parool ei sobinud — sisestage uus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5644"
+    "Client/launcher-ui/src/App.tsx:5864"
    ]
   },
   {
@@ -7290,7 +7301,7 @@
    "et": "Launcheri teenus andis vea {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:568"
+    "Client/launcher-ui/src/App.tsx:572"
    ]
   },
   {
@@ -7300,7 +7311,7 @@
    "et": "nagu mängus",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5689"
+    "Client/launcher-ui/src/App.tsx:5909"
    ]
   },
   {
@@ -7310,7 +7321,7 @@
    "et": "Mängu keel: {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5690"
+    "Client/launcher-ui/src/App.tsx:5910"
    ]
   },
   {
@@ -7320,7 +7331,7 @@
    "et": "Mängu keel: {0} — selle piloodi {1} serveri jaoks",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5690"
+    "Client/launcher-ui/src/App.tsx:5910"
    ]
   },
   {
@@ -7330,7 +7341,7 @@
    "et": "Kontroll läbitud · {0} / {1}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5703"
+    "Client/launcher-ui/src/App.tsx:5933"
    ]
   },
   {
@@ -7340,7 +7351,7 @@
    "et": "Kontroll ebaõnnestus: {0}",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5704"
+    "Client/launcher-ui/src/App.tsx:5934"
    ]
   },
   {
@@ -7350,7 +7361,7 @@
    "et": "Profiil «{0}» loodud",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5715"
+    "Client/launcher-ui/src/App.tsx:5945"
    ]
   },
   {
@@ -7360,7 +7371,7 @@
    "et": "Profiil «{0}» salvestatud",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5715"
+    "Client/launcher-ui/src/App.tsx:5945"
    ]
   },
   {
@@ -7370,7 +7381,7 @@
    "et": "Loodi profiil «{0}»",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5725"
+    "Client/launcher-ui/src/App.tsx:5955"
    ]
   },
   {
@@ -7380,7 +7391,7 @@
    "et": "Profiil «{0}» kustutatud",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5737"
+    "Client/launcher-ui/src/App.tsx:5967"
    ]
   },
   {
@@ -7390,7 +7401,7 @@
    "et": "Salvestatud parool kustutati Windowsist",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5753"
+    "Client/launcher-ui/src/App.tsx:5983"
    ]
   },
   {
@@ -7400,7 +7411,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5778"
+    "Client/launcher-ui/src/App.tsx:6008"
    ]
   },
   {
@@ -7410,7 +7421,7 @@
    "et": "Seadistamine on lõpetatud. Konto loomiseks serveris {0} vali „Loo piloot“.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5926"
+    "Client/launcher-ui/src/App.tsx:6009"
    ]
   },
   {
@@ -7420,7 +7431,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5780"
+    "Client/launcher-ui/src/App.tsx:6010"
    ]
   },
   {
@@ -7430,7 +7441,7 @@
    "et": "Komandöör {0} registreeritud",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5786"
+    "Client/launcher-ui/src/App.tsx:6016"
    ]
   },
   {
@@ -7440,7 +7451,7 @@
    "et": "Teenus ei käivitunud. Proovige uuesti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5797"
+    "Client/launcher-ui/src/App.tsx:6027"
    ]
   },
   {
@@ -7450,7 +7461,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5859"
+    "Client/launcher-ui/src/App.tsx:6089"
    ]
   },
   {
@@ -7460,7 +7471,7 @@
    "et": "Ühendame launcheri teenusega…",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5885"
+    "Client/launcher-ui/src/App.tsx:6115"
    ]
   },
   {
@@ -7470,7 +7481,7 @@
    "et": "Profiilide faili ei õnnestunud lugeda",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5899"
+    "Client/launcher-ui/src/App.tsx:6129"
    ]
   },
   {
@@ -7480,7 +7491,7 @@
    "et": "Kõik profiilid ei mahtunud",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5908"
+    "Client/launcher-ui/src/App.tsx:6138"
    ]
   },
   {
@@ -7490,7 +7501,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5944"
+    "Client/launcher-ui/src/App.tsx:6207"
    ]
   },
   {
@@ -7500,7 +7511,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5944"
+    "Client/launcher-ui/src/App.tsx:6206"
    ]
   },
   {
@@ -7510,7 +7521,7 @@
    "et": "Protsess EliteDangerous64.exe töötab",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5953"
+    "Client/launcher-ui/src/App.tsx:6187"
    ]
   },
   {
@@ -7520,7 +7531,7 @@
    "et": "Profiile veel pole",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6011"
+    "Client/launcher-ui/src/App.tsx:6252"
    ]
   },
   {
@@ -7530,7 +7541,7 @@
    "et": "Loo uue mängu jaoks piloot või lisa olemasoleva konto profiil.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6162"
+    "Client/launcher-ui/src/App.tsx:6253"
    ]
   },
   {
@@ -7540,7 +7551,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6039"
+    "Client/launcher-ui/src/App.tsx:6279"
    ]
   },
   {
@@ -7550,7 +7561,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6039"
+    "Client/launcher-ui/src/App.tsx:6279"
    ]
   },
   {
@@ -7560,7 +7571,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6041"
+    "Client/launcher-ui/src/App.tsx:6281"
    ]
   },
   {
@@ -7570,7 +7581,7 @@
    "et": "Kustutada profiil?",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6051"
+    "Client/launcher-ui/src/App.tsx:6291"
    ]
   },
   {
@@ -7580,7 +7591,7 @@
    "et": "kaob nimekirjast.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6052"
+    "Client/launcher-ui/src/App.tsx:6292"
    ]
   },
   {
@@ -7590,7 +7601,7 @@
    "et": "Komandöör ja serveris olevad salvestused jäävad alles. Salvestatud parool jääb Windowsi, kuni te selle unustate.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6053"
+    "Client/launcher-ui/src/App.tsx:6293"
    ]
   },
   {
@@ -7600,7 +7611,7 @@
    "et": "Unustada parool?",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6057"
+    "Client/launcher-ui/src/App.tsx:6297"
    ]
   },
   {
@@ -7610,7 +7621,7 @@
    "et": "Parool kontole",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6058"
+    "Client/launcher-ui/src/App.tsx:6298"
    ]
   },
   {
@@ -7620,7 +7631,7 @@
    "et": "kustutatakse Windowsist.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6058"
+    "Client/launcher-ui/src/App.tsx:6298"
    ]
   },
   {
@@ -7630,7 +7641,7 @@
    "et": "Profiilid samal e-posti aadressil ja serveril ei logi enam automaatselt sisse. Järgmisel käivitamisel tuleb parool sisestada.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6059"
+    "Client/launcher-ui/src/App.tsx:6299"
    ]
   },
   {
@@ -7640,7 +7651,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6075"
+    "Client/launcher-ui/src/App.tsx:6315"
    ]
   },
   {
@@ -7650,8 +7661,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:6081",
-    "Client/launcher-ui/src/App.tsx:6082"
+    "Client/launcher-ui/src/App.tsx:6321",
+    "Client/launcher-ui/src/App.tsx:6322"
    ]
   },
   {
@@ -7661,7 +7672,7 @@
    "et": "Failide kontroll",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:801"
+    "Client/launcher-ui/src/App.tsx:806"
    ]
   },
   {
@@ -7671,7 +7682,7 @@
    "et": "Koostu, mäng ja töökaust",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:801"
+    "Client/launcher-ui/src/App.tsx:806"
    ]
   },
   {
@@ -7681,7 +7692,7 @@
    "et": "Koostu, mäng ja serveri sertifikaat",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:801"
+    "Client/launcher-ui/src/App.tsx:806"
    ]
   },
   {
@@ -7691,7 +7702,7 @@
    "et": "Sisselogimine serverisse teie e-postiga",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:802"
+    "Client/launcher-ui/src/App.tsx:807"
    ]
   },
   {
@@ -7701,8 +7712,8 @@
    "et": "Pole vaja offline-profiili jaoks",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:802",
-    "Client/launcher-ui/src/App.tsx:803"
+    "Client/launcher-ui/src/App.tsx:807",
+    "Client/launcher-ui/src/App.tsx:808"
    ]
   },
   {
@@ -7712,7 +7723,7 @@
    "et": "Server ja parool",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:802"
+    "Client/launcher-ui/src/App.tsx:807"
    ]
   },
   {
@@ -7722,7 +7733,7 @@
    "et": "Mängu seaded",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:803"
+    "Client/launcher-ui/src/App.tsx:808"
    ]
   },
   {
@@ -7732,7 +7743,7 @@
    "et": "Graafika, heli ja juhtimise ülekandmine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:803"
+    "Client/launcher-ui/src/App.tsx:808"
    ]
   },
   {
@@ -7742,7 +7753,7 @@
    "et": "Käivitaja käivitab mängu",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:804"
+    "Client/launcher-ui/src/App.tsx:809"
    ]
   },
   {
@@ -7752,7 +7763,7 @@
    "et": "Mängu käivitamine",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:804"
+    "Client/launcher-ui/src/App.tsx:809"
    ]
   },
   {
@@ -7762,7 +7773,7 @@
    "et": "Roheline",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:81"
+    "Client/launcher-ui/src/App.tsx:83"
    ]
   },
   {
@@ -7772,7 +7783,7 @@
    "et": "Korall",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:81"
+    "Client/launcher-ui/src/App.tsx:83"
    ]
   },
   {
@@ -7782,7 +7793,7 @@
    "et": "Jää",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:81"
+    "Client/launcher-ui/src/App.tsx:83"
    ]
   },
   {
@@ -7792,7 +7803,7 @@
    "et": "Hõbe",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:81"
+    "Client/launcher-ui/src/App.tsx:83"
    ]
   },
   {
@@ -7802,7 +7813,7 @@
    "et": "Lilla",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:81"
+    "Client/launcher-ui/src/App.tsx:83"
    ]
   },
   {
@@ -7812,7 +7823,7 @@
    "et": "Merevaik",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:81"
+    "Client/launcher-ui/src/App.tsx:83"
    ]
   },
   {
@@ -7822,7 +7833,7 @@
    "et": "Inseneride tasu",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:891"
+    "Client/launcher-ui/src/App.tsx:896"
    ]
   },
   {
@@ -7832,7 +7843,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:932"
+    "Client/launcher-ui/src/App.tsx:937"
    ]
   },
   {
@@ -7842,8 +7853,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:932",
-    "Client/launcher-ui/src/App.tsx:937"
+    "Client/launcher-ui/src/App.tsx:937",
+    "Client/launcher-ui/src/App.tsx:942"
    ]
   },
   {
@@ -7853,7 +7864,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:933"
+    "Client/launcher-ui/src/App.tsx:938"
    ]
   },
   {
@@ -7863,9 +7874,9 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:933",
     "Client/launcher-ui/src/App.tsx:938",
-    "Client/launcher-ui/src/App.tsx:3306"
+    "Client/launcher-ui/src/App.tsx:943",
+    "Client/launcher-ui/src/App.tsx:3401"
    ]
   },
   {
@@ -7875,8 +7886,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:934",
-    "Client/launcher-ui/src/App.tsx:939"
+    "Client/launcher-ui/src/App.tsx:939",
+    "Client/launcher-ui/src/App.tsx:944"
    ]
   },
   {
@@ -7886,7 +7897,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:934"
+    "Client/launcher-ui/src/App.tsx:939"
    ]
   },
   {
@@ -7896,7 +7907,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:937"
+    "Client/launcher-ui/src/App.tsx:942"
    ]
   },
   {
@@ -7906,9 +7917,9 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:938",
-    "Client/launcher-ui/src/App.tsx:944",
-    "Client/launcher-ui/src/App.tsx:5101"
+    "Client/launcher-ui/src/App.tsx:943",
+    "Client/launcher-ui/src/App.tsx:949",
+    "Client/launcher-ui/src/App.tsx:5207"
    ]
   },
   {
@@ -7918,7 +7929,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:939"
+    "Client/launcher-ui/src/App.tsx:944"
    ]
   },
   {
@@ -7928,7 +7939,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:945"
+    "Client/launcher-ui/src/App.tsx:950"
    ]
   },
   {
@@ -7938,8 +7949,8 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:947",
-    "Client/launcher-ui/src/App.tsx:1500"
+    "Client/launcher-ui/src/App.tsx:952",
+    "Client/launcher-ui/src/App.tsx:1519"
    ]
   },
   {
@@ -7949,7 +7960,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:949"
+    "Client/launcher-ui/src/App.tsx:954"
    ]
   },
   {
@@ -7959,8 +7970,8 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:951",
-    "Client/launcher-ui/src/App.tsx:1524"
+    "Client/launcher-ui/src/App.tsx:956",
+    "Client/launcher-ui/src/App.tsx:1543"
    ]
   },
   {
@@ -7970,10 +7981,10 @@
    "et": "Mäng",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:953",
-    "Client/launcher-ui/src/App.tsx:3309",
-    "Client/launcher-ui/src/App.tsx:4030",
-    "Client/launcher-ui/src/App.tsx:4848"
+    "Client/launcher-ui/src/App.tsx:958",
+    "Client/launcher-ui/src/App.tsx:3404",
+    "Client/launcher-ui/src/App.tsx:4124",
+    "Client/launcher-ui/src/App.tsx:4952"
    ]
   },
   {
@@ -7983,7 +7994,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:954"
+    "Client/launcher-ui/src/App.tsx:959"
    ]
   },
   {
@@ -7993,7 +8004,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:955"
+    "Client/launcher-ui/src/App.tsx:960"
    ]
   },
   {
@@ -8003,12 +8014,12 @@
    "et": "Server",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:955",
-    "Client/launcher-ui/src/App.tsx:967",
-    "Client/launcher-ui/src/App.tsx:1525",
-    "Client/launcher-ui/src/App.tsx:3295",
-    "Client/launcher-ui/src/App.tsx:4016",
-    "Client/launcher-ui/src/App.tsx:4383"
+    "Client/launcher-ui/src/App.tsx:960",
+    "Client/launcher-ui/src/App.tsx:972",
+    "Client/launcher-ui/src/App.tsx:1544",
+    "Client/launcher-ui/src/App.tsx:3383",
+    "Client/launcher-ui/src/App.tsx:4110",
+    "Client/launcher-ui/src/App.tsx:4451"
    ]
   },
   {
@@ -8018,8 +8029,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:957",
-    "Client/launcher-ui/src/App.tsx:958"
+    "Client/launcher-ui/src/App.tsx:962",
+    "Client/launcher-ui/src/App.tsx:963"
    ]
   },
   {
@@ -8029,7 +8040,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:957"
+    "Client/launcher-ui/src/App.tsx:962"
    ]
   },
   {
@@ -8039,8 +8050,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:960",
-    "Client/launcher-ui/src/App.tsx:961"
+    "Client/launcher-ui/src/App.tsx:965",
+    "Client/launcher-ui/src/App.tsx:966"
    ]
   },
   {
@@ -8050,7 +8061,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:960"
+    "Client/launcher-ui/src/App.tsx:965"
    ]
   },
   {
@@ -8060,7 +8071,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:962"
+    "Client/launcher-ui/src/App.tsx:967"
    ]
   },
   {
@@ -8070,7 +8081,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:962"
+    "Client/launcher-ui/src/App.tsx:967"
    ]
   },
   {
@@ -8080,8 +8091,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:965",
-    "Client/launcher-ui/src/App.tsx:1523"
+    "Client/launcher-ui/src/App.tsx:970",
+    "Client/launcher-ui/src/App.tsx:1542"
    ]
   },
   {
@@ -8091,10 +8102,10 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:965",
-    "Client/launcher-ui/src/App.tsx:966",
-    "Client/launcher-ui/src/App.tsx:967",
-    "Client/launcher-ui/src/App.tsx:1526"
+    "Client/launcher-ui/src/App.tsx:970",
+    "Client/launcher-ui/src/App.tsx:971",
+    "Client/launcher-ui/src/App.tsx:972",
+    "Client/launcher-ui/src/App.tsx:1545"
    ]
   },
   {
@@ -8104,8 +8115,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:966",
-    "Client/launcher-ui/src/App.tsx:1524"
+    "Client/launcher-ui/src/App.tsx:971",
+    "Client/launcher-ui/src/App.tsx:1543"
    ]
   },
   {
@@ -8115,7 +8126,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:979"
+    "Client/launcher-ui/src/App.tsx:984"
    ]
   },
   {
@@ -8125,7 +8136,7 @@
    "et": "Iga katse kulutab lahingutöödega, näiteks piraadijahiga teenitud palgasõduri münte. ARX-i ei kulutata.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:122"
+    "Client/launcher-ui/src/adminSettings.ts:126"
    ]
   },
   {
@@ -8135,7 +8146,7 @@
    "et": "Iga münt lisab hinnale 1 000 000 krediiti. 10 mündi asemel maksad lisaks 10 000 000 krediiti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:123"
+    "Client/launcher-ui/src/adminSettings.ts:127"
    ]
   },
   {
@@ -8145,7 +8156,7 @@
    "et": "Täida iga inseneri leidmise, kutse ja avamise tingimused.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:126"
+    "Client/launcher-ui/src/adminSettings.ts:130"
    ]
   },
   {
@@ -8155,7 +8166,7 @@
    "et": "Pärast kutset tee töökojas üks väike annetus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:127"
+    "Client/launcher-ui/src/adminSettings.ts:131"
    ]
   },
   {
@@ -8165,7 +8176,7 @@
    "et": "Lõpeta nõutud arv selle inseneri tüüpi ülesandeid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:128"
+    "Client/launcher-ui/src/adminSettings.ts:132"
    ]
   },
   {
@@ -8175,7 +8186,7 @@
    "et": "Kehtib ainult imporditud või välja teenitud ligipääs.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:129"
+    "Client/launcher-ui/src/adminSettings.ts:133"
    ]
   },
   {
@@ -8185,7 +8196,7 @@
    "et": "Kõik insenerid on saadaval 1. tasemest. Täiustamine tõstab taset.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:130"
+    "Client/launcher-ui/src/adminSettings.ts:134"
    ]
   },
   {
@@ -8195,7 +8206,7 @@
    "et": "Kõik insenerid avanevad valitud algtasemel.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:131"
+    "Client/launcher-ui/src/adminSettings.ts:135"
    ]
   },
   {
@@ -8205,7 +8216,7 @@
    "et": "Anneta 100 krediiti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:134"
+    "Client/launcher-ui/src/adminSettings.ts:138"
    ]
   },
   {
@@ -8215,7 +8226,7 @@
    "et": "Too üks toidukassett.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:135"
+    "Client/launcher-ui/src/adminSettings.ts:139"
    ]
   },
   {
@@ -8225,7 +8236,7 @@
    "et": "Muutuseta. Tasu 100 teenet jääb samaks.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:139"
+    "Client/launcher-ui/src/adminSettings.ts:143"
    ]
   },
   {
@@ -8235,7 +8246,7 @@
    "et": "100 teenet annab {0}. Tulemus ümardatakse täisarvuni, vähemalt üks teene.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:139"
+    "Client/launcher-ui/src/adminSettings.ts:143"
    ]
   },
   {
@@ -8245,7 +8256,7 @@
    "et": "Powerplay esindajalt saab esemeid võtta ja talle üle anda.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:142"
+    "Client/launcher-ui/src/adminSettings.ts:146"
    ]
   },
   {
@@ -8255,7 +8266,7 @@
    "et": "Esindaja ainult logib päringuid. Last ja edenemine ei muutu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:143"
+    "Client/launcher-ui/src/adminSettings.ts:147"
    ]
   },
   {
@@ -8265,7 +8276,7 @@
    "et": "Salvesta iga pakett. Tühja väärtusega jäävad vaid kokkuvõtted.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:146"
+    "Client/launcher-ui/src/adminSettings.ts:150"
    ]
   },
   {
@@ -8275,7 +8286,7 @@
    "et": "Kaasa mk2 ja powerplay. Määra variants eraldi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:149"
+    "Client/launcher-ui/src/adminSettings.ts:153"
    ]
   },
   {
@@ -8285,7 +8296,7 @@
    "et": "Paku Mk II suurtes laevatehase ja L-platvormidega jaamades.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:150"
+    "Client/launcher-ui/src/adminSettings.ts:154"
    ]
   },
   {
@@ -8295,7 +8306,7 @@
    "et": "Müü Powerplay mooduleid taseme ja vandeta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:151"
+    "Client/launcher-ui/src/adminSettings.ts:155"
    ]
   },
   {
@@ -8305,7 +8316,7 @@
    "et": "Lisa peidetud Enhanced Performance tõukurid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:152"
+    "Client/launcher-ui/src/adminSettings.ts:156"
    ]
   },
   {
@@ -8315,7 +8326,7 @@
    "et": "Evakueeri haavatud päästekapslites.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:155"
+    "Client/launcher-ui/src/adminSettings.ts:159"
    ]
   },
   {
@@ -8325,7 +8336,7 @@
    "et": "Evakueeri pagulased reisijatena.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:156"
+    "Client/launcher-ui/src/adminSettings.ts:160"
    ]
   },
   {
@@ -8335,7 +8346,7 @@
    "et": "Uute ülesannete tavatingimused.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:159"
+    "Client/launcher-ui/src/adminSettings.ts:163"
    ]
   },
   {
@@ -8345,7 +8356,7 @@
    "et": "Uutel töödel väiksemad kogused ja lähemad sihtmärgid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:160"
+    "Client/launcher-ui/src/adminSettings.ts:164"
    ]
   },
   {
@@ -8355,7 +8366,7 @@
    "et": "Lühenda tähtaegu 10 minutini, reisijatel 30 minutini.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:161"
+    "Client/launcher-ui/src/adminSettings.ts:165"
    ]
   },
   {
@@ -8365,7 +8376,7 @@
    "et": "Võimalusel vali sihid selles süsteemis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:162"
+    "Client/launcher-ui/src/adminSettings.ts:166"
    ]
   },
   {
@@ -8375,7 +8386,7 @@
    "et": "Vali uutes Massacre ülesannetes sihiks valitud tüüpi püüdurid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:163"
+    "Client/launcher-ui/src/adminSettings.ts:167"
    ]
   },
   {
@@ -8385,7 +8396,7 @@
    "et": "Lained ja abijõud sõltuvad raskusest. Lahingul on punktiarvestus ja lõpp.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:166"
+    "Client/launcher-ui/src/adminSettings.ts:170"
    ]
   },
   {
@@ -8395,7 +8406,7 @@
    "et": "Varasem tsoon lahingustsenaariumi ja punktidega.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:167"
+    "Client/launcher-ui/src/adminSettings.ts:171"
    ]
   },
   {
@@ -8405,7 +8416,7 @@
    "et": "Varasem tsoon ilma serveri lahingustsenaariumita.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:168"
+    "Client/launcher-ui/src/adminSettings.ts:172"
    ]
   },
   {
@@ -8415,7 +8426,7 @@
    "et": "Kasuta piloodi avastusi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:171"
+    "Client/launcher-ui/src/adminSettings.ts:175"
    ]
   },
   {
@@ -8425,7 +8436,7 @@
    "et": "Serverile teadaolevad taevakehad loetakse avastatuks.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:172"
+    "Client/launcher-ui/src/adminSettings.ts:176"
    ]
   },
   {
@@ -8435,7 +8446,7 @@
    "et": "Tavaline skannimine ilma lisaavastusteta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:175"
+    "Client/launcher-ui/src/adminSettings.ts:179"
    ]
   },
   {
@@ -8445,7 +8456,7 @@
    "et": "Suurema DSS-sondide raadiusega avab skannimine kinnitatud taevakehad. Signaalid jäävad peitu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:176"
+    "Client/launcher-ui/src/adminSettings.ts:180"
    ]
   },
   {
@@ -8455,7 +8466,7 @@
    "et": "Säilita algsed asukohad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:179"
+    "Client/launcher-ui/src/adminSettings.ts:183"
    ]
   },
   {
@@ -8465,7 +8476,7 @@
    "et": "Peida pinnaobjektid, säilita orbitaaljaamad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:180"
+    "Client/launcher-ui/src/adminSettings.ts:184"
    ]
   },
   {
@@ -8475,7 +8486,7 @@
    "et": "Pärast täielikku skannimist paiguta objektid sobivatele taevakehadele ja salvesta kõigile.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:181"
+    "Client/launcher-ui/src/adminSettings.ts:185"
    ]
   },
   {
@@ -8485,7 +8496,7 @@
    "et": "Jäta jaamad saabumistähe ümber.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:184"
+    "Client/launcher-ui/src/adminSettings.ts:188"
    ]
   },
   {
@@ -8495,7 +8506,7 @@
    "et": "Pärast skannimist kasuta planeetide orbiite. Sobiva planeedi puudumisel kasuta tähe orbiiti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:185"
+    "Client/launcher-ui/src/adminSettings.ts:189"
    ]
   },
   {
@@ -8505,7 +8516,7 @@
    "et": "Majakas kutsub koloniseerimise megalaeva.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:188"
+    "Client/launcher-ui/src/adminSettings.ts:192"
    ]
   },
   {
@@ -8515,7 +8526,7 @@
    "et": "Kasuta megalaeva asemel orbitaalset ehitusladu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:189"
+    "Client/launcher-ui/src/adminSettings.ts:193"
    ]
   },
   {
@@ -8525,7 +8536,7 @@
    "et": "Ära küsi kliendilt taevakehade hierarhiat.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:192"
+    "Client/launcher-ui/src/adminSettings.ts:196"
    ]
   },
   {
@@ -8535,7 +8546,7 @@
    "et": "Klient edastab serverile süsteemi struktuuri.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:193"
+    "Client/launcher-ui/src/adminSettings.ts:197"
    ]
   },
   {
@@ -8545,7 +8556,7 @@
    "et": "Uuenda pärast skannimist avastusi ka uuesti sisse logimata.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:194"
+    "Client/launcher-ui/src/adminSettings.ts:198"
    ]
   },
   {
@@ -8555,7 +8566,7 @@
    "et": "Ära käivita etapiviisilisi fraktsioonisõdu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:197"
+    "Client/launcher-ui/src/adminSettings.ts:201"
    ]
   },
   {
@@ -8565,7 +8576,7 @@
    "et": "Sõjad aktiivse taustsimulatsiooniga süsteemides.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:198"
+    "Client/launcher-ui/src/adminSettings.ts:202"
    ]
   },
   {
@@ -8575,7 +8586,7 @@
    "et": "Kaasa ka külastamata süsteemide sõjad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:199"
+    "Client/launcher-ui/src/adminSettings.ts:203"
    ]
   },
   {
@@ -8585,7 +8596,7 @@
    "et": "Säilita algne ülesannete valik.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:202"
+    "Client/launcher-ui/src/adminSettings.ts:210"
    ]
   },
   {
@@ -8595,7 +8606,7 @@
    "et": "Piira korduvaid ülesandeid, sihtkohti, kaupu ja fraktsioone. Arvesta kohalike ülesannete osakaalu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:203"
+    "Client/launcher-ui/src/adminSettings.ts:211"
    ]
   },
   {
@@ -8605,7 +8616,7 @@
    "et": "Peata tasemete tõus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:205"
+    "Client/launcher-ui/src/adminSettings.ts:213"
    ]
   },
   {
@@ -8615,7 +8626,7 @@
    "et": "Keela kogukonna eesmärgid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:206"
+    "Client/launcher-ui/src/adminSettings.ts:214"
    ]
   },
   {
@@ -8625,7 +8636,7 @@
    "et": "Keela galaktikapakettide hoidla.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:207"
+    "Client/launcher-ui/src/adminSettings.ts:215"
    ]
   },
   {
@@ -8635,7 +8646,7 @@
    "et": "Loo marsruudid andmepaketi järgi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:209"
+    "Client/launcher-ui/src/adminSettings.ts:217"
    ]
   },
   {
@@ -8645,7 +8656,7 @@
    "et": "Keela NPC-kandjate marsruudid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:210"
+    "Client/launcher-ui/src/adminSettings.ts:218"
    ]
   },
   {
@@ -8655,7 +8666,7 @@
    "et": "Kasuta tavalisi NPC kauplemisreegleid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:213"
+    "Client/launcher-ui/src/adminSettings.ts:221"
    ]
   },
   {
@@ -8665,7 +8676,7 @@
    "et": "Keela kandja kauplemine NPC-dega.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:214"
+    "Client/launcher-ui/src/adminSettings.ts:222"
    ]
   },
   {
@@ -8675,7 +8686,7 @@
    "et": "Protsent mediaanhinnast. Ost 1–99, müük 101–1 000.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:215"
+    "Client/launcher-ui/src/adminSettings.ts:223"
    ]
   },
   {
@@ -8685,7 +8696,7 @@
    "et": "Keskmiselt 0–20 külastajat osakonna kohta tunnis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:216"
+    "Client/launcher-ui/src/adminSettings.ts:224"
    ]
   },
   {
@@ -8695,7 +8706,7 @@
    "et": "Tavalise elanikkonnaga kuni 5000 teenuste ja 500 vautšerite külastajat päevas.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:217"
+    "Client/launcher-ui/src/adminSettings.ts:225"
    ]
   },
   {
@@ -8705,7 +8716,7 @@
    "et": "Lülita esmalt sisse „{0}“ või lülita mõlemad sätted korraga sisse.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:242"
+    "Client/launcher-ui/src/adminSettings.ts:250"
    ]
   },
   {
@@ -8715,8 +8726,8 @@
    "et": "Palgasõduri mündid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:35",
-    "Client/launcher-ui/src/App.tsx:4114"
+    "Client/launcher-ui/src/adminSettings.ts:39",
+    "Client/launcher-ui/src/App.tsx:4182"
    ]
   },
   {
@@ -8726,8 +8737,8 @@
    "et": "Krediidid",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:36",
-    "Client/launcher-ui/src/App.tsx:4114"
+    "Client/launcher-ui/src/adminSettings.ts:40",
+    "Client/launcher-ui/src/App.tsx:4182"
    ]
   },
   {
@@ -8737,7 +8748,7 @@
    "et": "Sees",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:42"
+    "Client/launcher-ui/src/adminSettings.ts:46"
    ]
   },
   {
@@ -8747,7 +8758,7 @@
    "et": "Väljas",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:42"
+    "Client/launcher-ui/src/adminSettings.ts:46"
    ]
   },
   {
@@ -8757,9 +8768,9 @@
    "et": "Määramata",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:44",
-    "Client/launcher-ui/src/App.tsx:2743",
-    "Client/launcher-ui/src/App.tsx:2749"
+    "Client/launcher-ui/src/adminSettings.ts:48",
+    "Client/launcher-ui/src/App.tsx:2778",
+    "Client/launcher-ui/src/App.tsx:2784"
    ]
   },
   {
@@ -8769,7 +8780,7 @@
    "et": "Millega tasuda uuenduse müntides arvestatav osa.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:49"
+    "Client/launcher-ui/src/adminSettings.ts:53"
    ]
   },
   {
@@ -8779,7 +8790,7 @@
    "et": "Sisesta müüdavate moodulite rühmad komadega eraldatult.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:50"
+    "Client/launcher-ui/src/adminSettings.ts:54"
    ]
   },
   {
@@ -8789,7 +8800,7 @@
    "et": "Eralda rühmad komadega. Näiteks all,-MiningWing lubab tavalise valiku ilma tiiva kaevetööta. Mõni rühm tuleb eraldi määrata.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:51"
+    "Client/launcher-ui/src/adminSettings.ts:55"
    ]
   },
   {
@@ -8799,7 +8810,7 @@
    "et": "Sobiva ülesande põhitasu. Summa oleneb tasemest ja töö liigist. 0 lülitab tasu välja. Nädalapiir 1 000, saldopiir 9 999.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:52"
+    "Client/launcher-ui/src/adminSettings.ts:56"
    ]
   },
   {
@@ -8809,7 +8820,7 @@
    "et": "Kutse maksab vähemalt sama palju triitiumi kui tavaline hüpe samas süsteemis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:53"
+    "Client/launcher-ui/src/adminSettings.ts:57"
    ]
   },
   {
@@ -8819,7 +8830,7 @@
    "et": "Konfliktitsooni võib saabuda üks liitlaste tiib. Säte ei juhi kandja relvi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:54"
+    "Client/launcher-ui/src/adminSettings.ts:58"
    ]
   },
   {
@@ -8829,7 +8840,7 @@
    "et": "Liiga vanade koordinaatidega kutse lükatakse tagasi. Oota asukoha uuendamist.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:55"
+    "Client/launcher-ui/src/adminSettings.ts:59"
    ]
   },
   {
@@ -8839,7 +8850,7 @@
    "et": "Jaama varud ja nõudlus mõjutavad kaubandusülesannete valikut.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:56"
+    "Client/launcher-ui/src/adminSettings.ts:60"
    ]
   },
   {
@@ -8849,7 +8860,7 @@
    "et": "Väljas jäävad mustad turud ainult jaamaandmetes märgitud kohtadesse. Kandjate reeglid ei muutu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:63"
+    "Client/launcher-ui/src/adminSettings.ts:67"
    ]
   },
   {
@@ -8859,7 +8870,7 @@
    "et": "Väljas ei saa piloodid salakaupa osta, kuid saavad mustal turul edasi müüa.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:64"
+    "Client/launcher-ui/src/adminSettings.ts:68"
    ]
   },
   {
@@ -8869,7 +8880,7 @@
    "et": "Sees tasutakse hoolduskulu automaatselt kandja pangast. Väljas makseid ei tehta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:65"
+    "Client/launcher-ui/src/adminSettings.ts:69"
    ]
   },
   {
@@ -8879,7 +8890,7 @@
    "et": "Eeldab krediidihinda. Väljas lubab maakler mooduleid ainult osta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:66"
+    "Client/launcher-ui/src/adminSettings.ts:70"
    ]
   },
   {
@@ -8889,7 +8900,7 @@
    "et": "Tavaliste materjalinõuete jaoks jäta tühjaks. Hind kehtib ühe avamise kohta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:67"
+    "Client/launcher-ui/src/adminSettings.ts:71"
    ]
   },
   {
@@ -8899,7 +8910,7 @@
    "et": "Mõjutab uusi lepinguid. Tühjenda sihtmärkide arvu automaatseks arvutamiseks.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:68"
+    "Client/launcher-ui/src/adminSettings.ts:72"
    ]
   },
   {
@@ -8909,7 +8920,7 @@
    "et": "Luba omanikul kutsuda kandja viimasesse teadaolevasse asukohta. Kütusekulu ja ooteaeg kehtivad sellele kutsele.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:69"
+    "Client/launcher-ui/src/adminSettings.ts:73"
    ]
   },
   {
@@ -8919,7 +8930,7 @@
    "et": "Näiteks 900 sekundit on abikutsete vahel 15 minutit.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:70"
+    "Client/launcher-ui/src/adminSettings.ts:74"
    ]
   },
   {
@@ -8929,7 +8940,7 @@
    "et": "Luba fraktsiooni seisunditel mõjutada jaama hindu, nõudlust ja varusid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:71"
+    "Client/launcher-ui/src/adminSettings.ts:75"
    ]
   },
   {
@@ -8939,7 +8950,7 @@
    "et": "Ajastab fraktsioonide seisundite muutused. Enne väljalülitamist keela ülesannete mõju ja puudujäägi levik.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:72"
+    "Client/launcher-ui/src/adminSettings.ts:76"
    ]
   },
   {
@@ -8949,7 +8960,7 @@
    "et": "Luba liinid reisijate sõlmpunktide vahel. Pikkadel ekspeditsioonidel on eraldi säte.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:73"
+    "Client/launcher-ui/src/adminSettings.ts:77"
    ]
   },
   {
@@ -8959,7 +8970,7 @@
    "et": "Juhib sündmuste loomist. Turumõju, uudised ja ülesanded lülitatakse sisse eraldi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:74"
+    "Client/launcher-ui/src/adminSettings.ts:78"
    ]
   },
   {
@@ -8969,7 +8980,7 @@
    "et": "Avalda sündmused kohalikes uudistes ja GalNetis. Vaatamiseks kasuta /events.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:75"
+    "Client/launcher-ui/src/adminSettings.ts:79"
    ]
   },
   {
@@ -8979,7 +8990,7 @@
    "et": "Luba halduritel juhtida sündmusi käsuga /director.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:76"
+    "Client/launcher-ui/src/adminSettings.ts:80"
    ]
   },
   {
@@ -8989,7 +9000,7 @@
    "et": "Luba sündmustel muuta fraktsioonide seisundeid. Luba ka turumõju ja muutuvad seisundid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:77"
+    "Client/launcher-ui/src/adminSettings.ts:81"
    ]
   },
   {
@@ -8999,7 +9010,7 @@
    "et": "Luba sündmustel muuta nõudlust ja varusid. Turumõjuta sündmused neid ei muuda.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:78"
+    "Client/launcher-ui/src/adminSettings.ts:82"
    ]
   },
   {
@@ -9009,7 +9020,7 @@
    "et": "Mõlemal juhul kuluvad ka retseptis märgitud materjalid ja krediidid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:79"
+    "Client/launcher-ui/src/adminSettings.ts:83"
    ]
   },
   {
@@ -9019,7 +9030,7 @@
    "et": "See annetus kehtib ainult režiimis easy.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:80"
+    "Client/launcher-ui/src/adminSettings.ts:84"
    ]
   },
   {
@@ -9029,7 +9040,7 @@
    "et": "NPC kauplemissätted. Sisesta muudetavad väljad komadega eraldatult.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:81"
+    "Client/launcher-ui/src/adminSettings.ts:85"
    ]
   },
   {
@@ -9039,7 +9050,7 @@
    "et": "Vajalik on ühilduv testklient.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:83"
+    "Client/launcher-ui/src/adminSettings.ts:87"
    ]
   },
   {
@@ -9049,7 +9060,7 @@
    "et": "Määratakse testkliendi käivitamisel. Server seda muuta ei saa.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:90"
+    "Client/launcher-ui/src/adminSettings.ts:94"
    ]
   },
   {
@@ -9059,7 +9070,7 @@
    "et": "Muudetakse ainult serveris.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:90"
+    "Client/launcher-ui/src/adminSettings.ts:94"
    ]
   },
   {
@@ -9069,7 +9080,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5309"
+    "Client/launcher-ui/src/App.tsx:5443"
    ]
   },
   {
@@ -9079,7 +9090,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5314"
+    "Client/launcher-ui/src/App.tsx:5448"
    ]
   },
   {
@@ -9089,7 +9100,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5315"
+    "Client/launcher-ui/src/App.tsx:5449"
    ]
   },
   {
@@ -9099,7 +9110,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5316"
+    "Client/launcher-ui/src/App.tsx:5450"
    ]
   },
   {
@@ -9109,7 +9120,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5323"
+    "Client/launcher-ui/src/App.tsx:5457"
    ]
   },
   {
@@ -9119,7 +9130,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5325"
+    "Client/launcher-ui/src/App.tsx:5459"
    ]
   },
   {
@@ -9129,8 +9140,8 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5326",
-    "Client/launcher-ui/src/App.tsx:5348"
+    "Client/launcher-ui/src/App.tsx:5460",
+    "Client/launcher-ui/src/App.tsx:5482"
    ]
   },
   {
@@ -9140,7 +9151,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5342"
+    "Client/launcher-ui/src/App.tsx:5476"
    ]
   },
   {
@@ -9150,7 +9161,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5342"
+    "Client/launcher-ui/src/App.tsx:5476"
    ]
   },
   {
@@ -9160,7 +9171,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5354"
+    "Client/launcher-ui/src/App.tsx:5488"
    ]
   },
   {
@@ -9170,7 +9181,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5355"
+    "Client/launcher-ui/src/App.tsx:5489"
    ]
   },
   {
@@ -9180,7 +9191,7 @@
    "et": "",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5367"
+    "Client/launcher-ui/src/App.tsx:5501"
    ]
   },
   {
@@ -9190,7 +9201,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5373"
+    "Client/launcher-ui/src/App.tsx:5507"
    ]
   },
   {
@@ -9200,7 +9211,7 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5374"
+    "Client/launcher-ui/src/App.tsx:5508"
    ]
   },
   {
@@ -9210,7 +9221,88 @@
    "et": "",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/App.tsx:5375"
+    "Client/launcher-ui/src/App.tsx:5509"
+   ]
+  },
+  {
+   "key": "В 10 раз чаще",
+   "ru": "В 10 раз чаще",
+   "en": "10 times as often",
+   "et": "10 korda sagedamini",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3335"
+   ]
+  },
+  {
+   "key": "В 2 раза чаще",
+   "ru": "В 2 раза чаще",
+   "en": "Twice as often",
+   "et": "2 korda sagedamini",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3335"
+   ]
+  },
+  {
+   "key": "В 5 раз чаще",
+   "ru": "В 5 раз чаще",
+   "en": "5 times as often",
+   "et": "5 korda sagedamini",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3335"
+   ]
+  },
+  {
+   "key": "Максимум",
+   "ru": "Максимум",
+   "en": "Maximum",
+   "et": "Maksimum",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3336"
+   ]
+  },
+  {
+   "key": "Своё значение: {0}%",
+   "ru": "Своё значение: {0}%",
+   "en": "Custom value: {0}%",
+   "et": "Oma väärtus: {0}%",
+   "format": "composite",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3337"
+   ]
+  },
+  {
+   "key": "Астероиды с ядром",
+   "ru": "Астероиды с ядром",
+   "en": "Core asteroids",
+   "et": "Tuumaga asteroidid",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3393",
+    "Client/launcher-ui/src/App.tsx:3395"
+   ]
+  },
+  {
+   "key": "Как часто в кольцах встречаются астероиды с ядром. Действует со следующего запуска игры, файлы игры не меняются.",
+   "ru": "Как часто в кольцах встречаются астероиды с ядром. Действует со следующего запуска игры, файлы игры не меняются.",
+   "en": "How often rings hold core asteroids. Applies from the next game start; the game files are not changed.",
+   "et": "Kui sageli leidub rõngastes tuumaga asteroide. Kehtib alates mängu järgmisest käivitamisest, mängu faile ei muudeta.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:3394"
+   ]
+  },
+  {
+   "key": "Сохранено. Действует со следующего запуска игры.",
+   "ru": "Сохранено. Действует со следующего запуска игры.",
+   "en": "Saved. Applies from the next game start.",
+   "et": "Salvestatud. Kehtib alates mängu järgmisest käivitamisest.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/App.tsx:5919"
    ]
   }
  ]

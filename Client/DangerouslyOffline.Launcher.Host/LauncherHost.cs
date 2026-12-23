@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
+using DangerouslyOffline.Client;
 using DangerouslyOffline.OnlineClient;
 
 namespace DangerouslyOffline.Launcher.Host;
@@ -52,6 +53,8 @@ public sealed record TerminalView(TerminalSettings Settings, string? Unavailable
 public sealed record ProfileView(string Name, bool Remote, string? ServerKey, string? LegacyServerKey, string Initials, string Subtitle, JsonNode Profile)
 {
     public bool ModsAvailable { get; init; }
+    /// <summary>The profile's chance of a core asteroid per ring cell (docs/CLIENT-VALUES.md); null = as in the original game.</summary>
+    public float? CoreChance { get; init; }
     /// <summary>Set on edit/delete replies: server keys no profile uses any more (their saved password can be forgotten).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? OrphanedServerKeys { get; init; }
     /// <summary>«Терминал командира (F10)» for this profile.</summary>
@@ -226,8 +229,12 @@ public sealed partial class LauncherHost : IAsyncDisposable
                 "progression" => UiText.Tr("прогрессия", "progression"), "faithful" => UiText.Tr("как в игре", "as in the game"), "easy" => UiText.Tr("лёгкий", "easy"), var other => other
             };
         return new(profile.Name, remote, ServerKey.For(profile), ServerKey.Legacy(profile), Initials(profile.Name), subtitle, JsonSerializer.SerializeToNode(profile, ProfileStore.Options)!)
-            { Server = server, Pilot = PilotKey.For(profile) };
+            { Server = server, Pilot = PilotKey.For(profile), CoreChance = CoreChanceOf(profile) };
     }
+
+    private static float? CoreChanceOf(LaunchProfile profile)
+        => NativeClientValues.Parse(profile.TestOptIns?.GetValueOrDefault(NativeClientValues.Variable), out _) is { } values
+            && values.TryGetValue(NativeClientValues.CoreChance, out var chance) && chance != NativeClientValues.Values.First(v => v.Name == NativeClientValues.CoreChance).StockValue ? chance : null;
 
     public static string Initials(string name)
     {
@@ -385,6 +392,23 @@ public sealed partial class LauncherHost : IAsyncDisposable
             Changed(UiText.Tr("Язык игры {0} для {1}", "Game language {0} for {1}", string.IsNullOrEmpty(language) ? UiText.Tr("по умолчанию", "default") : language.ToUpperInvariant(),
                 string.Join(", ", changed.Select(n => UiText.Tr("«{0}»", "“{0}”", n)))));
         return changed;
+    }
+    /// <summary>«Ядра в астероидах»: how often the game puts a core asteroid into a ring cell, from the next start on. Null = as in the
+    /// original game: the switch leaves the profile, so nothing in the game is touched.</summary>
+    public ProfileView SetCoreChance(string name, float? chance)
+    {
+        lock (sync) { if (Busy && Owns(name)) throw Locked(); }
+        var view = View(repository.Edit(name, profile =>
+        {
+            var values = new Dictionary<string, string>(profile.TestOptIns ?? new Dictionary<string, string>());
+            string? text;
+            try { text = NativeClientValues.With(values.GetValueOrDefault(NativeClientValues.Variable), NativeClientValues.CoreChance, chance); }
+            catch (ArgumentOutOfRangeException) { throw new InvalidDataException(UiText.Tr("Недопустимое значение: {0}", "Value out of range: {0}", chance ?? 0)); }
+            if (text is null) values.Remove(NativeClientValues.Variable); else values[NativeClientValues.Variable] = text;
+            return profile with { TestOptIns = values.Count == 0 ? null : values };
+        }));
+        Changed(UiText.Tr("Профиль «{0}» сохранён", "Profile “{0}” saved", view.Name));
+        return view;
     }
     public ProfileView Duplicate(string name) { var view = View(repository.Duplicate(name)); Changed(UiText.Tr("Создана копия «{0}»", "Copy “{0}” created", view.Name)); return view; }
     public IReadOnlyList<string> Delete(string name)
@@ -564,6 +588,8 @@ public sealed partial class LauncherHost : IAsyncDisposable
                     Append(modWarning,"err");
                 }
             }
+            // Only now is the game folder final: mods can switch the launch to another copy.
+            if (session.Terminal is not null && !ClearPlayerReShade(profile.GameExecutable)) session.Terminal = null;
             var result = await new LaunchFlow(backendFactory(session)).RunAsync(profile, password, false, repository.Server(key)?.AccountId,
                 StepProgress(), CheckProgress(), running!.Token);
             if (result.Summary is { } summary && key is not null)
@@ -640,6 +666,33 @@ public sealed partial class LauncherHost : IAsyncDisposable
         if (TerminalUnavailable(profile, TerminalPackage.Verify(options.TerminalPackage)) is { } reason) { if (profile.RemoteSolo is not null) Append(reason, "err"); return null; }
         // EDO's interface language (launcher-wide; auto leaves Language empty and the terminal follows the game).
         return new(options.TerminalPackage, settings with { UiLanguage = repository.UiLanguage ?? "" });
+    }
+
+    /// <summary>Makes room for the terminal's ReShade (<see cref="PlayerReShade"/>). In the game copy EDO Setup made, the player's own ReShade is
+    /// renamed; any other game folder is the player's and stays untouched. False: the terminal cannot run in this launch (the game still starts).</summary>
+    private bool ClearPlayerReShade(string executable)
+    {
+        if (Path.GetDirectoryName(executable) is not { } folder || PlayerReShade.Find(folder) is not { Count: > 0 } found) return true;
+        var names = string.Join(", ", found);
+        if (!IsSetupCopy(folder))
+        {
+            Append(UiText.Tr("F10 в этом запуске не работает: в папке игры стоит свой ReShade ({0}). Уберите его из {1}.",
+                "F10 does not work in this launch: the game folder has its own ReShade ({0}). Remove it from {1}.", names, folder), "err");
+            return false;
+        }
+        try
+        {
+            PlayerReShade.SetAside(folder, found);
+            Append(UiText.Tr("В копии игры отключён чужой ReShade: он мешал F10. Файлы переименованы, в конец имени добавлено {1}: {0}.",
+                "Another ReShade in the game copy was switched off because it blocked F10. The files were renamed with {1} at the end: {0}.", names, PlayerReShade.Suffix), "info");
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Append(UiText.Tr("F10 в этом запуске не работает: чужой ReShade ({0}) не удалось отключить: {1}",
+                "F10 does not work in this launch: the other ReShade ({0}) could not be switched off: {1}", names, error.Message), "err");
+            return false;
+        }
     }
 
     /// <summary>EDO's interface language for the launcher, the terminal (next launch) and the server's terminal texts: auto, en or ru (the offered languages, TerminalSettings.OfferedUiLanguages).</summary>

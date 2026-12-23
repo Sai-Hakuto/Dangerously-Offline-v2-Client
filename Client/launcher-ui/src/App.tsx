@@ -62,6 +62,8 @@ export interface LaunchProfile {
  *  Rust looks a saved password up under serverKey first, then under the legacy key. */
 export interface ProfileView {
   modsAvailable?: boolean;
+  /** Chance of a core asteroid per ring cell; null or absent = as in the original game. */
+  coreChance?: number | null;
   name: string; remote: boolean; serverKey: string | null; legacyServerKey: string | null;
   initials: string; subtitle: string; profile: LaunchProfile;
   /** «Терминал командира (F10)»: per-profile settings kept by the sidecar (launcher state, not profiles.json). */
@@ -389,6 +391,8 @@ export interface Backend {
   setTerminal(name: string, terminal: TerminalSettings): Promise<ProfileView>;
   /** RU/EN on the main screen: the game language of this pilot on every server. Returns the profile names that changed. */
   setLanguage(name: string, language: Lang): Promise<string[]>;
+  /** How often rings hold core asteroids, from the next start on; null = as in the original game. */
+  setCoreChance(name: string, chance: number | null): Promise<ProfileView>;
   /** EDO's interface language (launcher-wide, launcher-state.json): auto, en or ru. Returns the stored setting. */
   setUiLanguage(language: UiLanguageSetting): Promise<UiLanguageSetting>;
   duplicateProfile(name: string): Promise<ProfileView>;
@@ -619,6 +623,7 @@ class TauriBackend implements Backend {
     const r = await this.request<{ changed?: string[] } | null>("PUT", `${this.p(name)}/language`, { language });
     return r?.changed ?? [];
   }
+  setCoreChance(name: string, chance: number | null) { return this.request<ProfileView>("PUT", `${this.p(name)}/core-chance`, { chance }); }
   async setUiLanguage(language: UiLanguageSetting) {
     const r = await this.request<{ uiLanguage?: string } | null>("PUT", "/api/ui-language", { language });
     return (r?.uiLanguage ?? language) as UiLanguageSetting;
@@ -1201,6 +1206,15 @@ class DemoBackend implements Backend {
     });
     this.emit();
     return changed;
+  }
+
+  async setCoreChance(name: string, chance: number | null) {
+    await sleep(150);
+    if (this.busy()) throw new ApiError("Профиль занят: идёт проверка или игра. Сначала остановите её.", 409);
+    const v: ProfileView = { ...this.find(name), coreChance: chance };
+    this.st.profiles = this.st.profiles.map(p => p.name === name ? v : p);
+    this.emit();
+    return v;
   }
 
   async updateProfile(name: string, profile: LaunchProfile) {
@@ -3315,11 +3329,22 @@ function PilotSaveCard({ sel, save, error, locked, onSetFolder, onRecheck }: {
   );
 }
 
+/** The original chance of a core asteroid per ring cell (NativeClientValues); a cell never holds more than one, so 1 is the most there is. */
+const STOCK_CORE_CHANCE = 0.05;
+function coreChanceOptions(chance: number | null): { value: number; label: string }[] {
+  const options = [{ value: STOCK_CORE_CHANCE, label: tr("Как в игре") }, { value: 0.1, label: tr("В 2 раза чаще") }, { value: 0.25, label: tr("В 5 раз чаще") }, { value: 0.5, label: tr("В 10 раз чаще") },
+    { value: 1, label: tr("Максимум") }];
+  if (chance !== null && !options.some(o => o.value === chance)) options.push({ value: chance, label: tr("Своё значение: {0}%", Math.round(chance * 1000) / 10) });
+  return options;
+}
+
 /** Profile facts and the profile tools (edit, duplicate, open folder, delete). The game language switch lives here for a remote
  *  pilot: one pilot, one language, shared by all servers of that pilot (it was in the top context bar before concept A). */
-function ProfileCard({ sel, locked, onEdit, onDuplicate, onDelete, onOpenFolder, onLanguage }: {
+function ProfileCard({ sel, locked, onEdit, onDuplicate, onDelete, onOpenFolder, onLanguage, onCoreChance }: {
   sel: ProfileView; locked: boolean; onEdit: () => void; onDuplicate: () => void; onDelete: () => void; onOpenFolder: () => void; onLanguage: (l: Lang) => void;
+  onCoreChance: (chance: number | null) => void;
 }) {
+  const chance = sel.coreChance ?? null;
   const p = sel.profile;
   const r = p.remoteSolo ?? null;
   const lang = p.gameLanguage ?? "";
@@ -3364,6 +3389,13 @@ function ProfileCard({ sel, locked, onEdit, onDuplicate, onDelete, onOpenFolder,
               <div><dt>{tr("Аккаунт")}</dt><dd className="mono">{p.account || "—"}</dd></div>
             </>
           )}
+          <div>
+            <dt>{tr("Астероиды с ядром")}</dt>
+            <dd title={tr("Как часто в кольцах встречаются астероиды с ядром. Действует со следующего запуска игры, файлы игры не меняются.")}>
+              <Dropdown className="input" label={tr("Астероиды с ядром")} value={chance ?? STOCK_CORE_CHANCE} options={coreChanceOptions(chance)} disabled={locked}
+                onChange={value => onCoreChance(value === STOCK_CORE_CHANCE ? null : value)} />
+            </dd>
+          </div>
         </dl>
         <details className="client-details" key={sel.name}>
           <summary>{tr("Файлы клиента")}<Icon name="chevronDown" size={14} /></summary>
@@ -5880,6 +5912,15 @@ export default function App() {
     } catch (e) { toast.error(errText(e)); }
   };
 
+  const onCoreChance = async (chance: number | null) => {
+    if (!sel || busy) return;
+    try {
+      await backend.setCoreChance(sel.name, chance);
+      toast.success(tr("Сохранено. Действует со следующего запуска игры."));
+      await refresh();
+    } catch (e) { toast.error(errText(e)); }
+  };
+
   const onCheck = async () => {
     if (!sel || busy) return;
     if (mainTab === "mods") setMainTab("run");
@@ -6195,7 +6236,7 @@ export default function App() {
                 {/* The pilot save card (release S1 gate) goes first while it blocks «Играть», so the fix is in view without scrolling. */}
                 {(saveGate === "missing" || saveGate === "failed") && pilotSaveCard}
                 <ProfileCard sel={sel} locked={busy} onEdit={() => setEditor("edit")} onDuplicate={onDuplicate} onDelete={() => setConfirm("delete")}
-                  onOpenFolder={onOpenFolder} onLanguage={l => void onLanguage(l)} />
+                  onOpenFolder={onOpenFolder} onLanguage={l => void onLanguage(l)} onCoreChance={c => void onCoreChance(c)} />
                 {saveGate !== "missing" && saveGate !== "failed" && pilotSaveCard}
               </div>
             </div>

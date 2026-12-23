@@ -309,6 +309,11 @@ public sealed partial class LauncherHost
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException) { return null; }
     }
 
+    /// <summary>The folder is <c>&lt;EDO root&gt;\Game</c> and EDO Setup's own record says it made that copy: never the player's game install.</summary>
+    private static bool IsSetupCopy(string gameFolder)
+        => Path.GetFileName(gameFolder).Equals("Game", StringComparison.OrdinalIgnoreCase) && Path.GetDirectoryName(gameFolder) is { } root
+            && CopyRecordOf(Path.Combine(root, "Setup", GameCopyRecord)) is not null;
+
     /// <summary>The path is <paramref name="folder"/> or inside it (full paths, case-insensitive: Windows).</summary>
     private static bool Inside(string path, string folder)
     {
