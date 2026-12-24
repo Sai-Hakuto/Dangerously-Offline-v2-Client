@@ -29,7 +29,7 @@
    "en": "Use current EDO rates. Extra bonuses have a separate switch.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:206"
+    "Client/launcher-ui/src/adminSettings.ts:211"
    ]
   },
   {
@@ -38,7 +38,7 @@
    "en": "Use estimates from recorded offers without extra EDO bonuses for distance, deadlines, risk or rank. Accepted missions keep their price.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:207"
+    "Client/launcher-ui/src/adminSettings.ts:212"
    ]
   },
   {
@@ -284,7 +284,7 @@
    "format": "composite",
    "where": [
     "Client/launcher-ui/src/AdminHelp.tsx:97",
-    "Client/launcher-ui/src/adminSettings.ts:244"
+    "Client/launcher-ui/src/adminSettings.ts:249"
    ]
   },
   {
@@ -7361,7 +7361,8 @@
    "en": "Meet each engineer’s discovery, invitation and unlock requirements.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:130"
+    "Client/launcher-ui/src/adminSettings.ts:130",
+    "Client/launcher-ui/src/adminSettings.ts:139"
    ]
   },
   {
@@ -7415,7 +7416,7 @@
    "en": "Donate 100 credits.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:138"
+    "Client/launcher-ui/src/adminSettings.ts:143"
    ]
   },
   {
@@ -7424,7 +7425,7 @@
    "en": "Deliver one food cartridge.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:139"
+    "Client/launcher-ui/src/adminSettings.ts:144"
    ]
   },
   {
@@ -7433,7 +7434,7 @@
    "en": "No multiplier. A 100-merit reward stays at 100.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:143"
+    "Client/launcher-ui/src/adminSettings.ts:148"
    ]
   },
   {
@@ -7442,7 +7443,7 @@
    "en": "An award of 100 merits becomes {0}. Awards round to a whole merit, with a minimum of one.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:143"
+    "Client/launcher-ui/src/adminSettings.ts:148"
    ]
   },
   {
@@ -7451,7 +7452,7 @@
    "en": "Collect and hand in items at the Power Contact.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:146"
+    "Client/launcher-ui/src/adminSettings.ts:151"
    ]
   },
   {
@@ -7460,7 +7461,7 @@
    "en": "The contact only logs requests. Cargo and progress stay unchanged.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:147"
+    "Client/launcher-ui/src/adminSettings.ts:152"
    ]
   },
   {
@@ -7469,7 +7470,7 @@
    "en": "Log each packet. Clearing this value keeps only summaries.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:150"
+    "Client/launcher-ui/src/adminSettings.ts:155"
    ]
   },
   {
@@ -7478,7 +7479,7 @@
    "en": "Include mk2 and powerplay. Specify variants separately.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:153"
+    "Client/launcher-ui/src/adminSettings.ts:158"
    ]
   },
   {
@@ -7487,7 +7488,7 @@
    "en": "Offer Mk II at large stations with a shipyard and large pads.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:154"
+    "Client/launcher-ui/src/adminSettings.ts:159"
    ]
   },
   {
@@ -7496,7 +7497,7 @@
    "en": "Sell Powerplay modules without rank or pledge.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:155"
+    "Client/launcher-ui/src/adminSettings.ts:160"
    ]
   },
   {
@@ -7505,7 +7506,7 @@
    "en": "Include hidden Enhanced Performance Thrusters.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:156"
+    "Client/launcher-ui/src/adminSettings.ts:161"
    ]
   },
   {
@@ -7514,7 +7515,7 @@
    "en": "Evacuate the wounded in escape pods.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:159"
+    "Client/launcher-ui/src/adminSettings.ts:164"
    ]
   },
   {
@@ -7523,7 +7524,7 @@
    "en": "Evacuate refugees as passengers.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:160"
+    "Client/launcher-ui/src/adminSettings.ts:165"
    ]
   },
   {
@@ -7532,7 +7533,7 @@
    "en": "Normal requirements for new missions.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:163"
+    "Client/launcher-ui/src/adminSettings.ts:168"
    ]
   },
   {
@@ -7541,7 +7542,7 @@
    "en": "Use smaller quantities and nearby targets for new jobs.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:164"
+    "Client/launcher-ui/src/adminSettings.ts:169"
    ]
   },
   {
@@ -7550,7 +7551,7 @@
    "en": "Shorten deadlines to 10 minutes or 30 minutes for passengers.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:165"
+    "Client/launcher-ui/src/adminSettings.ts:170"
    ]
   },
   {
@@ -7559,7 +7560,7 @@
    "en": "Prefer targets in this system where possible.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:166"
+    "Client/launcher-ui/src/adminSettings.ts:171"
    ]
   },
   {
@@ -7568,7 +7569,7 @@
    "en": "Target interceptors of the chosen type in new Massacre jobs.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:167"
+    "Client/launcher-ui/src/adminSettings.ts:172"
    ]
   },
   {
@@ -7577,7 +7578,7 @@
    "en": "Waves and reinforcements scale with difficulty. Battles have a score and an ending.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:170"
+    "Client/launcher-ui/src/adminSettings.ts:175"
    ]
   },
   {
@@ -7586,7 +7587,7 @@
    "en": "Use the older zone with scripted combat and scoring.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:171"
+    "Client/launcher-ui/src/adminSettings.ts:176"
    ]
   },
   {
@@ -7595,7 +7596,7 @@
    "en": "Use the older zone without the server battle script.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:172"
+    "Client/launcher-ui/src/adminSettings.ts:177"
    ]
   },
   {
@@ -7604,7 +7605,7 @@
    "en": "Use the pilot’s own discoveries.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:175"
+    "Client/launcher-ui/src/adminSettings.ts:180"
    ]
   },
   {
@@ -7613,7 +7614,7 @@
    "en": "Treat bodies known to the server as discovered.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:176"
+    "Client/launcher-ui/src/adminSettings.ts:181"
    ]
   },
   {
@@ -7622,7 +7623,7 @@
    "en": "Normal scans without extra discoveries.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:179"
+    "Client/launcher-ui/src/adminSettings.ts:184"
    ]
   },
   {
@@ -7631,7 +7632,7 @@
    "en": "With expanded DSS probe radius, a discovery scan reveals verified bodies. Signals stay hidden.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:180"
+    "Client/launcher-ui/src/adminSettings.ts:185"
    ]
   },
   {
@@ -7640,7 +7641,7 @@
    "en": "Keep the original site placements.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:183"
+    "Client/launcher-ui/src/adminSettings.ts:188"
    ]
   },
   {
@@ -7649,7 +7650,7 @@
    "en": "Hide surface sites and keep orbital stations.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:184"
+    "Client/launcher-ui/src/adminSettings.ts:189"
    ]
   },
   {
@@ -7658,7 +7659,7 @@
    "en": "After a full scan, place sites on suitable bodies and save the layout for everyone.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:185"
+    "Client/launcher-ui/src/adminSettings.ts:190"
    ]
   },
   {
@@ -7667,7 +7668,7 @@
    "en": "Keep stations around the arrival star.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:188"
+    "Client/launcher-ui/src/adminSettings.ts:193"
    ]
   },
   {
@@ -7676,7 +7677,7 @@
    "en": "Use planetary orbits after a full scan. Without a suitable planet, keep the star orbit.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:189"
+    "Client/launcher-ui/src/adminSettings.ts:194"
    ]
   },
   {
@@ -7685,7 +7686,7 @@
    "en": "The beacon calls the colonisation megaship.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:192"
+    "Client/launcher-ui/src/adminSettings.ts:197"
    ]
   },
   {
@@ -7694,7 +7695,7 @@
    "en": "Use an orbital construction depot instead of the megaship.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:193"
+    "Client/launcher-ui/src/adminSettings.ts:198"
    ]
   },
   {
@@ -7703,7 +7704,7 @@
    "en": "Do not request a body tree from the client.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:196"
+    "Client/launcher-ui/src/adminSettings.ts:201"
    ]
   },
   {
@@ -7712,7 +7713,7 @@
    "en": "The client reports the system layout to the server.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:197"
+    "Client/launcher-ui/src/adminSettings.ts:202"
    ]
   },
   {
@@ -7721,7 +7722,7 @@
    "en": "Also refresh discoveries after scanning without signing in again.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:198"
+    "Client/launcher-ui/src/adminSettings.ts:203"
    ]
   },
   {
@@ -7730,7 +7731,7 @@
    "en": "Do not run staged faction wars.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:201"
+    "Client/launcher-ui/src/adminSettings.ts:206"
    ]
   },
   {
@@ -7739,7 +7740,7 @@
    "en": "Simulate wars in systems with an active background simulation.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:202"
+    "Client/launcher-ui/src/adminSettings.ts:207"
    ]
   },
   {
@@ -7748,7 +7749,7 @@
    "en": "Include wars in unvisited systems too.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:203"
+    "Client/launcher-ui/src/adminSettings.ts:208"
    ]
   },
   {
@@ -7757,7 +7758,7 @@
    "en": "Keep the original selection of jobs.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:210"
+    "Client/launcher-ui/src/adminSettings.ts:215"
    ]
   },
   {
@@ -7766,7 +7767,7 @@
    "en": "Limit repeated jobs, targets, cargo and factions. Apply the in-system mission share.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:211"
+    "Client/launcher-ui/src/adminSettings.ts:216"
    ]
   },
   {
@@ -7775,7 +7776,7 @@
    "en": "Disable rank progression.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:213"
+    "Client/launcher-ui/src/adminSettings.ts:218"
    ]
   },
   {
@@ -7784,7 +7785,7 @@
    "en": "Disable community goals.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:214"
+    "Client/launcher-ui/src/adminSettings.ts:219"
    ]
   },
   {
@@ -7793,7 +7794,7 @@
    "en": "Disable the galaxy pack store.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:215"
+    "Client/launcher-ui/src/adminSettings.ts:220"
    ]
   },
   {
@@ -7802,7 +7803,7 @@
    "en": "Build routes from the data pack.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:217"
+    "Client/launcher-ui/src/adminSettings.ts:222"
    ]
   },
   {
@@ -7811,7 +7812,7 @@
    "en": "Disable NPC carrier routes.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:218"
+    "Client/launcher-ui/src/adminSettings.ts:223"
    ]
   },
   {
@@ -7820,7 +7821,7 @@
    "en": "Use the normal NPC trading rules.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:221"
+    "Client/launcher-ui/src/adminSettings.ts:226"
    ]
   },
   {
@@ -7829,7 +7830,7 @@
    "en": "Disable carrier trading with NPCs.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:222"
+    "Client/launcher-ui/src/adminSettings.ts:227"
    ]
   },
   {
@@ -7838,7 +7839,7 @@
    "en": "Percentage of the median price. Buy at 1–99 and sell at 101–1,000.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:223"
+    "Client/launcher-ui/src/adminSettings.ts:228"
    ]
   },
   {
@@ -7847,7 +7848,7 @@
    "en": "Average visitors per department per hour, 0–20.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:224"
+    "Client/launcher-ui/src/adminSettings.ts:229"
    ]
   },
   {
@@ -7856,7 +7857,7 @@
    "en": "At typical population, set daily service visitors up to 5,000 and voucher visitors up to 500.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:225"
+    "Client/launcher-ui/src/adminSettings.ts:230"
    ]
   },
   {
@@ -7865,7 +7866,7 @@
    "en": "Enable {0} first or switch both settings on together.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:250"
+    "Client/launcher-ui/src/adminSettings.ts:255"
    ]
   },
   {
@@ -8394,6 +8395,24 @@
    "format": "none",
    "where": [
     "Client/launcher-ui/src/App.tsx:5919"
+   ]
+  },
+  {
+   "key": "Как у корабельных инженеров: действует настройка «Доступ к инженерам».",
+   "ru": "Как у корабельных инженеров: действует настройка «Доступ к инженерам».",
+   "en": "Follow the Engineer access setting for ship engineers.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:138"
+   ]
+  },
+  {
+   "key": "Все 13 пеших инженеров открыты сразу. Сохранённый прогресс не меняется.",
+   "ru": "Все 13 пеших инженеров открыты сразу. Сохранённый прогресс не меняется.",
+   "en": "Unlock all 13 on-foot engineers at once. Saved progress stays unchanged.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:140"
    ]
   }
  ]

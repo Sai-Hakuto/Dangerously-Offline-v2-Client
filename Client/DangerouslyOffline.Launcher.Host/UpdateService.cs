@@ -601,7 +601,8 @@ public sealed class UpdateService
     // ---------------------------------------------------------------- staging cleanup and state
 
     /// <summary>At start: keeps the current release's reusable Setup files, removes stale downloads and unverifiable ones. Skipped while an
-    /// EDO-Setup.exe runs (it may run from a staged bundle). Never throws.</summary>
+    /// EDO-Setup.exe runs (it may run from a staged bundle). The installed release's bundle stays whole while its Setup is
+    /// unfinished. Never throws.</summary>
     public void CleanupStaging()
     {
         if (config is null || StagingRoot is not { } stagingRoot || !Directory.Exists(stagingRoot)) return;
@@ -616,11 +617,48 @@ public sealed class UpdateService
             try { feed = UpdateFeed.Verify(File.ReadAllBytes(Path.Combine(folder, UpdateFeed.FeedFile)), File.ReadAllBytes(Path.Combine(folder, UpdateFeed.SignatureFile)), config); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or UpdateRejectedException) { }
             if (feed is not null && Path.GetFileName(folder) == config.Channel + "-" + feed.Commit[..12]
-                && (feed.IsNewerThan(config) || KeepInstalledBase(feed, folder))) continue;
+                && (feed.IsNewerThan(config) || KeepUnfinishedSetup(feed, folder) || KeepInstalledBase(feed, folder))) continue;
             if (TryDelete(folder)) log(UiText.Tr("Удалена загрузка установленного обновления: {0}", "Removed the download of an installed update: {0}", Path.GetFileName(folder)), "info");
         }
         }
         finally { staging.Release(); }
+    }
+
+    // Setup reads the extracted bundle only: the archives it came from go at once, so the next update has their space.
+    private bool KeepUnfinishedSetup(UpdateFeed feed, string folder)
+    {
+        if (feed.Commit != config!.Commit || !SetupUnfinished()) return false;
+        if (!Directory.Exists(Path.Combine(folder, BundleFolder))) return true;
+        try { DeleteArchives(feed, folder); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        { log(UiText.Tr("Не удалось очистить кэш обновления.", "Could not trim the update cache."), "warn"); }
+        return true;
+    }
+
+    private static void DeleteArchives(UpdateFeed feed, string folder)
+    {
+        if (feed is { Legacy: true, Package: { } package }) File.Delete(Path.Combine(folder, package.File));
+        File.Delete(Path.Combine(folder, "rebuilt.zip"));
+        foreach (var delta in feed.Deltas) File.Delete(Path.Combine(folder, delta.File));
+    }
+
+    /// <summary>True while EDO Setup's own record (tools/edo-setup/edo_setup/state.py) does not say that step 4 is green. Setup places the new
+    /// launcher before its last item (the protection, which asks for administrator rights), so this launcher can already run while the player
+    /// still has to repeat that step, and Setup checks its whole payload again then. An unreadable record counts as unfinished: the files cost
+    /// disk space only, and a later start removes them. No record at all: nothing to resume.</summary>
+    private bool SetupUnfinished()
+    {
+        try
+        {
+            using var stream = new FileStream(Path.Combine(EdoRoot!, "Setup", "setup-state.json"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (stream.Length > 64 * 1024) return true;
+            using var state = JsonDocument.Parse(stream);
+            return !(state.RootElement.ValueKind == JsonValueKind.Object
+                && state.RootElement.TryGetProperty("steps", out var steps) && steps.ValueKind == JsonValueKind.Object
+                && steps.TryGetProperty("4", out var step) && step.ValueKind == JsonValueKind.String && step.ValueEquals("ok"));
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return false; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return true; }
     }
 
     // Only the signed, currently installed alpha bundle can supply optional files missing
@@ -638,9 +676,7 @@ public sealed class UpdateService
                 if (!Directory.Exists(path) || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return false;
             if (!File.Exists(Path.Combine(layouts, "four-lists.zip"))) return false;
             // Never remove the extracted files while Setup runs. The caller holds the staging lock.
-            if (feed is { Legacy: true, Package: { } package }) File.Delete(Path.Combine(folder, package.File));
-            File.Delete(Path.Combine(folder, "rebuilt.zip"));
-            foreach (var delta in feed.Deltas) File.Delete(Path.Combine(folder, delta.File));
+            DeleteArchives(feed, folder);
             foreach (var component in new[] { "server", "launcher", "data" })
             {
                 var path = Path.Combine(payload, component);

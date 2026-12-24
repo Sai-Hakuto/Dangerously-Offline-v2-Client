@@ -32,7 +32,7 @@
    "et": "Kasuta EDO määrasid. Lisatasudel on eraldi lüliti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:206"
+    "Client/launcher-ui/src/adminSettings.ts:211"
    ]
   },
   {
@@ -42,7 +42,7 @@
    "et": "Kasuta salvestatud pakkumiste hinnanguid ilma EDO lisatasudeta kauguse, tähtaja, riski või auastme eest. Vastuvõetud missioonide tasu ei muutu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:207"
+    "Client/launcher-ui/src/adminSettings.ts:212"
    ]
   },
   {
@@ -315,7 +315,7 @@
    "format": "composite",
    "where": [
     "Client/launcher-ui/src/AdminHelp.tsx:97",
-    "Client/launcher-ui/src/adminSettings.ts:244"
+    "Client/launcher-ui/src/adminSettings.ts:249"
    ]
   },
   {
@@ -8156,7 +8156,8 @@
    "et": "Täida iga inseneri leidmise, kutse ja avamise tingimused.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:130"
+    "Client/launcher-ui/src/adminSettings.ts:130",
+    "Client/launcher-ui/src/adminSettings.ts:139"
    ]
   },
   {
@@ -8216,7 +8217,7 @@
    "et": "Anneta 100 krediiti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:138"
+    "Client/launcher-ui/src/adminSettings.ts:143"
    ]
   },
   {
@@ -8226,7 +8227,7 @@
    "et": "Too üks toidukassett.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:139"
+    "Client/launcher-ui/src/adminSettings.ts:144"
    ]
   },
   {
@@ -8236,7 +8237,7 @@
    "et": "Muutuseta. Tasu 100 teenet jääb samaks.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:143"
+    "Client/launcher-ui/src/adminSettings.ts:148"
    ]
   },
   {
@@ -8246,7 +8247,7 @@
    "et": "100 teenet annab {0}. Tulemus ümardatakse täisarvuni, vähemalt üks teene.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:143"
+    "Client/launcher-ui/src/adminSettings.ts:148"
    ]
   },
   {
@@ -8256,7 +8257,7 @@
    "et": "Powerplay esindajalt saab esemeid võtta ja talle üle anda.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:146"
+    "Client/launcher-ui/src/adminSettings.ts:151"
    ]
   },
   {
@@ -8266,7 +8267,7 @@
    "et": "Esindaja ainult logib päringuid. Last ja edenemine ei muutu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:147"
+    "Client/launcher-ui/src/adminSettings.ts:152"
    ]
   },
   {
@@ -8276,7 +8277,7 @@
    "et": "Salvesta iga pakett. Tühja väärtusega jäävad vaid kokkuvõtted.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:150"
+    "Client/launcher-ui/src/adminSettings.ts:155"
    ]
   },
   {
@@ -8286,7 +8287,7 @@
    "et": "Kaasa mk2 ja powerplay. Määra variants eraldi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:153"
+    "Client/launcher-ui/src/adminSettings.ts:158"
    ]
   },
   {
@@ -8296,7 +8297,7 @@
    "et": "Paku Mk II suurtes laevatehase ja L-platvormidega jaamades.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:154"
+    "Client/launcher-ui/src/adminSettings.ts:159"
    ]
   },
   {
@@ -8306,7 +8307,7 @@
    "et": "Müü Powerplay mooduleid taseme ja vandeta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:155"
+    "Client/launcher-ui/src/adminSettings.ts:160"
    ]
   },
   {
@@ -8316,7 +8317,7 @@
    "et": "Lisa peidetud Enhanced Performance tõukurid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:156"
+    "Client/launcher-ui/src/adminSettings.ts:161"
    ]
   },
   {
@@ -8326,7 +8327,7 @@
    "et": "Evakueeri haavatud päästekapslites.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:159"
+    "Client/launcher-ui/src/adminSettings.ts:164"
    ]
   },
   {
@@ -8336,7 +8337,7 @@
    "et": "Evakueeri pagulased reisijatena.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:160"
+    "Client/launcher-ui/src/adminSettings.ts:165"
    ]
   },
   {
@@ -8346,7 +8347,7 @@
    "et": "Uute ülesannete tavatingimused.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:163"
+    "Client/launcher-ui/src/adminSettings.ts:168"
    ]
   },
   {
@@ -8356,7 +8357,7 @@
    "et": "Uutel töödel väiksemad kogused ja lähemad sihtmärgid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:164"
+    "Client/launcher-ui/src/adminSettings.ts:169"
    ]
   },
   {
@@ -8366,7 +8367,7 @@
    "et": "Lühenda tähtaegu 10 minutini, reisijatel 30 minutini.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:165"
+    "Client/launcher-ui/src/adminSettings.ts:170"
    ]
   },
   {
@@ -8376,7 +8377,7 @@
    "et": "Võimalusel vali sihid selles süsteemis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:166"
+    "Client/launcher-ui/src/adminSettings.ts:171"
    ]
   },
   {
@@ -8386,7 +8387,7 @@
    "et": "Vali uutes Massacre ülesannetes sihiks valitud tüüpi püüdurid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:167"
+    "Client/launcher-ui/src/adminSettings.ts:172"
    ]
   },
   {
@@ -8396,7 +8397,7 @@
    "et": "Lained ja abijõud sõltuvad raskusest. Lahingul on punktiarvestus ja lõpp.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:170"
+    "Client/launcher-ui/src/adminSettings.ts:175"
    ]
   },
   {
@@ -8406,7 +8407,7 @@
    "et": "Varasem tsoon lahingustsenaariumi ja punktidega.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:171"
+    "Client/launcher-ui/src/adminSettings.ts:176"
    ]
   },
   {
@@ -8416,7 +8417,7 @@
    "et": "Varasem tsoon ilma serveri lahingustsenaariumita.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:172"
+    "Client/launcher-ui/src/adminSettings.ts:177"
    ]
   },
   {
@@ -8426,7 +8427,7 @@
    "et": "Kasuta piloodi avastusi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:175"
+    "Client/launcher-ui/src/adminSettings.ts:180"
    ]
   },
   {
@@ -8436,7 +8437,7 @@
    "et": "Serverile teadaolevad taevakehad loetakse avastatuks.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:176"
+    "Client/launcher-ui/src/adminSettings.ts:181"
    ]
   },
   {
@@ -8446,7 +8447,7 @@
    "et": "Tavaline skannimine ilma lisaavastusteta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:179"
+    "Client/launcher-ui/src/adminSettings.ts:184"
    ]
   },
   {
@@ -8456,7 +8457,7 @@
    "et": "Suurema DSS-sondide raadiusega avab skannimine kinnitatud taevakehad. Signaalid jäävad peitu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:180"
+    "Client/launcher-ui/src/adminSettings.ts:185"
    ]
   },
   {
@@ -8466,7 +8467,7 @@
    "et": "Säilita algsed asukohad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:183"
+    "Client/launcher-ui/src/adminSettings.ts:188"
    ]
   },
   {
@@ -8476,7 +8477,7 @@
    "et": "Peida pinnaobjektid, säilita orbitaaljaamad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:184"
+    "Client/launcher-ui/src/adminSettings.ts:189"
    ]
   },
   {
@@ -8486,7 +8487,7 @@
    "et": "Pärast täielikku skannimist paiguta objektid sobivatele taevakehadele ja salvesta kõigile.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:185"
+    "Client/launcher-ui/src/adminSettings.ts:190"
    ]
   },
   {
@@ -8496,7 +8497,7 @@
    "et": "Jäta jaamad saabumistähe ümber.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:188"
+    "Client/launcher-ui/src/adminSettings.ts:193"
    ]
   },
   {
@@ -8506,7 +8507,7 @@
    "et": "Pärast skannimist kasuta planeetide orbiite. Sobiva planeedi puudumisel kasuta tähe orbiiti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:189"
+    "Client/launcher-ui/src/adminSettings.ts:194"
    ]
   },
   {
@@ -8516,7 +8517,7 @@
    "et": "Majakas kutsub koloniseerimise megalaeva.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:192"
+    "Client/launcher-ui/src/adminSettings.ts:197"
    ]
   },
   {
@@ -8526,7 +8527,7 @@
    "et": "Kasuta megalaeva asemel orbitaalset ehitusladu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:193"
+    "Client/launcher-ui/src/adminSettings.ts:198"
    ]
   },
   {
@@ -8536,7 +8537,7 @@
    "et": "Ära küsi kliendilt taevakehade hierarhiat.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:196"
+    "Client/launcher-ui/src/adminSettings.ts:201"
    ]
   },
   {
@@ -8546,7 +8547,7 @@
    "et": "Klient edastab serverile süsteemi struktuuri.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:197"
+    "Client/launcher-ui/src/adminSettings.ts:202"
    ]
   },
   {
@@ -8556,7 +8557,7 @@
    "et": "Uuenda pärast skannimist avastusi ka uuesti sisse logimata.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:198"
+    "Client/launcher-ui/src/adminSettings.ts:203"
    ]
   },
   {
@@ -8566,7 +8567,7 @@
    "et": "Ära käivita etapiviisilisi fraktsioonisõdu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:201"
+    "Client/launcher-ui/src/adminSettings.ts:206"
    ]
   },
   {
@@ -8576,7 +8577,7 @@
    "et": "Sõjad aktiivse taustsimulatsiooniga süsteemides.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:202"
+    "Client/launcher-ui/src/adminSettings.ts:207"
    ]
   },
   {
@@ -8586,7 +8587,7 @@
    "et": "Kaasa ka külastamata süsteemide sõjad.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:203"
+    "Client/launcher-ui/src/adminSettings.ts:208"
    ]
   },
   {
@@ -8596,7 +8597,7 @@
    "et": "Säilita algne ülesannete valik.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:210"
+    "Client/launcher-ui/src/adminSettings.ts:215"
    ]
   },
   {
@@ -8606,7 +8607,7 @@
    "et": "Piira korduvaid ülesandeid, sihtkohti, kaupu ja fraktsioone. Arvesta kohalike ülesannete osakaalu.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:211"
+    "Client/launcher-ui/src/adminSettings.ts:216"
    ]
   },
   {
@@ -8616,7 +8617,7 @@
    "et": "Peata tasemete tõus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:213"
+    "Client/launcher-ui/src/adminSettings.ts:218"
    ]
   },
   {
@@ -8626,7 +8627,7 @@
    "et": "Keela kogukonna eesmärgid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:214"
+    "Client/launcher-ui/src/adminSettings.ts:219"
    ]
   },
   {
@@ -8636,7 +8637,7 @@
    "et": "Keela galaktikapakettide hoidla.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:215"
+    "Client/launcher-ui/src/adminSettings.ts:220"
    ]
   },
   {
@@ -8646,7 +8647,7 @@
    "et": "Loo marsruudid andmepaketi järgi.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:217"
+    "Client/launcher-ui/src/adminSettings.ts:222"
    ]
   },
   {
@@ -8656,7 +8657,7 @@
    "et": "Keela NPC-kandjate marsruudid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:218"
+    "Client/launcher-ui/src/adminSettings.ts:223"
    ]
   },
   {
@@ -8666,7 +8667,7 @@
    "et": "Kasuta tavalisi NPC kauplemisreegleid.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:221"
+    "Client/launcher-ui/src/adminSettings.ts:226"
    ]
   },
   {
@@ -8676,7 +8677,7 @@
    "et": "Keela kandja kauplemine NPC-dega.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:222"
+    "Client/launcher-ui/src/adminSettings.ts:227"
    ]
   },
   {
@@ -8686,7 +8687,7 @@
    "et": "Protsent mediaanhinnast. Ost 1–99, müük 101–1 000.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:223"
+    "Client/launcher-ui/src/adminSettings.ts:228"
    ]
   },
   {
@@ -8696,7 +8697,7 @@
    "et": "Keskmiselt 0–20 külastajat osakonna kohta tunnis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:224"
+    "Client/launcher-ui/src/adminSettings.ts:229"
    ]
   },
   {
@@ -8706,7 +8707,7 @@
    "et": "Tavalise elanikkonnaga kuni 5000 teenuste ja 500 vautšerite külastajat päevas.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:225"
+    "Client/launcher-ui/src/adminSettings.ts:230"
    ]
   },
   {
@@ -8716,7 +8717,7 @@
    "et": "Lülita esmalt sisse „{0}“ või lülita mõlemad sätted korraga sisse.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:250"
+    "Client/launcher-ui/src/adminSettings.ts:255"
    ]
   },
   {
@@ -9303,6 +9304,26 @@
    "format": "none",
    "where": [
     "Client/launcher-ui/src/App.tsx:5919"
+   ]
+  },
+  {
+   "key": "Как у корабельных инженеров: действует настройка «Доступ к инженерам».",
+   "ru": "Как у корабельных инженеров: действует настройка «Доступ к инженерам».",
+   "en": "Follow the Engineer access setting for ship engineers.",
+   "et": "Nagu laevainseneridel: kehtib inseneride ligipääsu seade.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:138"
+   ]
+  },
+  {
+   "key": "Все 13 пеших инженеров открыты сразу. Сохранённый прогресс не меняется.",
+   "ru": "Все 13 пеших инженеров открыты сразу. Сохранённый прогресс не меняется.",
+   "en": "Unlock all 13 on-foot engineers at once. Saved progress stays unchanged.",
+   "et": "Kõik 13 jalgsi inseneri on kohe avatud. Salvestatud edenemine ei muutu.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:140"
    ]
   }
  ]

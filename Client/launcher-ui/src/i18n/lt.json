@@ -32,7 +32,7 @@
    "lt": "Naudoti EDO tarifus. Papildomi priedai įjungiami atskirai.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:206"
+    "Client/launcher-ui/src/adminSettings.ts:211"
    ]
   },
   {
@@ -42,7 +42,7 @@
    "lt": "Atlygį skaičiuoti pagal užfiksuotus pasiūlymus be EDO priedų už atstumą, terminą, riziką ar rangą. Priimtų misijų atlygis nesikeičia.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:207"
+    "Client/launcher-ui/src/adminSettings.ts:212"
    ]
   },
   {
@@ -315,7 +315,7 @@
    "format": "composite",
    "where": [
     "Client/launcher-ui/src/AdminHelp.tsx:97",
-    "Client/launcher-ui/src/adminSettings.ts:244"
+    "Client/launcher-ui/src/adminSettings.ts:249"
    ]
   },
   {
@@ -8156,7 +8156,8 @@
    "lt": "Įvykdykite kiekvieno inžinieriaus atradimo, kvietimo ir atrakinimo sąlygas.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:130"
+    "Client/launcher-ui/src/adminSettings.ts:130",
+    "Client/launcher-ui/src/adminSettings.ts:139"
    ]
   },
   {
@@ -8216,7 +8217,7 @@
    "lt": "Paaukokite 100 kreditų.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:138"
+    "Client/launcher-ui/src/adminSettings.ts:143"
    ]
   },
   {
@@ -8226,7 +8227,7 @@
    "lt": "Pristatykite vieną maisto kasetę.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:139"
+    "Client/launcher-ui/src/adminSettings.ts:144"
    ]
   },
   {
@@ -8236,7 +8237,7 @@
    "lt": "Be priedo. Už 100 nuopelnų gausite 100.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:143"
+    "Client/launcher-ui/src/adminSettings.ts:148"
    ]
   },
   {
@@ -8246,7 +8247,7 @@
    "lt": "Už 100 nuopelnų gausite {0}. Skaičius apvalinamas iki sveikojo, bent vienas nuopelnas.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:143"
+    "Client/launcher-ui/src/adminSettings.ts:148"
    ]
   },
   {
@@ -8256,7 +8257,7 @@
    "lt": "Galite atsiimti ir perduoti daiktus Powerplay atstovui.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:146"
+    "Client/launcher-ui/src/adminSettings.ts:151"
    ]
   },
   {
@@ -8266,7 +8267,7 @@
    "lt": "Atstovas tik registruoja užklausas. Krovinys ir pažanga nekinta.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:147"
+    "Client/launcher-ui/src/adminSettings.ts:152"
    ]
   },
   {
@@ -8276,7 +8277,7 @@
    "lt": "Registruoti kiekvieną paketą. Išvalius reikšmę lieka tik suvestinės.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:150"
+    "Client/launcher-ui/src/adminSettings.ts:155"
    ]
   },
   {
@@ -8286,7 +8287,7 @@
    "lt": "Įtraukti mk2 ir powerplay. Nurodykite variants atskirai.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:153"
+    "Client/launcher-ui/src/adminSettings.ts:158"
    ]
   },
   {
@@ -8296,7 +8297,7 @@
    "lt": "Siūlyti Mk II didelėse stotyse su laivų statykla ir L aikštelėmis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:154"
+    "Client/launcher-ui/src/adminSettings.ts:159"
    ]
   },
   {
@@ -8306,7 +8307,7 @@
    "lt": "Parduoti Powerplay modulius be rango ir priesaikos.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:155"
+    "Client/launcher-ui/src/adminSettings.ts:160"
    ]
   },
   {
@@ -8316,7 +8317,7 @@
    "lt": "Įtraukti paslėptus Enhanced Performance variklius.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:156"
+    "Client/launcher-ui/src/adminSettings.ts:161"
    ]
   },
   {
@@ -8326,7 +8327,7 @@
    "lt": "Evakuoti sužeistuosius gelbėjimo kapsulėmis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:159"
+    "Client/launcher-ui/src/adminSettings.ts:164"
    ]
   },
   {
@@ -8336,7 +8337,7 @@
    "lt": "Evakuoti pabėgėlius kaip keleivius.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:160"
+    "Client/launcher-ui/src/adminSettings.ts:165"
    ]
   },
   {
@@ -8346,7 +8347,7 @@
    "lt": "Įprastos naujų misijų sąlygos.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:163"
+    "Client/launcher-ui/src/adminSettings.ts:168"
    ]
   },
   {
@@ -8356,7 +8357,7 @@
    "lt": "Naujoms užduotims naudoti mažesnius kiekius ir artimesnius tikslus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:164"
+    "Client/launcher-ui/src/adminSettings.ts:169"
    ]
   },
   {
@@ -8366,7 +8367,7 @@
    "lt": "Trumpinti terminus iki 10 min., keleiviams iki 30 min.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:165"
+    "Client/launcher-ui/src/adminSettings.ts:170"
    ]
   },
   {
@@ -8376,7 +8377,7 @@
    "lt": "Kai įmanoma, rinktis tikslus šioje sistemoje.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:166"
+    "Client/launcher-ui/src/adminSettings.ts:171"
    ]
   },
   {
@@ -8386,7 +8387,7 @@
    "lt": "Naujoms Massacre misijoms rinktis pasirinkto tipo perėmėjus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:167"
+    "Client/launcher-ui/src/adminSettings.ts:172"
    ]
   },
   {
@@ -8396,7 +8397,7 @@
    "lt": "Bangos ir pastiprinimas priklauso nuo sunkumo. Mūšiai turi rezultatą ir pabaigą.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:170"
+    "Client/launcher-ui/src/adminSettings.ts:175"
    ]
   },
   {
@@ -8406,7 +8407,7 @@
    "lt": "Ankstesnė zona su kovos scenarijumi ir taškais.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:171"
+    "Client/launcher-ui/src/adminSettings.ts:176"
    ]
   },
   {
@@ -8416,7 +8417,7 @@
    "lt": "Ankstesnė zona be serverio scenarijaus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:172"
+    "Client/launcher-ui/src/adminSettings.ts:177"
    ]
   },
   {
@@ -8426,7 +8427,7 @@
    "lt": "Naudojami piloto atradimai.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:175"
+    "Client/launcher-ui/src/adminSettings.ts:180"
    ]
   },
   {
@@ -8436,7 +8437,7 @@
    "lt": "Serveriui žinomi kūnai laikomi atrastais.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:176"
+    "Client/launcher-ui/src/adminSettings.ts:181"
    ]
   },
   {
@@ -8446,7 +8447,7 @@
    "lt": "Įprastas skenavimas be papildomų atradimų.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:179"
+    "Client/launcher-ui/src/adminSettings.ts:184"
    ]
   },
   {
@@ -8456,7 +8457,7 @@
    "lt": "Su išplėstu DSS zondų spinduliu skenavimas atveria patvirtintus kūnus. Signalai lieka paslėpti.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:180"
+    "Client/launcher-ui/src/adminSettings.ts:185"
    ]
   },
   {
@@ -8466,7 +8467,7 @@
    "lt": "Palikti pradines objektų vietas.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:183"
+    "Client/launcher-ui/src/adminSettings.ts:188"
    ]
   },
   {
@@ -8476,7 +8477,7 @@
    "lt": "Slėpti paviršiaus objektus, palikti orbitines stotis.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:184"
+    "Client/launcher-ui/src/adminSettings.ts:189"
    ]
   },
   {
@@ -8486,7 +8487,7 @@
    "lt": "Po viso skenavimo perkelti objektus į tinkamus kūnus ir išsaugoti visiems.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:185"
+    "Client/launcher-ui/src/adminSettings.ts:190"
    ]
   },
   {
@@ -8496,7 +8497,7 @@
    "lt": "Palikti stotis prie atvykimo žvaigždės.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:188"
+    "Client/launcher-ui/src/adminSettings.ts:193"
    ]
   },
   {
@@ -8506,7 +8507,7 @@
    "lt": "Po viso skenavimo rinktis planetų orbitas. Nesant tinkamos planetos palikti žvaigždės orbitą.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:189"
+    "Client/launcher-ui/src/adminSettings.ts:194"
    ]
   },
   {
@@ -8516,7 +8517,7 @@
    "lt": "Švyturys iškviečia kolonizavimo megalaivį.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:192"
+    "Client/launcher-ui/src/adminSettings.ts:197"
    ]
   },
   {
@@ -8526,7 +8527,7 @@
    "lt": "Vietoj megalaivio naudoti orbitinį statybų sandėlį.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:193"
+    "Client/launcher-ui/src/adminSettings.ts:198"
    ]
   },
   {
@@ -8536,7 +8537,7 @@
    "lt": "Neprašyti iš kliento kūnų medžio.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:196"
+    "Client/launcher-ui/src/adminSettings.ts:201"
    ]
   },
   {
@@ -8546,7 +8547,7 @@
    "lt": "Klientas siunčia sistemos struktūrą serveriui.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:197"
+    "Client/launcher-ui/src/adminSettings.ts:202"
    ]
   },
   {
@@ -8556,7 +8557,7 @@
    "lt": "Po skenavimo atnaujinti atradimus neprisijungiant iš naujo.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:198"
+    "Client/launcher-ui/src/adminSettings.ts:203"
    ]
   },
   {
@@ -8566,7 +8567,7 @@
    "lt": "Nevykdyti frakcijų karų etapais.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:201"
+    "Client/launcher-ui/src/adminSettings.ts:206"
    ]
   },
   {
@@ -8576,7 +8577,7 @@
    "lt": "Karai sistemose su aktyvia fonine simuliacija.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:202"
+    "Client/launcher-ui/src/adminSettings.ts:207"
    ]
   },
   {
@@ -8586,7 +8587,7 @@
    "lt": "Įtraukti ir karus nelankomose sistemose.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:203"
+    "Client/launcher-ui/src/adminSettings.ts:208"
    ]
   },
   {
@@ -8596,7 +8597,7 @@
    "lt": "Palikti pradinį misijų pasirinkimą.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:210"
+    "Client/launcher-ui/src/adminSettings.ts:215"
    ]
   },
   {
@@ -8606,7 +8607,7 @@
    "lt": "Riboti pasikartojančias misijas, tikslus, krovinius ir frakcijas. Taikyti vietinių misijų dalį.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:211"
+    "Client/launcher-ui/src/adminSettings.ts:216"
    ]
   },
   {
@@ -8616,7 +8617,7 @@
    "lt": "Išjungti rangų augimą.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:213"
+    "Client/launcher-ui/src/adminSettings.ts:218"
    ]
   },
   {
@@ -8626,7 +8627,7 @@
    "lt": "Išjungti bendruomenės tikslus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:214"
+    "Client/launcher-ui/src/adminSettings.ts:219"
    ]
   },
   {
@@ -8636,7 +8637,7 @@
    "lt": "Išjungti galaktikos paketų saugyklą.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:215"
+    "Client/launcher-ui/src/adminSettings.ts:220"
    ]
   },
   {
@@ -8646,7 +8647,7 @@
    "lt": "Kurti maršrutus pagal paketą.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:217"
+    "Client/launcher-ui/src/adminSettings.ts:222"
    ]
   },
   {
@@ -8656,7 +8657,7 @@
    "lt": "Išjungti NPC nešėjų maršrutus.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:218"
+    "Client/launcher-ui/src/adminSettings.ts:223"
    ]
   },
   {
@@ -8666,7 +8667,7 @@
    "lt": "Įprastos NPC prekybos taisyklės.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:221"
+    "Client/launcher-ui/src/adminSettings.ts:226"
    ]
   },
   {
@@ -8676,7 +8677,7 @@
    "lt": "Išjungti nešėjo prekybą su NPC.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:222"
+    "Client/launcher-ui/src/adminSettings.ts:227"
    ]
   },
   {
@@ -8686,7 +8687,7 @@
    "lt": "Medianinės kainos dalis procentais. Pirkti už 1–99, parduoti už 101–1 000.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:223"
+    "Client/launcher-ui/src/adminSettings.ts:228"
    ]
   },
   {
@@ -8696,7 +8697,7 @@
    "lt": "Vidutiniškai 0–20 lankytojų per valandą skyriuje.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:224"
+    "Client/launcher-ui/src/adminSettings.ts:229"
    ]
   },
   {
@@ -8706,7 +8707,7 @@
    "lt": "Esant įprastam gyventojų skaičiui iki 5 000 paslaugų ir 500 kuponų lankytojų per dieną.",
    "format": "none",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:225"
+    "Client/launcher-ui/src/adminSettings.ts:230"
    ]
   },
   {
@@ -8716,7 +8717,7 @@
    "lt": "Pirma įjunkite „{0}“ arba įjunkite abi nuostatas kartu.",
    "format": "composite",
    "where": [
-    "Client/launcher-ui/src/adminSettings.ts:250"
+    "Client/launcher-ui/src/adminSettings.ts:255"
    ]
   },
   {
@@ -9303,6 +9304,26 @@
    "format": "none",
    "where": [
     "Client/launcher-ui/src/App.tsx:5919"
+   ]
+  },
+  {
+   "key": "Как у корабельных инженеров: действует настройка «Доступ к инженерам».",
+   "ru": "Как у корабельных инженеров: действует настройка «Доступ к инженерам».",
+   "en": "Follow the Engineer access setting for ship engineers.",
+   "lt": "Kaip laivų inžinierių: galioja prieigos prie inžinierių nustatymas.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:138"
+   ]
+  },
+  {
+   "key": "Все 13 пеших инженеров открыты сразу. Сохранённый прогресс не меняется.",
+   "ru": "Все 13 пеших инженеров открыты сразу. Сохранённый прогресс не меняется.",
+   "en": "Unlock all 13 on-foot engineers at once. Saved progress stays unchanged.",
+   "lt": "Visi 13 pėsčiųjų inžinierių atrakinti iš karto. Išsaugota pažanga nesikeičia.",
+   "format": "none",
+   "where": [
+    "Client/launcher-ui/src/adminSettings.ts:140"
    ]
   }
  ]

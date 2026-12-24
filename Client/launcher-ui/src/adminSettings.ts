@@ -134,6 +134,11 @@ export function settingOptions(s: AdminSetting, tr: Translate): Explanation[] {
       add("simplified", tr("Инженеры доступны с 1-го ранга. Улучшения повышают ранг."));
       add("open", tr("Все инженеры сразу доступны с выбранного ранга."));
       break;
+    case "EDO_ONFOOT_ENGINEER_ACCESS":
+      add("same", tr("Как у корабельных инженеров: действует настройка «Доступ к инженерам»."));
+      add("faithful", tr("У каждого инженера свои условия знакомства, приглашения и открытия."));
+      add("open", tr("Все 13 пеших инженеров открыты сразу. Сохранённый прогресс не меняется."));
+      break;
     case "EDO_ENGINEER_EASY_QUEST":
       add("credits", tr("Внести 100 кредитов."));
       add("commodity", tr("Передать один пищевой картридж."));
