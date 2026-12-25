@@ -102,6 +102,10 @@ public static class ConnectionString
         catch (ArgumentException) { return null; }
     }
 
+    /// <summary>True for a pinned profile whose server address is this PC itself: 127.0.0.0/8 or localhost.</summary>
+    public static bool IsThisPc(RemoteSoloProfile remote)
+        => TryFromProfile(remote) is { Host: var host } && (host == "localhost" || System.Net.IPAddress.TryParse(host, out var address) && System.Net.IPAddress.IsLoopback(address));
+
     /// <summary>The first saved remote profile of the same server (same host, or same pin) whose address or pin differs (spec 3.1, 5.9).</summary>
     public static ConnectionChange? KnownChange(ConnectionInfo info, IEnumerable<LaunchProfile> profiles)
     {

@@ -114,7 +114,8 @@ public sealed class LauncherSession
         {
             if (root.GetProperty("schema").GetInt32()!=2 || root.GetProperty("bridge").GetInt32()!=3
                 || root.GetProperty("credentialLine").GetInt32()!=1 || !root.GetProperty("gracefulStdin").GetBoolean())
-                throw new InvalidDataException(UiText.Tr("Обновите клиентскую сборку для удалённого соло.", "Update the client build for remote solo."));
+                throw new InvalidDataException(UiText.Tr("Файлы клиента в папке этого профиля устарели. Обновите лаунчер или выберите папку «client» внутри его папки.",
+                    "The client files in this profile's folder are out of date. Update the launcher, or choose the “client” folder inside the launcher folder."));
             var terminal = root.TryGetProperty("terminal", out var feature) && feature.ValueKind == JsonValueKind.Number ? Math.Max(0, feature.GetInt32()) : 0;
             await using var connection = remote.Connect();
             await connection.PreflightRemoteSoloAsync(cancellation);

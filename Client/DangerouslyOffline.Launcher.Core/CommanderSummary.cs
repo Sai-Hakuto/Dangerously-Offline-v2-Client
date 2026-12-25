@@ -24,6 +24,8 @@ public sealed record CommanderSummary
     [JsonIgnore] public string? AccountId { get; init; }
     /// <summary>The server said this account may use the admin tab. Not kept in the launcher state: a role is never trusted from a cache.</summary>
     [JsonIgnore] public bool Administrator { get; init; }
+    /// <summary>The server lets this pilot edit the own save (docs/v2/TEST-PILOT-EDITOR.md: the server runs on this PC). Not kept in the launcher state either.</summary>
+    [JsonIgnore] public bool PilotEditor { get; init; }
 
     private const int MaximumText = 128;
 
@@ -49,7 +51,8 @@ public sealed record CommanderSummary
             location = new(Text(l, "system"), Text(l, "station"), l.TryGetProperty("docked", out var d) && d.ValueKind == JsonValueKind.True);
         long? credits = root.TryGetProperty("credits", out var c) && c.ValueKind == JsonValueKind.Number && c.TryGetInt64(out var value) ? value : null;
         return new() { Commander = commander, Credits = credits, Ship = ship, Location = location, At = at, AccountId = account?.ToLowerInvariant(),
-            Administrator = root.TryGetProperty("administrator", out var administrator) && administrator.ValueKind == JsonValueKind.True };
+            Administrator = root.TryGetProperty("administrator", out var administrator) && administrator.ValueKind == JsonValueKind.True,
+            PilotEditor = root.TryGetProperty("pilotEditor", out var editor) && editor.ValueKind == JsonValueKind.True };
     }
 
     private static string? Text(JsonElement parent, string name)

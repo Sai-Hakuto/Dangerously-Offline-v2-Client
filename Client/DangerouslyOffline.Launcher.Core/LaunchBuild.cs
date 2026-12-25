@@ -12,9 +12,20 @@ public sealed record LaunchBuild(int Schema, string Revision, string GameSha256,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Mode = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] LaunchArtifact? Launcher = null)
 {
+    public const string FileName = "launch-build.json";
+
+    /// <summary>For a player whose profile names a folder without the client: what to pick, and that the file must not be searched for on the internet.</summary>
+    public static string NoClientText => UiText.Tr(
+        "В этой папке нет файлов игрового клиента. Выберите папку «client» внутри папки лаунчера. Она уже есть на этом компьютере, скачивать ничего не нужно.",
+        "This folder does not hold the game client files. Choose the “client” folder inside the launcher folder. It is already on this PC, nothing has to be downloaded.");
+
+    /// <summary>The folder is an absolute path and holds a client build (its manifest exists; the content is checked at the start).</summary>
+    public static bool HoldsClient(string? directory)
+        => !string.IsNullOrWhiteSpace(directory) && Path.IsPathFullyQualified(directory) && !directory.StartsWith("\\\\", StringComparison.Ordinal) && File.Exists(Path.Combine(directory, FileName));
+
     public static LaunchBuild Read(string directory)
     {
-        var path = Path.Combine(directory, "launch-build.json");
+        var path = Path.Combine(directory, FileName);
         var length=new FileInfo(path).Length;
         if (length > 512 * 1024) throw new InvalidDataException("Build manifest exceeds its size limit.");
         var result = JsonSerializer.Deserialize<LaunchBuild>(File.ReadAllBytes(path), new JsonSerializerOptions(JsonSerializerDefaults.Web)
@@ -195,10 +206,12 @@ public sealed class LaunchVerifier
         Enter("paths");
         try
         {
+            if(remote && (string.IsNullOrWhiteSpace(p.BuildDirectory) || Path.IsPathFullyQualified(p.BuildDirectory) && !p.BuildDirectory.StartsWith("\\\\", StringComparison.Ordinal)) && !LaunchBuild.HoldsClient(p.BuildDirectory))
+                throw new FileNotFoundException(LaunchBuild.NoClientText + " (" + p.BuildDirectory + ")");
             CheckPath(p.BuildDirectory,true);
             build=LaunchBuild.Read(p.BuildDirectory);
             if(!remote && build.Mode=="remote-solo")
-                throw new InvalidDataException(UiText.Tr("Эта сборка предназначена для соло на сервере. Выберите удалённый профиль.", "This build is for solo on a server. Choose a remote profile."));
+                throw new InvalidDataException(UiText.Tr("Эта сборка работает только с сервером. Выберите профиль с сервером.", "This build works only with a server. Choose a profile with a server."));
         }
         catch(Exception e) when(e is IOException or InvalidDataException or ArgumentException or JsonException or UnauthorizedAccessException)
         { errors.Add(e.Message);return Result(); }

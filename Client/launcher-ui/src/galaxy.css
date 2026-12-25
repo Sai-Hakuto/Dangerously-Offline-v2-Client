@@ -1,6 +1,6 @@
 /* Galaxy map: launcher concept A tokens (tokens.css) with an orange holographic HUD on the map. Every token has a fallback so the
    standalone export (testing_tools/director-v2/render_galaxy.mjs bundles only this file) looks the same without tokens.css. */
-.gd-tabs{display:flex;align-items:center;gap:10px}.gd-tabs .gd-open{font-size:13px;color:#80d7fa;padding:5px 14px;height:28px}
+.gd-tabs{display:flex;align-items:center;gap:10px}.gd-tabs .gd-open{font-size:13px;padding:5px 14px;height:28px}.gd-tabs .gd-open:not(:disabled){color:#80d7fa}
 .gd,.gd *{box-sizing:border-box}
 .gd{
  --gd-hud:var(--hud,#ff7a1a);--gd-hud-b:var(--hud-bright,#ffb36b);--gd-hud-soft:var(--hud-soft,rgba(255,122,26,.14));

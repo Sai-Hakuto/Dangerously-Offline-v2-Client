@@ -172,6 +172,7 @@ public sealed class LaunchFlow(ILaunchBackend backend)
         var detail = failed?.Detail ?? string.Join("; ", check.Errors);
         // The save gate's own text already says what to do (install the official game and create a character, or point to the folder).
         if (failed?.Id == LaunchCheckItem.PilotSave && !string.IsNullOrWhiteSpace(detail)) return detail;
+        if (detail.StartsWith(LaunchBuild.NoClientText, StringComparison.Ordinal)) return detail;   // says what to pick, no prefix needed
         if (UiText.IsRussian) detail = Russian(detail);
         var prefix = failed?.Id switch
         {

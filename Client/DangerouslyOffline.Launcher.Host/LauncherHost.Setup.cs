@@ -47,8 +47,8 @@ public sealed record SetupServerView(string Mode, string Host, int Port, string 
     string? Registration, ConnectionChange? Change, bool ChangeConfirmed, string? AdminEmail, string? Profile, string? KnownProfile);
 public sealed record SetupCheckView(string Id, string Title, string Status, string Detail);
 /// <summary>The setup checklist (GET /api/setup). <see cref="AutoOpen"/>: the window opens it by itself (first start or setup in progress).
-/// <see cref="RegisterNext"/>: «Done» opens the registration on the chosen server; only on a fresh setup (a server chosen and no saved
-/// profile at all), never when the player already has profiles (an EDO Setup upgrade carries them over).</summary>
+/// <see cref="RegisterNext"/>: «Done» opens the registration on the chosen server; only with a server chosen and no server
+/// profile saved yet, never when the player already has one (an EDO Setup upgrade carries them over).</summary>
 public sealed record SetupView(int Step, bool Completed, bool AutoOpen, IReadOnlyList<SetupStepView> Steps, SetupGameView Game, SetupSaveView? Save,
     SetupServerView? Server, IReadOnlyList<SetupCheckView> Checks, bool Verified, bool ShortcutAvailable, string? ShortcutPath, string? Note,
     bool RegisterNext);
@@ -135,19 +135,42 @@ public sealed partial class LauncherHost
     private string DefaultBuildDirectory()
     {
         foreach (var directory in new[] { package.ClientDirectory, options.PackageDirectory })
-            if (!string.IsNullOrEmpty(directory) && File.Exists(Path.Combine(directory, "launch-build.json"))) return directory;
+            if (!string.IsNullOrEmpty(directory) && File.Exists(Path.Combine(directory, LaunchBuild.FileName))) return directory;
         return "";
     }
 
-    /// <summary>The template of a new remote profile: the template's build folder and game file when it has them, else the package build
-    /// folder and the setup checklist's verified game file (step 1).</summary>
+    /// <summary>The build folder of a new profile: this launcher's own client, else (a development launcher without one) the folder of
+    /// <paramref name="preferred"/> or of the first profile that has one. The old type without a server ran another kind of build: never its folder.</summary>
+    private string NewBuildDirectory(LaunchProfile? preferred)
+    {
+        if (DefaultBuildDirectory() is { Length: > 0 } own) return own;
+        return new[] { preferred }.Concat(repository.Profiles)
+            .FirstOrDefault(p => p?.RemoteSolo is not null && !string.IsNullOrWhiteSpace(p.BuildDirectory))?.BuildDirectory ?? "";
+    }
+
+    /// <summary>What the dialog «New profile» fills in by itself: the build folder (<see cref="NewBuildDirectory"/>) and the game file of the
+    /// selected or first server profile, else the setup checklist's verified one, else any profile's; "" = the player has to choose.</summary>
+    public async Task<(string BuildDirectory, string GameExecutable)> ProfileDefaultsAsync(CancellationToken cancellation)
+    {
+        var known = repository.Profiles;
+        var chosen = known.FirstOrDefault(p => p.RemoteSolo is not null && repository.State.Selected is { } selected && ProfileMerge.SameName(p.Name, selected));
+        static string? GameOf(LaunchProfile? profile) => string.IsNullOrWhiteSpace(profile?.GameExecutable) ? null : profile.GameExecutable;
+        var game = GameOf(chosen) ?? known.Where(p => p.RemoteSolo is not null).Select(GameOf).FirstOrDefault(file => file is not null)
+            ?? (await SetupDefaultsAsync(cancellation)).GameExecutable ?? known.Select(GameOf).FirstOrDefault(file => file is not null);
+        return (NewBuildDirectory(chosen), game ?? "");
+    }
+
+    /// <summary>The template of a new profile: the build folder of <see cref="NewBuildDirectory"/>, and the template's game file, else the setup
+    /// checklist's verified one (step 1).</summary>
     private LaunchProfile TemplateFor(LaunchProfile? template, string? gameExecutable)
     {
         var baseline = template ?? new LaunchProfile { GameLanguage = "en" };
         return baseline with
         {
-            BuildDirectory = string.IsNullOrWhiteSpace(baseline.BuildDirectory) ? DefaultBuildDirectory() : baseline.BuildDirectory,
-            GameExecutable = string.IsNullOrWhiteSpace(baseline.GameExecutable) ? gameExecutable ?? "" : baseline.GameExecutable
+            BuildDirectory = NewBuildDirectory(baseline),
+            // The old type's game file was typed by hand and never checked: the checklist's verified one goes first.
+            GameExecutable = string.IsNullOrWhiteSpace(baseline.GameExecutable) || baseline.RemoteSolo is null && !string.IsNullOrWhiteSpace(gameExecutable)
+                ? gameExecutable ?? "" : baseline.GameExecutable
         };
     }
 
@@ -244,7 +267,7 @@ public sealed partial class LauncherHost
         var autoOpen = !state.Completed && !state.Dismissed && (repository.Profiles.Count == 0 || Store.Exists);
         return new(current, state.Completed, autoOpen, steps, game, save, server, lastChecks?.ToArray() ?? PendingChecks(install), verified,
             options.Shortcuts is not null && File.Exists(LauncherPath()), state.ShortcutPath is { } made && File.Exists(made) ? made : null, setupNote,
-            server is not null && server.KnownProfile is null && repository.Profiles.Count == 0);
+            server is not null && server.KnownProfile is null && repository.Profiles.All(p => p.RemoteSolo is null));   // a profile of the old type is no pilot
     }
 
     private static string StepFirst(int step) => UiText.Tr("Сначала завершите шаг {0}.", "Finish step {0} first.", step);

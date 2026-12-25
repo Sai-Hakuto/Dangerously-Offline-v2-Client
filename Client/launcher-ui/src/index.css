@@ -291,6 +291,17 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .client-details summary { display: flex; justify-content: space-between; align-items: center; padding: 9px 0 2px; gap: 8px; border-top: 1px solid var(--hair); color: var(--secondary); font-size: var(--fs-small); }
 .client-details summary:hover, .save-details:hover { color: var(--text); }
 .client-details[open] summary svg, .save-details[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+/* The profile dialog's folded file paths. */
+.files-details { border-top: 1px solid var(--hair); }
+.files-details summary { display: flex; align-items: center; gap: 8px; padding: 12px 0 2px; cursor: pointer; list-style: none; font-size: 13px; color: var(--text); }
+.files-details summary::-webkit-details-marker { display: none; }
+.files-details summary .note { margin-left: auto; font-size: var(--fs-small); color: var(--secondary); }
+.files-details[open] summary svg { transform: rotate(180deg); }
+.files-details .field { margin-top: 12px; }
+.content.old-content { grid-template-columns: minmax(0, 720px); }
+.c-old-profile p { margin: 0 0 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.old-acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: 16px; }
+.old-acts .btn { max-width: 100%; }
 .c-pilotsave .sec-title { margin-bottom: 0; flex-wrap: wrap; }
 .c-pilotsave .sec-title h2 { letter-spacing: .08em; font-size: 10.5px; }
 .c-pilotsave .save-review { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -906,8 +917,14 @@ input[type="color"] { width: 34px; height: 26px; padding: 2px; border: 0; border
 .setup-change .mono { font-size: 12px; overflow-wrap: anywhere; }
 /* #endregion */
 
-/* Local test pilot. Keep the save controls in view even at the minimum window height. */
-.test-pilot-open { width: 100%; }
+/* Pilot editor. Keep the save controls in view even at the minimum window height. */
+.c-pilotsave .test-pilot-open { width: 100%; }
+.tp-body > * { flex-shrink: 0; }
+.tp-body > .tp-scroll, .tp-body > .tp-charts { flex-shrink: 1; }
+.tp-held ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: var(--fs-small); color: var(--secondary); line-height: 1.5; }
+.tp-held b { color: var(--text); font-weight: 600; margin-right: 8px; }
+.tp-item label .hint { display: block; }
+.tp-body .hint.warn { color: var(--warning); }
 .scrim:has(.tp-sheet) ~ .toasts { z-index: 49; }
 .tp-sheet { width: min(730px, 94vw); outline: none; }
 .tp-sheet .sheet-head { align-items: center; padding-bottom: 18px; }

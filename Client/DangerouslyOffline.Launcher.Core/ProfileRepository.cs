@@ -427,10 +427,10 @@ public sealed class ProfileRepository
     /// <summary>
     /// An upgrade in place (owner 2026-12-06: an update keeps all progress): EDO Setup carries the profiles folder from the previous
     /// launcher package into the new one, so its profiles still name the previous package's client folder
-    /// (<c>&lt;Launcher&gt;\edo-launcher-&lt;old&gt;\client</c>), which Setup then moves to its backup. Every profile whose build folder is the
+    /// (<c>&lt;Launcher&gt;\edo-launcher-&lt;old&gt;\client</c>), which Setup then moves to its backup. Every server profile whose build folder is the
     /// client folder of a sibling <c>edo-launcher-*</c> package (same parent folder as this package) is repointed to
-    /// <paramref name="packageClient"/>, this package's own client folder. Only the build folder changes; any other build folder (an
-    /// offline build of its own, a folder elsewhere) is left alone. Nothing is written while profiles.json could not be read.
+    /// <paramref name="packageClient"/>, this package's own client folder. Only the build folder changes; any other build folder (a
+    /// folder elsewhere) and a profile of the old type without a server are left alone. Nothing is written while profiles.json could not be read.
     /// Returns the names changed.
     /// </summary>
     public IReadOnlyList<string> AdoptPackageClient(string packageClient)
@@ -446,6 +446,7 @@ public sealed class ProfileRepository
             for (var i = 0; i < list.Count; i++)
             {
                 var p = list[i];
+                if (p.RemoteSolo is null) continue;
                 if (FullOrNull(p.BuildDirectory) is not { } build || string.Equals(build, own, StringComparison.OrdinalIgnoreCase)) continue;
                 if (!string.Equals(Path.GetFileName(build), "client", StringComparison.OrdinalIgnoreCase)) continue;
                 var package = Path.GetDirectoryName(build);
@@ -509,6 +510,9 @@ public sealed class ProfileRepository
         }
     }
 
+    /// <summary>The profile to fall back to: the first with a server, else the first of the old type (which can no longer be started).</summary>
+    public static LaunchProfile? FirstUsable(IReadOnlyList<LaunchProfile> list) => list.FirstOrDefault(p => p.RemoteSolo is not null) ?? list.FirstOrDefault();
+
     public void Delete(string name) => Delete(name, out _);
 
     /// <summary>Deletes a profile; <paramref name="orphanedKeys"/> as in <see cref="Update(string, LaunchProfile, out IReadOnlyList{string})"/>.</summary>
@@ -519,7 +523,7 @@ public sealed class ProfileRepository
             var index = IndexOf(name); var removed = profiles[index];
             var list = profiles.ToList(); list.RemoveAt(index);
             Tombstone(removed, null);
-            if (State.Selected is { } selected && ProfileMerge.SameName(selected, name)) State.Selected = list.FirstOrDefault()?.Name;
+            if (State.Selected is { } selected && ProfileMerge.SameName(selected, name)) State.Selected = FirstUsable(list)?.Name;
             Commit(list, removed);
             if (State.Terminals.Remove(removed.Name) | State.PilotSaveFolders.Remove(removed.Name)) SaveState();
             orphanedKeys = Orphaned(removed);
@@ -529,6 +533,7 @@ public sealed class ProfileRepository
     /// <summary>Server keys of <paramref name="gone"/> that no remaining profile uses (current and legacy forms).</summary>
     private IReadOnlyList<string> Orphaned(LaunchProfile gone)
     {
+        if (GeneratedPilot.Is(gone.RemoteSolo?.Email)) return [];   // its password exists nowhere else
         var used = profiles.SelectMany(p => new[] { ServerKey.For(p), ServerKey.Legacy(p) }).OfType<string>().ToHashSet(StringComparer.Ordinal);
         return new[] { ServerKey.For(gone), ServerKey.Legacy(gone) }.OfType<string>().Distinct().Where(key => !used.Contains(key)).ToArray();
     }

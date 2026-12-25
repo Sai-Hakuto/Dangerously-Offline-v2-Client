@@ -14,7 +14,7 @@ public sealed partial class LauncherHost
         var profile = LaunchProfileFor(name);
         RequireVaultKey(profile, serverKey);
         if (profile.RemoteSolo is not { } remote || ConnectionString.TryFromProfile(remote) is null)
-            return Refused(403, UiText.Tr("Выберите профиль одиночного сервера.", "Select a solo server profile."));
+            return Refused(403, UiText.Tr("Проверьте адрес и отпечаток сервера в профиле.", "Check the server address and fingerprint in the profile."));
         if (string.IsNullOrEmpty(password))
             return Refused(401, UiText.Tr("Введите пароль пилота.", "Enter the pilot password."));
         if (request["action"] is not JsonValue field || !field.TryGetValue<string>(out var action) ||
@@ -39,8 +39,8 @@ public sealed partial class LauncherHost
             return Refused(error.Status, error.Status switch
             {
                 401 => UiText.Tr("Проверьте почту и пароль пилота.", "Check the pilot credentials."),
-                403 => UiText.Tr("Нужен локальный одиночный сервер или права администратора на удалённом одиночном сервере.",
-                                 "Use a local solo server or sign in as administrator on a remote solo server."),
+                403 => UiText.Tr("Нужен сервер на этом компьютере или права администратора на удалённом сервере.",
+                                 "Use a server on this PC or sign in as administrator on a remote server."),
                 404 => UiText.Tr("Обновите сервер для работы с директором.", "Update the server to enable the director."),
                 429 => UiText.Tr("Слишком много запросов. Повторите через минуту.", "Too many requests. Try again in a minute."),
                 400 or 409 when !error.Message.Contains(password, StringComparison.Ordinal) => error.Message,

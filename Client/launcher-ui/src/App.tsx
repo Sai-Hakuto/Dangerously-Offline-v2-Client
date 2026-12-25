@@ -3,7 +3,7 @@
 // All backend access goes through the Backend interface: TauriBackend (sidecar HTTP + SSE, Rust invoke) or
 // DemoBackend (fake data for the browser and screenshots). Passwords live only in the password field state.
 
-import { Fragment, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { GalaxyDirector, type DirectorReply, type DirectorRequest } from "./GalaxyDirector";
 import { Dropdown } from "./Dropdown";
 import { useAdminHelp } from "./AdminHelp";
@@ -20,8 +20,8 @@ import {
   type CrashReportPreview, type CrashReportResult, type CrashRunView,
 } from "./crashReport";
 import {
-  balances, draftOf, fillGroup, groupCapacity, pilotChanges, validCount,
-  type Balance, type MaterialGroup, type PilotDraft, type PilotReply, type PilotRequest, type PilotSnapshot, type PilotSystem,
+  balances, blockOf, draftOf, fillable, fillGroup, groupCapacity, heldShips, materialBlock, pilotChanges, pilotIssue, shipChoices, validAmount,
+  type Balance, type MaterialGroup, type PilotBlock, type PilotDraft, type PilotIssue, type PilotReply, type PilotRequest, type PilotSnapshot, type PilotSystem,
 } from "./testPilot";
 import {
   ALARM_CLOSED, ALARM_UNKNOWN, alarmAfterStatus, alarmDialogReducer, alarmNeedsSecondRead, alarmOutcomeUnknown, alarmPlanFacts,
@@ -39,11 +39,13 @@ export type Lang = "" | "ru" | "en" | "de" | "fr" | "es" | "pt-BR";
 
 export interface RemoteSolo { address: string; certificateSha256: string; email: string }
 
-/** Sidecar ServerPlacement: the server in owner words. 48081 = live, 48091 = test (docs/TEST-INSTANCE.md). */
+/** Sidecar ServerPlacement: the server in owner words. 48081 = live, 48091 = test (docs/TEST-INSTANCE.md). `offline` = the old profile type
+ *  without a server (shown, no longer started). `local`: the server runs on this PC; the sidecar decides (ServerPlacement.IsLocal). */
 export type ServerRole = "live" | "test" | "other" | "offline";
-export interface ServerPlacement { role: ServerRole; label: string; host: string; port: number | null; short: string }
+export interface ServerPlacement { role: ServerRole; label: string; host: string; port: number | null; short: string; local?: boolean }
 /** Sidecar ClientPlacement: the game copy and the EDO client build a profile runs. `foreignBuild`: another package's client folder. */
 export interface ClientPlacement { gameExecutable: string; gameRoot: string; buildDirectory: string; buildPackage: string | null; buildRevision: string | null; foreignBuild: boolean }
+export interface ProfileDefaults { buildDirectory: string; gameExecutable: string }
 /** The running launcher package (launcher-package.json next to the exe, else its folder name). */
 export interface LauncherInfo { label: string; revision: string | null; directory: string }
 
@@ -76,7 +78,7 @@ export interface ProfileView {
 
 /** The personal terminal's settings (sidecar TerminalSettings, camelCase). */
 export interface TerminalSettings { enabled: boolean; palette: number; customAccent: string; fullscreen: boolean; minimised: boolean; opacity: number; scale: number; scanlines: boolean; summonsMark: boolean; shortSums: boolean; hotkey: string }
-/** `unavailable`: why this profile cannot run the terminal (offline profile, missing or changed add-on folder); null when it can. */
+/** `unavailable`: why this profile cannot run the terminal (no server, missing or changed add-on folder); null when it can. */
 export interface TerminalView { settings: TerminalSettings; unavailable: string | null; gameAccent: string }
 /** `palette`: 0..5 presets (TerminalSettings.PresetCount), 16 «Как в игре» (a new profile's default), 17 the custom colour. */
 export const PALETTE_GAME = 16, PALETTE_CUSTOM = 17;
@@ -105,6 +107,8 @@ export interface Summary {
   stale: boolean;
   /** The server said this account is an administrator: the «Сервер» tab shows only then. */
   administrator?: boolean;
+  /** The server runs on this PC and lets this pilot edit the own save: the pilot editor is offered. An older server never says so. */
+  pilotEditor?: boolean;
 }
 
 // The server admin tab (docs/SERVER-ADMIN-TAB.md). Mirrors ServerSettingsAdmin.View; values are always text, null = not set.
@@ -218,11 +222,14 @@ export interface SetupCheck { id: string; title: string; status: SetupStepStatus
 export interface SetupView {
   step: number; completed: boolean; autoOpen: boolean; steps: SetupStep[]; game: SetupGame; save: SetupSave | null; server: SetupServer | null;
   checks: SetupCheck[]; verified: boolean; shortcutAvailable: boolean; shortcutPath: string | null; note: string | null;
-  /** «Done» opens the registration: only on a fresh setup (a server chosen, no saved profile at all). The sidecar decides. */
+  /** «Done» opens the registration: only with a server chosen and no server profile saved yet. The sidecar decides. */
   registerNext: boolean;
 }
 export interface ConnectParse { host: string; port: number; address: string; pin: string; name: string | null; change: ConnectionChange | null }
 export interface SetupServerRequest { mode: "existing" | "linux" | "windows"; connection?: string | null; address?: string | null; pin?: string | null; confirmChange?: boolean }
+/** Rust `convert_old_profiles` (docs/release/OLD-PROFILES.md). done: `profile` replaced the old ones, `commander` when a pilot was made for it;
+ *  blocked: `message` says why; none: this PC has no server of this installation, the player decides. */
+export interface OldProfilesResult { state: "none" | "done" | "blocked"; profile?: string | null; commander?: string | null; message?: string | null; retry?: boolean }
 /** Rust `setup_admin`: the sidecar's reply plus `passwordSaved`. */
 export interface SetupAdminResult {
   ok: boolean; code: string | null; error: string | null; retryAfter: number | null; serverKey: string | null; profile: ProfileView | null;
@@ -323,11 +330,17 @@ const LANGS = (): { value: Lang; label: string }[] => [
 ];
 function langLabel(l: Lang | undefined): string { return LANGS().find(x => x.value === (l ?? ""))?.label ?? String(l); }
 
+const oldTypeLabel = () => tr("Старый тип, не поддерживается");
+/** The type of a profile in player words; the only place that names it. */
+function soloLabel(v: ProfileView): string {
+  return !v.remote ? oldTypeLabel() : serverOf(v).local ? tr("Локальный сервер") : tr("Удалённый сервер");
+}
+
 /** The view's server, or the same rule as the sidecar when an older sidecar sent none. */
 function serverOf(v: ProfileView): ServerPlacement {
   if (v.server) return v.server;
   const address = v.profile.remoteSolo?.address;
-  if (!address) return { role: "offline", label: tr("Офлайн-игра"), host: "", port: null, short: tr("Офлайн-игра") };
+  if (!address) return { role: "offline", label: oldTypeLabel(), host: "", port: null, short: oldTypeLabel() };
   let host = address, port: number | null = null;
   try { const u = new URL(address); host = u.hostname; port = u.port ? Number(u.port) : null; } catch { /* keep the raw address */ }
   if (port === 48081) return { role: "live", label: tr("Живой сервер"), host, port, short: tr("Живой сервер · 48081") };
@@ -385,8 +398,12 @@ export interface Backend {
   readonly kind: "tauri" | "demo";
   getState(): Promise<LauncherState>;
   subscribe(events: BackendEvents, signal: AbortSignal): void;
+  /** The launcher's own client folder and a known game file for a new profile; "" = the player has to choose. */
+  profileDefaults(): Promise<ProfileDefaults>;
+  /** The folder holds the game client files. */
+  holdsClient(directory: string): Promise<boolean>;
   createProfile(profile: LaunchProfile): Promise<ProfileView>;
-  updateProfile(name: string, profile: LaunchProfile): Promise<ProfileView>;
+  updateProfile(name: string, profile: LaunchProfile, before?: LaunchProfile): Promise<ProfileView>;
   /** Saves the profile's terminal settings (refused with 409 while that profile's game runs). */
   setTerminal(name: string, terminal: TerminalSettings): Promise<ProfileView>;
   /** RU/EN on the main screen: the game language of this pilot on every server. Returns the profile names that changed. */
@@ -415,13 +432,16 @@ export interface Backend {
   admin(request: AdminRequest): Promise<AdminReply>;
   /** Alarm mode: status, the dry-run plan or the executed rescue. Never throws: a failed call is status 0 (outcome unknown for an execute). */
   alarm(request: AlarmRequest): Promise<AlarmReply>;
-  testPilot(name: string, serverKey: string, request: PilotRequest): Promise<PilotReply>;
+  /** The pilot editor. `password` null: Rust uses the one saved in Windows. */
+  testPilot(name: string, serverKey: string, password: string | null, request: PilotRequest): Promise<PilotReply>;
   director(name:string,serverKey:string,password:string|null,request:DirectorRequest):Promise<DirectorReply>;
   /** Registration: the certificate pin the server presents now (the player compares it with the owner's). */
   registerProbe(address: string): Promise<ProbeResult>;
   /** Registration options over the pinned connection. Errors are ApiError with `code` (a RegisterCode) and `retryAfter`. */
   registerOptions(address: string, pin: string): Promise<RegistrationOptions>;
   register(request: RegisterRequest): Promise<RegisterResult>;
+  /** Turns the profiles of the old type into a pilot on the server of this PC. The password never reaches the WebView. */
+  convertOldProfiles(): Promise<OldProfilesResult>;
   /** The setup checklist (sidecar state in the profiles folder, setup\wizard.json). Refusals are ApiError 409 with `code`
    *  (blocked, later, knownChange, unavailable). */
   setup(): Promise<SetupView>;
@@ -611,9 +631,18 @@ class TauriBackend implements Backend {
   private async forgetOrphans(keys: string[] | undefined) {
     for (const k of keys ?? []) await this.vaultForget(k).catch(() => { /* best effort */ });
   }
+  profileDefaults() { return this.request<ProfileDefaults>("GET", "/api/profile-defaults"); }
+  async holdsClient(directory: string) { return (await this.request<{ ok: boolean }>("POST", "/api/client-folder", { directory })).ok; }
   createProfile(profile: LaunchProfile) { return this.request<ProfileView>("POST", "/api/profiles", { profile }); }
-  async updateProfile(name: string, profile: LaunchProfile): Promise<ProfileView> {
-    const { orphanedServerKeys, ...view } = await this.request<ProfileView & { orphanedServerKeys?: string[] }>("PUT", this.p(name), { profile });
+  async updateProfile(name: string, profile: LaunchProfile, before?: LaunchProfile): Promise<ProfileView> {
+    const { orphanedServerKeys, passwordFromServerKey, ...view } = await this.request<ProfileView & { orphanedServerKeys?: string[]; passwordFromServerKey?: string }>("PUT", this.p(name), { profile });
+    if (passwordFromServerKey && view.serverKey) {
+      try { await invoke("vault_copy", { fromServerKey: passwordFromServerKey, serverKey: view.serverKey }); }
+      catch (e) {   // nobody knows this password: the profile goes back to the address that has it, so the next «Save» copies again
+        if (before) await this.request("PUT", this.p(view.name), { profile: before }).catch(() => { /* the first error is the one to show */ });
+        throw e;
+      }
+    }
     await this.forgetOrphans(orphanedServerKeys);
     return view;
   }
@@ -650,8 +679,8 @@ class TauriBackend implements Backend {
     return invoke<PlayResult>("play", { name: r.name, serverKey: r.serverKey, legacyServerKey: r.legacyServerKey, password: r.password, remember: r.remember });
   }
   admin(r: AdminRequest) { return invoke<AdminReply>("admin_settings", { name: r.name, serverKey: r.serverKey, password: r.password, operation: r.operation, arguments: r.arguments ?? null }); }
-  testPilot(name: string, serverKey: string, request: PilotRequest) {
-    return invoke<PilotReply>("test_pilot", { name, serverKey, ...request });
+  testPilot(name: string, serverKey: string, password: string | null, request: PilotRequest) {
+    return invoke<PilotReply>("test_pilot", { name, serverKey, password, ...request });
   }
   director(name:string,serverKey:string,password:string|null,request:DirectorRequest){
     return invoke<DirectorReply>("director",{name,serverKey,password,request});
@@ -668,6 +697,7 @@ class TauriBackend implements Backend {
     try { return await invoke<RegisterResult>("register", { ...r }); }
     catch (e) { return { ok: false, error: errText(e), code: "serverError", retryAfter: null }; }
   }
+  convertOldProfiles() { return invoke<OldProfilesResult>("convert_old_profiles"); }
   setup() { return this.request<SetupView>("GET", "/api/setup"); }
   setupGame(folder: string) { return this.request<SetupView>("POST", "/api/setup/game", { folder }); }
   setupSave(folder: string | null) { return this.request<SetupView>("POST", "/api/setup/save", { folder }); }
@@ -718,14 +748,19 @@ const ADMIN_DEMOS: AdminDemo[] = ["admin", "admin-pending", "admin-nohelper", "a
 type AlarmDemo = "alarm-offer" | "alarm-plan" | "alarm-done" | "alarm-error" | "alarm-unknown" | "alarm-online" | "alarm-hidden";
 const ALARM_DEMOS: AlarmDemo[] = ["alarm-offer", "alarm-plan", "alarm-done", "alarm-error", "alarm-unknown", "alarm-online", "alarm-hidden"];
 
+/** The pilot editor of an ordinary pilot on a server of this PC (?demo=pilot-editor); -blocked: on foot, with parts that cannot be edited, no journals;
+ *  -running: during a game; -late: the server starts after the launcher. */
+type PilotDemo = "pilot-editor" | "pilot-editor-blocked" | "pilot-editor-running" | "pilot-editor-late";
+const PILOT_DEMOS: PilotDemo[] = ["pilot-editor", "pilot-editor-blocked", "pilot-editor-running", "pilot-editor-late"];
+
 type DemoScenario =
-  | "test-pilot"
-  | "live" | "idle" | "checking" | "starting" | "running" | "failed" | "stale" | "offline" | "local"
+  | "test-pilot" | PilotDemo
+  | "live" | "idle" | "checking" | "starting" | "running" | "failed" | "stale" | "offline" | "old-profile" | "old-local"
   | "editor" | "new" | "confirm" | "forget" | "empty" | "log" | "corrupt" | "noprofiles" | "nosel"
   | "closeconfirm" | "staleauth" | "test" | "stopped" | "crash" | "nosave" | "setup" | "setup-badgame" | "setup-seeded" | "setup-seeded-game" | "setup-seeded-verify" | AdminDemo | WizardDemo | AlarmDemo;
-const DEMO_SCENARIOS: DemoScenario[] = ["idle", "checking", "starting", "running", "failed", "stale", "offline", "local", "editor", "new",
+const DEMO_SCENARIOS: DemoScenario[] = ["idle", "checking", "starting", "running", "failed", "stale", "offline", "old-profile", "old-local", "editor", "new",
   "confirm", "forget", "empty", "log", "corrupt", "noprofiles", "nosel", "closeconfirm", "staleauth", "test", "stopped", "crash", "nosave", "setup", "setup-badgame", "setup-seeded", "setup-seeded-game", "setup-seeded-verify",
-  "test-pilot", ...ADMIN_DEMOS, ...WIZARD_DEMOS, ...ALARM_DEMOS];
+  "test-pilot", ...PILOT_DEMOS, ...ADMIN_DEMOS, ...WIZARD_DEMOS, ...ALARM_DEMOS];
 
 interface DemoUi {
   scenario: DemoScenario;
@@ -802,30 +837,30 @@ const DEMO_PACKAGE = "D:\\EDO\\edo-launcher-c8";
 const DEMO_LAUNCHER: LauncherInfo = { label: "c8", revision: "0f3c2a9be41d", directory: DEMO_PACKAGE };
 
 /** The start steps before the sidecar sent its own (also the real UI's defaults): a function, so the texts follow the UI language. */
-const STEP_DEFS = (): { id: StepId; title: string; hint: string; offlineHint: string }[] => [
-  { id: "checks", title: tr("Проверка файлов"), hint: tr("Сборка, игра и сертификат сервера"), offlineHint: tr("Сборка, игра и рабочая папка") },
-  { id: "password", title: tr("Сервер и пароль"), hint: tr("Вход на сервер с вашей почтой"), offlineHint: tr("Не нужно для офлайн-профиля") },
-  { id: "settings", title: tr("Настройки игры"), hint: tr("Перенос графики, звука и управления"), offlineHint: tr("Не нужно для офлайн-профиля") },
-  { id: "game", title: tr("Запуск игры"), hint: tr("Загрузчик запускает игру"), offlineHint: tr("Загрузчик запускает игру") },
+const STEP_DEFS = (): { id: StepId; title: string; hint: string }[] => [
+  { id: "checks", title: tr("Проверка файлов"), hint: tr("Сборка, игра и сертификат сервера") },
+  { id: "password", title: tr("Сервер и пароль"), hint: tr("Вход на сервер с вашей почтой") },
+  { id: "settings", title: tr("Настройки игры"), hint: tr("Перенос графики, звука и управления") },
+  { id: "game", title: tr("Запуск игры"), hint: tr("Загрузчик запускает игру") },
 ];
 
-const DEMO_CHECKS: { id: string; title: string; ok: string; remoteOnly?: boolean }[] = [
+const DEMO_CHECKS: { id: string; title: string; ok: string }[] = [
   { id: "files", title: "Файлы сборки", ok: "Все 1 284 файла на месте" },
-  { id: "hashes", title: "Контрольные суммы", ok: "Совпадают со сборкой rs76" },
+  { id: "hashes", title: "Контрольные суммы", ok: "Совпадают со сборкой лаунчера" },
   { id: "game", title: "Игра", ok: "EliteDangerous64.exe найден, версия совпадает" },
   { id: "bootstrap", title: "Контракт загрузчика", ok: "Настройки передаются, остановка поддерживается" },
-  { id: "workspace", title: "Рабочая папка", ok: "Доступна для записи" },
-  { id: "server", title: "Сервер отвечает", ok: "Протокол 3, удалённое соло", remoteOnly: true },
-  { id: "pin", title: "Сертификат сервера", ok: "Отпечаток совпадает с профилем", remoteOnly: true },
-  { id: "caps", title: "Возможности сервера", ok: "Вход и сводка командира", remoteOnly: true },
+  { id: "save", title: "Сохранение пилота", ok: "Найдено" },
+  { id: "server", title: "Сервер отвечает", ok: "Протокол 3" },
+  { id: "pin", title: "Сертификат сервера", ok: "Отпечаток совпадает с профилем" },
+  { id: "caps", title: "Возможности сервера", ok: "Вход и сводка командира" },
   { id: "lang", title: "Язык игры", ok: "Русский" },
 ];
 
 function demoProfile(name: string, lang: Lang, remote: RemoteSolo | null, extra: Record<string, unknown> = {}): LaunchProfile {
   return {
     name,
-    buildDirectory: remote ? `${DEMO_PACKAGE}\\client` : "D:\\EDO\\builds\\offline-0a1b2c3",
-    workspace: remote ? "" : "D:\\EDO\\workspace",
+    buildDirectory: remote ? `${DEMO_PACKAGE}\\client` : "D:\\Old launcher\\build",
+    workspace: remote ? "" : "D:\\Old launcher\\workspace",
     account: remote ? "" : "offline-pilot",
     gameExecutable: DEMO_EXE,
     gameLanguage: lang,
@@ -845,29 +880,22 @@ function demoView(p: LaunchProfile, initials?: string): ProfileView {
   const r = p.remoteSolo ?? null;
   const base: ProfileView = { name: p.name, remote: !!r, serverKey: demoKey(p), legacyServerKey: null, initials: initials ?? initialsOf(p.name), subtitle: "", profile: p,
     pilot: r ? r.email.trim().toLowerCase() : null,
-    terminal: { settings: DEFAULT_TERMINAL, unavailable: r ? null : "Только для удалённого соло: терминал показывает данные сервера.", gameAccent: "FFA31F" } };
-  const server = serverOf(base);
+    terminal: { settings: DEFAULT_TERMINAL, unavailable: r ? null : "У этого профиля нет сервера, а терминал показывает данные сервера.", gameAccent: "FFA31F" } };
+  // Demo data only: the real rule is ServerPlacement.IsLocal in the sidecar.
+  const server: ServerPlacement = { ...serverOf(base), local: !!r && new URL(r.address).hostname === "127.0.0.1" };
   const build = p.buildDirectory.replace(/[\\/]+$/, "");
   const parts = build.split(/[\\/]/);
   const exeParts = p.gameExecutable.split(/[\\/]/);
   const products = exeParts.findIndex(x => x.toLowerCase() === "products");
   return { ...base, server,
-    subtitle: r ? server.short : `Офлайн · инженеры: ${p.engineerAccess === "open" ? "открытый" : p.engineerAccess === "progression" ? "прогрессия" : "упрощённый"}`,
+    subtitle: server.short,
     client: { gameExecutable: p.gameExecutable, gameRoot: products > 0 ? exeParts.slice(0, products).join("\\") : exeParts.slice(0, -1).join("\\"),
       buildDirectory: p.buildDirectory, buildPackage: parts[parts.length - 1]?.toLowerCase() === "client" ? parts[parts.length - 2] ?? null : null,
       buildRevision: r ? "d91db61b1d455d5a37f19bdcf0f94b153f1f4ba1" : null, foreignBuild: !!r && !build.startsWith(DEMO_PACKAGE) } };
 }
 
-function demoSteps(remote: boolean): Step[] {
-  return STEP_DEFS().map(d => ({
-    id: d.id, title: d.title,
-    status: !remote && (d.id === "password" || d.id === "settings") ? "skipped" : "pending",
-    detail: remote ? d.hint : d.offlineHint,
-  }));
-}
-
-function demoChecks(remote: boolean, status: CheckStatus = "pending"): CheckItem[] {
-  return DEMO_CHECKS.filter(c => remote || !c.remoteOnly).map(c => ({
+function demoChecks(status: CheckStatus = "pending"): CheckItem[] {
+  return DEMO_CHECKS.map(c => ({
     id: c.id, title: c.title, status,
     detail: status === "passed" ? c.ok : status === "pending" ? "Не проверено" : "",
   }));
@@ -989,6 +1017,20 @@ function demoParseConnection(text: string): ConnectParse {
   return { host, port, address: `https://${host}:${port}/game/`, pin, name, change: null };
 }
 
+function demoPilotBlocks(onFoot: boolean): PilotBlock[] {
+  const rows: PilotBlock[] = [
+    { part: "resources.goods", code: "locker_duplicate", message: "Power Regulator 2 is stored in more than one stack and cannot be edited.", id: "goods2", name: "Power Regulator 2" },
+    { part: "navigation.ship", code: "ship_on_carrier", message: "This ship is on a carrier. Board it in the game.", id: "4", name: "Heavy Duty (Type-9 Heavy)" },
+    { part: "navigation.ship", code: "ship_in_transit", message: "This ship is still being transferred.", id: "5", name: "Anaconda" },
+  ];
+  return onFoot ? [...rows,
+    { part: "resources.data", code: "locker_unreadable", message: "This part of the ship locker holds rows the server cannot read." },
+    { part: "navigation.move", code: "on_foot", message: "The pilot is on foot. Board the ship in the game first." },
+    { part: "navigation.travel", code: "system_private", message: "The current system has private data that exists only in this save." },
+    { part: "navigation.unlock", code: "permits_unreadable", message: "The permit list could not be read." },
+  ] : rows;
+}
+
 class DemoBackend implements Backend {
   async director():Promise<DirectorReply>{throw Error("This profile has no local server.")}
   readonly kind = "demo" as const;
@@ -1012,15 +1054,17 @@ class DemoBackend implements Backend {
     // One pilot (one e-mail) on the live and the test server, as on the owner's PC; the language is a setting of that pilot.
     const ru = demoProfile("Живой сервер (48081)", "ru", { address: DEMO_ADDR, certificateSha256: DEMO_PIN, email: "pilot@example.invalid" });
     const test = demoProfile("Тестовый сервер (48091)", "ru", { address: DEMO_TEST_ADDR, certificateSha256: DEMO_PIN.split("").reverse().join(""), email: "pilot@example.invalid" });
-    const off = demoProfile("Офлайн-пилот", "", null, { engineerAccess: "simplified", engineerOpenRank: 5 });
+    // A profile of the old type (no server), as an older launcher stored it.
+    const old = scenario === "old-profile" || scenario === "old-local" ? demoProfile("Офлайн-пилот", "", null) : null;
     if (scenario === "test-pilot") {
       ru.name = "TestPilot-13";
       ru.remoteSolo!.address = "https://127.0.0.1:49091/game/";
+    } else if ((PILOT_DEMOS as string[]).includes(scenario)) {
+      ru.name = "Nova Vey (127.0.0.1)";
+      ru.remoteSolo!.address = "https://127.0.0.1:48081/game/";
     }
-    const profiles = scenario === "noprofiles" ? [] : [demoView(ru, "ЖС"), demoView(test, "ТС"), demoView(off, "ОП")];
-    const selected = scenario === "noprofiles" || scenario === "nosel" ? null : scenario === "local" ? off.name : scenario === "test" ? test.name : ru.name;
-    const sel = profiles.find(p => p.name === selected) ?? null;
-    const remote = sel?.remote ?? true;
+    const profiles = scenario === "noprofiles" ? [] : scenario === "old-local" && old ? [demoView(old, "ОП")] : [demoView(ru, "ЖС"), demoView(test, "ТС"), ...(old ? [demoView(old, "ОП")] : [])];
+    const selected = scenario === "noprofiles" || scenario === "nosel" ? null : old ? old.name : scenario === "test" ? test.name : ru.name;
 
     const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
     const nova: Summary = {
@@ -1034,24 +1078,25 @@ class DemoBackend implements Backend {
     const novaFor = scenario === "stale" || scenario === "offline" ? { ...nova, at: staleAt.toISOString(), stale: true } : nova;
     this.summaries.set(ru.name, novaFor);
     if (scenario === "test-pilot") this.summaries.set(ru.name, { ...novaFor, commander: ru.name });
+    if ((PILOT_DEMOS as string[]).includes(scenario)) this.summaries.set(ru.name, { ...novaFor, commander: "Nova Vey", pilotEditor: true });
     this.summaries.set(test.name, { ...nova, credits: 1_000_000_000, location: { system: "Deciat", station: "Garay Terminal", docked: true }, at: iso(3_600_000 * 26), stale: true });
-    this.summaries.set(off.name, null);
+    if (old) this.summaries.set(old.name, null);
     const online: Health = { online: true, players: 0, protocol: 3, mode: "remote-solo", error: null };
     const down: Health = { online: false, players: null, protocol: null, mode: null, error: "Нет ответа от edo.example.invalid:48081" };
-    this.healths.set(ru.name, scenario === "offline" ? down : online);
+    this.healths.set(ru.name, scenario === "offline" || scenario === "pilot-editor-late" ? down : online);
     this.healths.set(test.name, { online: true, players: 1, protocol: 3, mode: "remote-solo", error: null });
     if (scenario !== "failed" && scenario !== "live" && scenario !== "offline") { this.vault.add(demoKey(ru)!); this.vault.add(demoKey(test)!); }
 
     const session: SessionView = { state: "idle", profile: null, message: null, startedAt: null, exitCode: null };
-    let steps = demoSteps(remote);
+    let steps = pendingSteps();
     let checks: CheckItem[] = [];
     let log: LogLine[] = [];
     const L = (msAgo: number, kind: LogKind, text: string): LogLine => ({ at: iso(msAgo), kind, text });
     const failedAttempt = (base: number, n: number): LogLine[] => [
       L(base, "attempt", `Попытка ${n} · Живой сервер (48081)`),
       L(base - 400, "info", "Проверка файлов: 9 из 9 пройдено"),
-      L(base - 900, "info", "Сервер: протокол 3, удалённое соло"),
-      L(base - 1300, "out", "DangerouslyOffline bootstrapper rs76 · remote solo"),
+      L(base - 900, "info", "Сервер: протокол 3"),
+      L(base - 1300, "out", "DangerouslyOffline bootstrapper · remote solo"),
       L(base - 1500, "out", `Connecting to ${DEMO_ADDR}`),
       L(base - 2100, "err", "The e-mail or the password is not correct."),
       L(base - 2200, "info", "Загрузчик завершился с кодом 1 до запуска игры"),
@@ -1061,7 +1106,7 @@ class DemoBackend implements Backend {
       L(base - 400, "info", "Проверка файлов: 9 из 9 пройдено"),
       L(base - 1200, "info", "Сервер принял пароль"),
       L(base - 1700, "info", "Настройки игры уже перенесены, пропускаем"),
-      L(base - 2000, "out", "DangerouslyOffline bootstrapper rs76 · remote solo"),
+      L(base - 2000, "out", "DangerouslyOffline bootstrapper · remote solo"),
       L(base - 2200, "out", `Connecting to ${DEMO_ADDR}`),
       L(base - 3900, "out", "The game is running with a server connection，PID=18244"),
       L(base - 3950, "info", "Игра запущена"),
@@ -1071,19 +1116,19 @@ class DemoBackend implements Backend {
 
     if (scenario === "checking") {
       session.state = "checking"; session.profile = selected;
-      checks = demoChecks(true).map((c, i) => i < 5 ? { ...c, status: "passed", detail: DEMO_CHECKS[i].ok } : i === 5 ? { ...c, status: "checking", detail: "Подключаемся к серверу…" } : c);
+      checks = demoChecks().map((c, i) => i < 5 ? { ...c, status: "passed", detail: DEMO_CHECKS[i].ok } : i === 5 ? { ...c, status: "checking", detail: "Подключаемся к серверу…" } : c);
       steps = steps.map(s => s.id === "checks" ? { ...s, status: "active", detail: "Проверено 5 из 9" } : s);
     } else if (scenario === "starting") {
       session.state = "starting"; session.profile = selected;
-      checks = demoChecks(true, "passed");
+      checks = demoChecks("passed");
       steps = steps.map(s =>
         s.id === "checks" ? { ...s, status: "done", detail: "9 из 9 проверок пройдено" }
         : s.id === "password" ? { ...s, status: "done", detail: "Сервер принял пароль" }
-        : s.id === "settings" ? { ...s, status: "active", detail: "Переносим настройки из офлайн-профиля…" } : s);
+        : s.id === "settings" ? { ...s, status: "active", detail: "Переносим настройки игры…" } : s);
       log = goodAttempt(4_000, 1).slice(0, 4);
-    } else if (scenario === "running" || scenario === "log" || scenario === "closeconfirm") {
+    } else if (scenario === "running" || scenario === "log" || scenario === "closeconfirm" || scenario === "pilot-editor-running") {
       session.state = "running"; session.profile = selected; session.startedAt = iso((12 * 60 + 34) * 1000);
-      checks = demoChecks(true, "passed");
+      checks = demoChecks("passed");
       steps = steps.map(s => ({ ...s, status: "done", detail:
         s.id === "checks" ? "9 из 9 проверок пройдено" : s.id === "password" ? "Сервер принял пароль"
         : s.id === "settings" ? "Уже перенесены раньше" : "Игра запущена · PID 18244" }));
@@ -1091,7 +1136,7 @@ class DemoBackend implements Backend {
       this.running = true;
     } else if (scenario === "failed") {
       session.state = "failed"; session.profile = selected; session.message = "Неверная почта или пароль";
-      checks = demoChecks(true, "passed");
+      checks = demoChecks("passed");
       steps = steps.map(s =>
         s.id === "checks" ? { ...s, status: "done", detail: "9 из 9 проверок пройдено" }
         : s.id === "password" ? { ...s, status: "failed", detail: "Сервер отклонил вход (401)" }
@@ -1099,13 +1144,13 @@ class DemoBackend implements Backend {
       log = failedAttempt(20_000, 1);
     } else if (scenario === "offline") {
       session.state = "failed"; session.profile = selected; session.message = "Сервер не отвечает: нет ответа от edo.example.invalid:48081";
-      checks = demoChecks(true, "passed").map(c =>
+      checks = demoChecks("passed").map(c =>
         c.id === "server" ? { ...c, status: "failed", detail: "Нет ответа за 5 с" }
         : c.id === "pin" || c.id === "caps" || c.id === "lang" ? { ...c, status: "skipped", detail: "Пропущено" } : c);
       steps = steps.map(s => s.id === "checks" ? { ...s, status: "failed", detail: "Сервер не отвечает" } : { ...s, status: "skipped", detail: "Пропущено" });
     } else if (scenario === "stopped" || scenario === "crash") {
       session.state = "stopped"; session.profile = selected; session.startedAt = iso(50 * 60_000); session.exitCode = 0;
-      checks = demoChecks(true, "passed");
+      checks = demoChecks("passed");
       steps = steps.map(s => ({ ...s, status: "done", detail: s.id === "game" ? "Игра закрыта" : "Готово" }));
       log = goodAttempt(50 * 60_000, 1);
       if (scenario === "crash") log.push(L(60_000, "err", "Игра аварийно закрылась (код игры 0xC0000005, новый дамп: 1). «Собрать отчёт» — в карточке «Запуск» или в журнале."));
@@ -1165,6 +1210,12 @@ class DemoBackend implements Backend {
     signal.addEventListener("abort", () => this.listeners.delete(events), { once: true });
     if (!this.sidecarDown) queueMicrotask(() => { if (!signal.aborted) events.onOpen(); });
   }
+
+  async profileDefaults() {
+    await sleep(120);
+    return { buildDirectory: `${DEMO_PACKAGE}\\client`, gameExecutable: DEMO_EXE };
+  }
+  async holdsClient(directory: string) { await sleep(80); return directory.replace(/[\\/]+$/, "") === `${DEMO_PACKAGE}\\client`; }
 
   async createProfile(profile: LaunchProfile) {
     await sleep(250);
@@ -1245,6 +1296,18 @@ class DemoBackend implements Backend {
     return v;
   }
 
+  /** ?demo=old-local: the server of this PC does not answer the first time; the next try makes the pilot. */
+  private oldTries = 0;
+  async convertOldProfiles(): Promise<OldProfilesResult> {
+    if (this.scenario !== "old-local" || !this.st.profiles.some(p => !p.remote)) return { state: "none" };
+    await sleep(200);
+    if (this.oldTries++ === 0) return { state: "blocked", message: tr("Локальный сервер не отвечает. Запустите его и нажмите «Повторить»."), retry: true };
+    const v = demoView(demoProfile("Nova Vey (127.0.0.1)", "ru", { address: "https://127.0.0.1:48081/game/", certificateSha256: DEMO_PIN, email: "pilot@example.invalid" }), "NV");
+    this.st.profiles = [v]; this.st.selected = v.name;
+    this.emit();
+    return { state: "done", profile: v.name, commander: "Nova Vey" };
+  }
+
   async deleteProfile(name: string) {
     await sleep(200);
     if (this.busy() && this.st.session.profile === name) throw new ApiError("Нельзя удалить профиль, пока идёт сессия", 409);
@@ -1252,22 +1315,22 @@ class DemoBackend implements Backend {
     const idx = this.st.profiles.findIndex(p => p.name === name);
     this.st.profiles = this.st.profiles.filter(p => p.name !== name);
     if (this.st.selected === name) this.st.selected = this.st.profiles[Math.min(idx, this.st.profiles.length - 1)]?.name ?? null;
-    if (this.st.selected) this.st.steps = demoSteps(this.find(this.st.selected).remote);
+    if (this.st.selected) this.st.steps = pendingSteps();
     this.emit();
   }
 
   async selectProfile(name: string) {
-    const v = this.find(name);
+    this.find(name);
     if (this.busy()) throw new ApiError("Профиль нельзя сменить, пока идёт сессия", 409);
     this.st.selected = name;
     if (this.st.session.state !== "idle") this.st.session = { state: "idle", profile: null, message: null, startedAt: null, exitCode: null };
-    this.st.steps = demoSteps(v.remote);
+    this.st.steps = pendingSteps();
     this.st.checks = [];
     this.emit();
   }
 
   private async runChecks(v: ProfileView): Promise<boolean> {
-    this.st.checks = demoChecks(v.remote);
+    this.st.checks = demoChecks();
     this.setStep("checks", "active", "Проверяем…");
     const health = this.healths.get(v.name);
     for (let i = 0; i < this.st.checks.length; i++) {
@@ -1296,7 +1359,7 @@ class DemoBackend implements Backend {
     if (this.busy()) throw new ApiError("Сессия уже идёт", 409);
     this.cancel = false;
     this.st.session = { state: "checking", profile: name, message: null, startedAt: null, exitCode: null };
-    this.st.steps = demoSteps(v.remote);
+    this.st.steps = pendingSteps();
     this.pushLog("info", `Проверка профиля «${name}»`);
     const ok = await this.runChecks(v);
     this.st.session = { state: "idle", profile: null, message: null, startedAt: null, exitCode: null };
@@ -1314,7 +1377,7 @@ class DemoBackend implements Backend {
         message: "", developerOverride: false, localTestPilot: true };
     const chosen = this.pilotFolders.get(name) ?? null;
     const folder = chosen ?? "C:\\Users\\pilot\\Saved Games\\Game";
-    const found = this.scenario !== "nosave" || chosen !== null;
+    const found = (this.scenario !== "nosave" && this.scenario !== "pilot-editor-blocked") || chosen !== null;
     return found
       ? { folder, defaultFolder: chosen === null, found, journalCount: 412, newest: new Date(Date.now() - 86_400_000).toISOString(), commander: "CMDR Nova Vey",
           message: "Сохранение пилота найдено: журналов 412", developerOverride: false }
@@ -1327,9 +1390,12 @@ class DemoBackend implements Backend {
     return this.pilotSave(name);
   }
 
+  private serverComes = false;
   private demoPilot?: PilotSnapshot;
-  async testPilot(name: string, serverKey: string, request: PilotRequest): Promise<PilotReply> {
-    if (this.running || this.find(name).serverKey !== serverKey || !(await this.pilotSave(name)).localTestPilot)
+  async testPilot(name: string, serverKey: string, password: string | null, request: PilotRequest): Promise<PilotReply> {
+    void password;
+    const ordinary = !!this.summaries.get(name)?.pilotEditor;
+    if (this.running || this.find(name).serverKey !== serverKey || (!ordinary && !(await this.pilotSave(name)).localTestPilot))
       return { ok: false, message: "Demo profile unavailable" };
     const destinations = [
       { id: "1", name: "Shinrarta Dezhra", stations: [{ id: "11", name: "Jameson Memorial" }] },
@@ -1338,17 +1404,21 @@ class DemoBackend implements Backend {
     ];
     if (request.action === "search") return { ok: true, results: destinations.filter(s => s.name.toLowerCase().includes(request.query.toLowerCase())) };
     const pilot: PilotSnapshot = this.demoPilot ??= {
-      ok: true, version: "1", name, resources: { credits: 48210553, arx: 800, mercCoins: 24,
+      ok: true, version: "1", name: ordinary ? this.summaries.get(name)!.commander : name, resources: { credits: 48210553, arx: 800, mercCoins: 24,
         materials: (["raw", "manufactured", "encoded", "goods", "assets", "data"] as const).flatMap((group, i) =>
           Array.from({ length: 15 }, (_, j) => ({ group, id: group + j, count: 10 + j, max: i < 3 ? 150 : 1000,
             name: ["Carbon", "Chemical Processors", "Wake Echoes", "Power Regulator", "Graphene", "Settlement Plans"][i] + (j ? " " + j : "") }))) },
-      navigation: { shipId: "1", ships: [{ id: "1", name: "Sidewinder" }, { id: "2", name: "Python" }], systemId: "1",
+      navigation: { shipId: "1", ships: ordinary ? [{ id: "1", name: "Silver Lark (Python)" }, { id: "2", name: "Cobra Mk III" }, { id: "3", name: "Cobra Mk III" }]
+          : [{ id: "1", name: "Sidewinder" }, { id: "2", name: "Python" }], systemId: "1",
         systemName: destinations[0].name, docked: true, stationId: "11", stationName: "Jameson Memorial",
-        systems: destinations.map(s => ({ id: s.id, name: s.name, permit: s.id === "1" })) }
+        systems: destinations.map(s => ({ id: s.id, name: s.name, permit: s.id === "1" })) },
+      blocked: ordinary ? demoPilotBlocks(this.scenario === "pilot-editor-blocked") : []
     };
     if (request.action === "save") {
-      if (request.version !== pilot.version) return { ok: false, message: "Stale version" };
+      if (request.version !== pilot.version) return { ok: false, status: 409, code: "save_conflict", message: "Stale version" };
       const { name: commander, resources, navigation } = request.changes;
+      if (commander === "Taken") return { ok: false, status: 409, code: "name_taken", message: "Another pilot has this name." };
+      if (navigation?.location?.stationId === "22") return { ok: false, status: 400, code: "no_berth", message: "The station has no verified berth for this ship." };
       if (commander) pilot.name = commander;
       for (const key of Object.keys(balances) as Balance[]) pilot.resources[key] = resources?.[key] ?? pilot.resources[key];
       for (const m of resources?.materials ?? []) pilot.resources.materials.find(item => item.id === m.id)!.count = m.count;
@@ -1374,13 +1444,19 @@ class DemoBackend implements Backend {
   async health(name: string) {
     await sleep(this.scenario === "live" ? 500 : 0);
     const h = this.healths.get(name);
-    if (!h) throw new ApiError("Для офлайн-профиля сервер не нужен", 404);
+    if (!h) throw new ApiError("У этого профиля нет сервера", 404);
+    if (this.scenario === "pilot-editor-late" && !h.online && !this.serverComes) {
+      this.serverComes = true;
+      const up: Health = { online: true, players: 0, protocol: 3, mode: "remote-solo", error: null };
+      setTimeout(() => { this.healths.set(name, up); this.listeners.forEach(l => l.onHealth(name, up)); }, 600);
+    }
     return { ...h };
   }
 
   async summary(name: string) {
     await sleep(40);
     const s = this.summaries.get(name) ?? null;
+    if (s?.pilotEditor && !this.healths.get(name)?.online) return { ...s, pilotEditor: false, stale: true };   // the launcher's stored card
     return s && (ADMIN_DEMOS as string[]).includes(this.scenario) ? { ...s, administrator: true } : s;
   }
 
@@ -1586,7 +1662,7 @@ class DemoBackend implements Backend {
     this.summaries.set(view.name, null);
     this.healths.set(view.name, { online: true, players: 0, protocol: 3, mode: "remote-solo", error: null });
     if (r.remember && view.serverKey) this.vault.add(view.serverKey);
-    if (!this.busy()) { this.st.selected = view.name; this.st.steps = demoSteps(true); this.st.checks = []; }
+    if (!this.busy()) { this.st.selected = view.name; this.st.steps = pendingSteps(); this.st.checks = []; }
     this.pushLog("info", `Зарегистрирован командир ${r.commanderName.trim()} на ${host}`);
     this.emit();
     return { ok: true, profile: structuredClone(view), commanderName: r.commanderName.trim(), email: r.email.trim(), passwordSaved: r.remember };
@@ -1618,7 +1694,7 @@ class DemoBackend implements Backend {
     this.cancel = false;
     this.attempt++;
     this.st.session = { state: "checking", profile: v.name, message: null, startedAt: null, exitCode: null };
-    this.st.steps = demoSteps(v.remote);
+    this.st.steps = pendingSteps();
     this.pushLog("attempt", `Попытка ${this.attempt} · ${v.name}`);
     this.emit();
 
@@ -1654,14 +1730,14 @@ class DemoBackend implements Backend {
       if (r.remember && r.password) this.vault.add(v.serverKey);
       this.setStep("password", "done", "Сервер принял пароль");
       this.pushLog("info", "Сервер принял пароль");
-      this.setStep("settings", "active", "Переносим настройки из офлайн-профиля…");
+      this.setStep("settings", "active", "Переносим настройки игры…");
       await sleep(700);
       if (this.cancel) return this.cancelled("settings");
       this.setStep("settings", "done", "Настройки перенесены");
     }
 
     this.setStep("game", "active", "Ждём, пока загрузчик запустит игру…");
-    this.pushLog("out", "DangerouslyOffline bootstrapper rs76 · " + (v.remote ? "remote solo" : "offline"));
+    this.pushLog("out", "DangerouslyOffline bootstrapper · remote solo");
     await sleep(1400);
     if (this.cancel) return this.cancelled("game");
     this.pushLog("out", "The game is running with a server connection，PID=18244");
@@ -2001,7 +2077,7 @@ function derivePrimary(o: Observed): Primary {
   if (s === "running") return { kind: "stop", label: tr("Остановить"), disabled: false };
   if (s === "starting" || o.playPending || (s === "checking" && !o.checkIntent)) return { kind: "starting", label: tr("Запуск…"), disabled: true };
   if (s === "checking" || o.checkPending) return { kind: "blocked", label: tr("Играть"), disabled: true };
-  if (o.saveGate) return { kind: "blocked", label: tr("Играть"), disabled: true };
+  if (!o.selected.remote || o.saveGate) return { kind: "blocked", label: tr("Играть"), disabled: true };
   return { kind: "play", label: tr("Играть"), disabled: false };
 }
 
@@ -2027,6 +2103,7 @@ function deriveStatus(o: Observed, primary: Primary, steps: Step[], checks: Chec
     const c = checks.find(x => x.status === "checking");
     return { tone: "acc", live: false, pulse: true, title: tr("Проверка…"), detail: c ? c.title : name, line: "indet", center: tr("Проверка") };
   }
+  if (o.selected && !o.selected.remote) return { tone: "bad", live: false, pulse: false, title: tr("Профиль старого типа"), detail: tr("Создайте пилота или подключите профиль к серверу"), line: "none", center: tr("Игра не запущена") };
   if (s.state === "failed" && own) return { tone: "bad", live: false, pulse: false, title: tr("Запуск не удался"), detail: s.message ?? tr("Подробности в журнале"), line: "none", center: tr("Игра не запущена") };
   if (s.state === "stopped" && own) {
     return { tone: "ok", live: false, pulse: false, title: isLaunchCancelled(s.message) ? tr("Запуск отменён") : tr("Сессия завершена"),
@@ -2158,14 +2235,14 @@ function PilotBar({ profiles, selected, liveProfile, locked, launcher, onSelect,
 
 //#region §14 — Hero: server status line, the commander name, facts
 
-/** The server line above the commander name: one dot and one sentence (no box). Offline profiles say so. */
+/** The server line above the commander name: one dot and one sentence (no box). */
 type LocalStart = { pending: "start" | "stop" | null; disabled: boolean; run: (stop: boolean) => void };
 function ServerStrip({ sel, health, local }: { sel: ProfileView; health: Health | undefined; local: LocalStart }) {
   if (!sel.remote) {
     return (
-      <div className="server" title={tr("Офлайн-профиль работает без сервера")}>
-        <StatusDot tone="" />
-        <span className="t">{tr("Офлайн-игра")}</span><span className="d">{tr("Сервер не нужен")}</span>
+      <div className="server">
+        <StatusDot tone="bad" />
+        <span className="t">{tr("Сервер не указан")}</span>
       </div>
     );
   }
@@ -2250,7 +2327,7 @@ function Hero({ sel, summary, health, local }: { sel: ProfileView; summary: Summ
       <div className="hero-micro">
         <ServerStrip sel={sel} health={health} local={local} />
         {s?.stale && <span className="badge warn" title={tr("Сервер не ответил, показаны сохранённые данные")}>{tr("данные на")} {fmtStamp(s.at)}</span>}
-        {client?.foreignBuild && (
+        {sel.remote && client?.foreignBuild && (
           <span className="badge warn" title={tr("Профиль запускает клиент из {0}, а не из папки этого лаунчера.", client.buildDirectory)}>{tr("клиент из другого пакета")}</span>
         )}
       </div>
@@ -2283,6 +2360,9 @@ function Hero({ sel, summary, health, local }: { sel: ProfileView; summary: Summ
 
 //#region §15 — Left column: login + profile cards
 
+/** The launcher made this account with a password nobody has seen (GeneratedPilot in the launcher core): the entry in Windows is the only way in. */
+const isGeneratedPilot = (email: string | null | undefined) => /@pilot\.invalid\s*$/i.test(email ?? "");
+
 function LoginCard({ sel, password, setPassword, stored, rejected, remember, setRemember, pwError, locked, onForget, onForgetRejected, onEnter, inputRef }: {
   sel: ProfileView; password: string; setPassword: (v: string) => void; stored: boolean | null; rejected: boolean;
   remember: boolean; setRemember: (v: boolean) => void; pwError: string | null; locked: boolean;
@@ -2293,6 +2373,7 @@ function LoginCard({ sel, password, setPassword, stored, rejected, remember, set
   const email = (sel.profile.remoteSolo?.email ?? "").replace(/^local-owner@[^@.]+\.local$/i, "local-owner");
   const hasStored = stored === true;
   const staleStored = hasStored && rejected;
+  const generated = isGeneratedPilot(email);
   return (
     <section className="gcard c-login" aria-labelledby="h-login">
       <div className="sec-title">
@@ -2316,7 +2397,7 @@ function LoginCard({ sel, password, setPassword, stored, rejected, remember, set
               <div className="bd">{tr("Сервер его не принял — возможно, пароль сменили. Введите новый: после удачного входа он сохранится вместо старого.")}</div>
               <div className="acts">
                 <button type="button" className="btn secondary sm" disabled={locked} onClick={() => inputRef.current?.focus()}>{tr("Ввести заново")}</button>
-                <button type="button" className="btn ghost sm" disabled={locked} onClick={onForgetRejected}>{tr("Забыть")}</button>
+                {!generated && <button type="button" className="btn ghost sm" disabled={locked} onClick={onForgetRejected}>{tr("Забыть")}</button>}
               </div>
             </div>
           </div>
@@ -2324,7 +2405,7 @@ function LoginCard({ sel, password, setPassword, stored, rejected, remember, set
         <div className="field">
           <label htmlFor="pw">
             <span>{tr("Пароль")}</span>
-            {hasStored && !staleStored && <button type="button" className="btn link" onClick={onForget} disabled={locked} style={{ fontSize: 12.5 }}>{tr("Забыть")}</button>}
+            {hasStored && !staleStored && !generated && <button type="button" className="btn link" onClick={onForget} disabled={locked} style={{ fontSize: 12.5 }}>{tr("Забыть")}</button>}
           </label>
           <div className={`input${pwError ? " bad" : ""}`}>
             <input id="pw" ref={inputRef} type={show ? "text" : "password"} value={password} autoComplete="off" spellCheck={false} disabled={locked}
@@ -2509,16 +2590,16 @@ function LaunchSettings({ sel, terminal, locked: sessionLocked, uiLanguage, onUi
             <Dropdown className="langsel" id="pref-ui" label={tr("Язык интерфейса EDO")} value={uiLanguage}
               options={uiLanguageOptions()} disabled={opening} onChange={onUiLanguage} />
           </div>
-          <div className="field">
+          {sel.remote && <div className="field">
             <label htmlFor="pref-language">{tr("Язык игры")}</label>
-            {sel.remote ? <Dropdown<Lang> className="langsel" id="pref-language" label={tr("Язык игры")}
+            <Dropdown<Lang> className="langsel" id="pref-language" label={tr("Язык игры")}
               value={lang} disabled={locked} onChange={onLanguage}
               title={tr("Один пилот — один язык: он общий для всех серверов этого пилота и применяется при следующем запуске игры.")}
               options={[
                 { value: "en", label: "English" }, { value: "ru", label: tr("Русский") },
                 ...(lang !== "ru" && lang !== "en" ? [{ value: lang, label: lang ? langLabel(lang) : tr("Как в игре") }] : []),
-              ]} /> : <button id="pref-language" className="btn secondary" onClick={onEdit} disabled={locked}>{langLabel(lang)} · {tr("Изменить профиль")}</button>}
-          </div>
+              ]} />
+          </div>}
           {view && <section className="full" aria-labelledby="pref-terminal">
             <div className="term-row"><h4 id="pref-terminal" className="grow">{tr("Терминал командира ({0})", key)}</h4>
               <Toggle checked={draft.enabled && !view.unavailable} onChange={v => set({ enabled: v })} label={tr("Терминал командира ({0})", key)} disabled={locked || !!view.unavailable} />
@@ -3338,8 +3419,40 @@ function coreChanceOptions(chance: number | null): { value: number; label: strin
   return options;
 }
 
-/** Profile facts and the profile tools (edit, duplicate, open folder, delete). The game language switch lives here for a remote
- *  pilot: one pilot, one language, shared by all servers of that pilot (it was in the top context bar before concept A). */
+/** A profile of the old type (no server). With a server on this PC the launcher replaces it by itself (convertOldProfiles); the card is for the
+ *  time that takes, for what stopped it, and for players whose server is elsewhere. */
+function OldProfileCard({ sel, working, locked, converting, note, onRetry, onOpen, onRegister, onConnect, onDelete }: {
+  sel: ProfileView; working: ProfileView | null; locked: boolean; converting: boolean; note: { message: string; retry: boolean } | null; onRetry: () => void;
+  onOpen: (name: string) => void; onRegister: () => void; onConnect: () => void; onDelete: () => void;
+}) {
+  if (converting) return (
+    <section className="gcard c-old-profile" aria-labelledby="h-old">
+      <div className="sec-title"><h2 id="h-old">{tr("Профиль старого типа")}</h2></div>
+      <div className="card" role="status"><p>{tr("Переводим профиль на сервер этого компьютера…")}</p></div>
+    </section>
+  );
+  const main = working ? "open" : note ? (note.retry ? "retry" : "connect") : "register";
+  return (
+    <section className="gcard c-old-profile" aria-labelledby="h-old">
+      <div className="sec-title"><h2 id="h-old">{tr("Профиль старого типа")}</h2></div>
+      <div className="card">
+        <p>{tr("Профиль «{0}» сделан в старой версии лаунчера, у него нет сервера. Такие профили больше не запускаются.", sel.name)}</p>
+        <p>{tr("Если аккаунта на сервере ещё нет, создайте пилота. Если он уже есть, подключите этот профиль к серверу.")}</p>
+        {note && <p role="alert">{note.message}</p>}
+        <div className="old-acts">
+          {working && <button type="button" className="btn primary lg" onClick={() => onOpen(working.name)} disabled={locked}><span className="ell">{tr("Перейти к профилю «{0}»", working.name)}</span></button>}
+          {note?.retry && <button type="button" className={`btn ${main === "retry" ? "primary" : "secondary"} lg`} onClick={onRetry} disabled={locked}>{tr("Повторить")}</button>}
+          <button type="button" className={`btn ${main === "register" ? "primary" : "secondary"} lg`} onClick={onRegister} disabled={locked} aria-haspopup="dialog">{tr("Создать пилота")}</button>
+          <button type="button" className={`btn ${main === "connect" ? "primary" : "secondary"} lg`} onClick={onConnect} disabled={locked} aria-haspopup="dialog">{tr("Подключить к серверу")}</button>
+          <button type="button" className="btn secondary lg" onClick={onDelete} disabled={locked} aria-haspopup="dialog"><Icon name="trash" size={16} />{tr("Удалить")}</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Profile facts and the profile tools (edit, duplicate, open folder, delete). The game language switch lives here: one pilot, one
+ *  language, shared by all servers of that pilot (it was in the top context bar before concept A). */
 function ProfileCard({ sel, locked, onEdit, onDuplicate, onDelete, onOpenFolder, onLanguage, onCoreChance }: {
   sel: ProfileView; locked: boolean; onEdit: () => void; onDuplicate: () => void; onDelete: () => void; onOpenFolder: () => void; onLanguage: (l: Lang) => void;
   onCoreChance: (chance: number | null) => void;
@@ -3366,27 +3479,20 @@ function ProfileCard({ sel, locked, onEdit, onDuplicate, onDelete, onOpenFolder,
       <div className="card">
         <dl className="kv stack">
           <div className="kv-pair">
-            <div><dt>{tr("Тип")}</dt><dd>{r ? tr("Удалённое соло") : tr("Офлайн")}</dd></div>
+            <div><dt>{tr("Тип")}</dt><dd>{soloLabel(sel)}</dd></div>
             <div>
               <dt>{tr("Язык игры")}</dt>
-              {r ? (
-                <dd title={tr("Один пилот — один язык: он общий для всех серверов этого пилота и применяется при следующем запуске игры.")}>
-                  <span className={`ctx-switch${locked ? " locked" : ""}`}>
-                    <Segmented<Lang> className="sm" label={tr("Язык игры")} value={lang} options={langOptions} onChange={l => { if (!locked && l !== lang) onLanguage(l); }} />
-                  </span>
-                </dd>
-              ) : <dd>{langLabel(p.gameLanguage)}</dd>}
+              <dd title={tr("Один пилот — один язык: он общий для всех серверов этого пилота и применяется при следующем запуске игры.")}>
+                <span className={`ctx-switch${locked ? " locked" : ""}`}>
+                  <Segmented<Lang> className="sm" label={tr("Язык игры")} value={lang} options={langOptions} onChange={l => { if (!locked && l !== lang) onLanguage(l); }} />
+                </span>
+              </dd>
             </div>
           </div>
-          {r ? (
+          {r && (
             <>
               <div><dt>{tr("Сервер")}</dt><dd className="mono" title={`${serverOf(sel).label} · ${r.address}`}>{r.address ? hostOf(r.address) : "—"}</dd></div>
               <div><dt>{tr("Отпечаток")}</dt><dd className="mono" title={r.certificateSha256}>{shortPin(r.certificateSha256)}</dd></div>
-            </>
-          ) : (
-            <>
-              <div><dt>{tr("Рабочая папка")}</dt><dd className="mono" title={p.workspace}>{shortPath(p.workspace)}</dd></div>
-              <div><dt>{tr("Аккаунт")}</dt><dd className="mono">{p.account || "—"}</dd></div>
             </>
           )}
           <div>
@@ -3564,12 +3670,8 @@ function AlarmDialogView({ state, block, onConfirm, onClose }: { state: AlarmDia
 
 //#region §16 — Right column: start steps (+ detailed checks under step 1)
 
-function defaultSteps(remote: boolean): Step[] {
-  return STEP_DEFS().map(d => ({
-    id: d.id, title: d.title,
-    status: !remote && (d.id === "password" || d.id === "settings") ? "skipped" : "pending",
-    detail: remote ? d.hint : d.offlineHint,
-  }));
+function pendingSteps(): Step[] {
+  return STEP_DEFS().map(d => ({ id: d.id, title: d.title, status: "pending", detail: d.hint }));
 }
 
 function StepIcon({ status, index }: { status: StepStatus; index: number }) {
@@ -3594,7 +3696,7 @@ function StartSteps({ sel, session, steps, checks, checksOpen, setChecksOpen, ch
   crash: CrashRunView | null; onCrashReport: () => void; onDismissCrash: () => void;
 }) {
   const own = session.profile === null || session.profile === sel.name;
-  const list = own && steps.length > 0 ? steps : defaultSteps(sel.remote);
+  const list = own && steps.length > 0 ? steps : pendingSteps();
   const fresh = list.every(s => s.status === "pending" || s.status === "skipped");
   const failedStep = list.find(s => s.status === "failed");
   const activeIdx = list.findIndex(s => s.status === "active");
@@ -3621,9 +3723,7 @@ function StartSteps({ sel, session, steps, checks, checksOpen, setChecksOpen, ch
       <div className="card">
         {fresh && !checkOnly && (
           <div className="idle-hint">
-            {sel.remote
-              ? tr("«Играть» сам проверит файлы, войдёт на сервер и запустит игру. «Проверить» — только проверка.")
-              : tr("«Играть» сам проверит файлы и запустит игру. «Проверить» — только проверка.")}
+            {tr("«Играть» сам проверит файлы, войдёт на сервер и запустит игру. «Проверить» — только проверка.")}
           </div>
         )}
         <div className="steps">
@@ -3977,12 +4077,17 @@ function Modal({ onClose, children, labelledBy }: { onClose: () => void; childre
 }
 
 interface EditorForm {
-  name: string; remote: boolean; address: string; pin: string; email: string;
-  workspace: string; account: string; buildDirectory: string; gameExecutable: string; gameLanguage: Lang;
+  name: string; address: string; pin: string; email: string; buildDirectory: string; gameExecutable: string; gameLanguage: Lang;
 }
 type EditorField = keyof EditorForm;
 
-const ABS_PATH = /^(?:[A-Za-z]:[\\/]|\\\\[^\\]+\\[^\\]+)/;
+const LOCAL_PATH = /^[A-Za-z]:[\\/]/;
+/** The launch check takes local paths only (LaunchVerifier.CheckPath), so the dialog refuses a network one with its own sentence. */
+const NETWORK_PATH = /^[\\/]{2}/;
+const networkPathHelp = () => tr("Сетевые пути не подходят. Укажите путь на диске этого компьютера.");
+
+/** The only thing a player has to know about the client folder. The same sentence as LaunchBuild.NoClientText in the sidecar. */
+const clientFolderHelp = () => tr("В этой папке нет файлов игрового клиента. Выберите папку «client» внутри папки лаунчера. Она уже есть на этом компьютере, скачивать ничего не нужно.");
 
 function validateForm(f: EditorForm, taken: string[]): Partial<Record<EditorField, string>> {
   const e: Partial<Record<EditorField, string>> = {};
@@ -3990,44 +4095,51 @@ function validateForm(f: EditorForm, taken: string[]): Partial<Record<EditorFiel
   if (!name) e.name = tr("Введите имя");
   else if (name.length > 64) e.name = tr("Не длиннее 64 символов");
   else if (taken.includes(name)) e.name = tr("Профиль с таким именем уже есть");
-  if (f.remote) {
-    const a = f.address.trim();
-    if (!a) e.address = tr("Введите адрес сервера");
-    else if (!/^https:\/\//i.test(a)) e.address = tr("Адрес должен начинаться с https://");
-    else { try { new URL(a); } catch { e.address = tr("Адрес не распознан"); } }
-    const hex = f.pin.replace(/[\s:]/g, "");
-    if (!hex) e.pin = tr("Введите отпечаток сертификата");
-    else if (!/^[0-9a-fA-F]{64}$/.test(hex)) e.pin = tr("Нужно 64 шестнадцатеричных символа, сейчас {0}", hex.length);
-    const m = f.email.trim();
-    if (!m) e.email = tr("Введите почту");
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) e.email = tr("Почта не распознана");
-  } else {
-    if (!f.workspace.trim()) e.workspace = tr("Укажите рабочую папку");
-    else if (!ABS_PATH.test(f.workspace.trim())) e.workspace = tr("Нужен полный путь, например D:\\EDO\\workspace");
-    if (!f.account.trim()) e.account = tr("Введите ID аккаунта");
-    else if (!/^[A-Za-z0-9._-]{1,64}$/.test(f.account.trim())) e.account = tr("Только латиница, цифры, точка, дефис и подчёркивание");
-  }
-  if (!f.buildDirectory.trim()) e.buildDirectory = tr("Укажите папку сборки");
-  else if (!ABS_PATH.test(f.buildDirectory.trim())) e.buildDirectory = tr("Нужен полный путь, например D:\\EDO\\builds\\rs76");
+  const a = f.address.trim();
+  if (!a) e.address = tr("Введите адрес сервера");
+  else if (!/^https:\/\//i.test(a)) e.address = tr("Адрес должен начинаться с https://");
+  else { try { new URL(a); } catch { e.address = tr("Адрес не распознан"); } }
+  const hex = f.pin.replace(/[\s:]/g, "");
+  if (!hex) e.pin = tr("Введите отпечаток сертификата");
+  else if (!/^[0-9a-fA-F]{64}$/.test(hex)) e.pin = tr("Нужно 64 шестнадцатеричных символа, сейчас {0}", hex.length);
+  const m = f.email.trim();
+  if (!m) e.email = tr("Введите почту");
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) e.email = tr("Почта не распознана");
+  if (NETWORK_PATH.test(f.buildDirectory.trim())) e.buildDirectory = networkPathHelp();
+  else if (!LOCAL_PATH.test(f.buildDirectory.trim())) e.buildDirectory = clientFolderHelp();
   if (!f.gameExecutable.trim()) e.gameExecutable = tr("Укажите путь к EliteDangerous64.exe");
-  else if (!ABS_PATH.test(f.gameExecutable.trim()) || !/\.exe$/i.test(f.gameExecutable.trim())) e.gameExecutable = tr("Нужен полный путь к файлу .exe");
+  else if (NETWORK_PATH.test(f.gameExecutable.trim())) e.gameExecutable = networkPathHelp();
+  else if (!LOCAL_PATH.test(f.gameExecutable.trim()) || !/\.exe$/i.test(f.gameExecutable.trim())) e.gameExecutable = tr("Нужен полный путь к файлу .exe");
   return e;
 }
 
+/** «https://host:48081» means the game address on that server, as in the registration wizard. */
+function gameAddress(address: string): string {
+  const text = address.trim();
+  try {
+    const u = new URL(text);
+    return (u.pathname === "/" || u.pathname === "/game") && !u.search && !u.hash && !u.username && !u.password ? `${u.origin}/game/` : text;
+  } catch { return text; }
+}
+
+/** Explorer's «Copy as path» puts the path in quotes. */
+const unquoted = (path: string) => /^\s*"(.*)"\s*$/.exec(path)?.[1].trim() ?? path;
+
+/** Every profile is a server profile. The client folder and the game file fill themselves in (Backend.profileDefaults) and stay folded away
+ *  unless one of them is missing or wrong. A profile of the old type (no server) becomes a server profile here: its own build folder held
+ *  another kind of build and is replaced, everything else it stores passes through. */
 function ProfileEditor({ initial, taken, onSave, onCancel, showErrors }: {
   initial: LaunchProfile | null; taken: string[]; onSave: (original: string | null, p: LaunchProfile) => Promise<void>;
   onCancel: () => void; showErrors?: boolean;
 }) {
+  const connecting = !!initial && !initial.remoteSolo;
   const [f, setF] = useState<EditorForm>(() => ({
     name: initial?.name ?? "",
-    remote: initial ? !!initial.remoteSolo : true,
     address: initial?.remoteSolo?.address ?? "",
     pin: initial?.remoteSolo?.certificateSha256 ?? "",
     email: initial?.remoteSolo?.email ?? "",
-    workspace: initial?.workspace ?? "",
-    account: initial?.account ?? "",
-    buildDirectory: initial?.buildDirectory ?? "",
-    gameExecutable: initial?.gameExecutable ?? "",
+    buildDirectory: connecting ? "" : initial?.buildDirectory ?? "",
+    gameExecutable: connecting ? "" : initial?.gameExecutable ?? "",
     gameLanguage: initial ? initial.gameLanguage ?? "" : "en",
   }));
   const [touched, setTouched] = useState<Partial<Record<EditorField, boolean>>>({});
@@ -4037,41 +4149,77 @@ function ProfileEditor({ initial, taken, onSave, onCancel, showErrors }: {
   const firstRef = useRef<HTMLInputElement>(null);
   useEffect(() => { firstRef.current?.focus(); }, []);
 
+  // null while they load. They arrive late, so only an empty field is filled: what the player typed meanwhile stays.
+  const [defaults, setDefaults] = useState<ProfileDefaults | null>(null);
+  const [filesOpen, setFilesOpen] = useState(false);
+  const oldGame = connecting ? initial.gameExecutable : "";
+  useEffect(() => {
+    let alive = true;
+    backend.profileDefaults().catch((): ProfileDefaults => ({ buildDirectory: "", gameExecutable: "" })).then(d => {
+      if (!alive) return;
+      setF(x => ({ ...x, buildDirectory: x.buildDirectory || d.buildDirectory, gameExecutable: x.gameExecutable || d.gameExecutable || oldGame }));
+      setDefaults(d);
+    });
+    return () => { alive = false; };
+  }, [oldGame]);
+  // The folder the host refused last. Only a message: every Save asks again, the folder may have become right meanwhile.
+  const [wrongClient, setWrongClient] = useState<string | null>(null);
+
   const errors = validateForm(f, taken);
+  if (!errors.buildDirectory && wrongClient === f.buildDirectory.trim()) errors.buildDirectory = clientFolderHelp();
+  // Opens by itself for a missing or wrong file and then stays open, also while the player corrects it.
+  const filesWrong = !!defaults && !!(errors.buildDirectory || errors.gameExecutable);
+  useEffect(() => { if (filesWrong) setFilesOpen(true); }, [filesWrong]);
   const set = <K extends EditorField>(k: K, v: EditorForm[K]) => { setF(x => ({ ...x, [k]: v })); setFormError(null); };
   const err = (k: EditorField) => (submitted || touched[k]) ? errors[k] : undefined;
   const blur = (k: EditorField) => () => setTouched(t => ({ ...t, [k]: true }));
 
+  // A refused Save shows its reason: the first wrong field gets the focus and its sentence comes into view.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [refusals, setRefusals] = useState(0);
+  const refuse = (files: boolean) => { if (files) setFilesOpen(true); setRefusals(n => n + 1); };
+  useEffect(() => {
+    if (!refusals) return;
+    const field = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    field?.focus({ preventScroll: true });
+    field?.closest(".field")?.scrollIntoView({ block: "nearest" });
+  }, [refusals]);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (Object.keys(errors).length > 0) return;
+    const wrong = validateForm(f, taken);
+    if (Object.keys(wrong).length > 0) { refuse(!!defaults && !!(wrong.buildDirectory || wrong.gameExecutable)); return; }
     // Unknown fields of the original profile pass through untouched.
+    const buildDirectory = f.buildDirectory.trim();
     const base: LaunchProfile = initial ? structuredClone(initial) : { name: "", buildDirectory: "", workspace: "", account: "", gameExecutable: "", gameLanguage: "" };
     const profile: LaunchProfile = {
       ...base,
       name: f.name.trim(),
-      buildDirectory: f.buildDirectory.trim(),
+      buildDirectory,
       gameExecutable: f.gameExecutable.trim(),
       gameLanguage: f.gameLanguage,
-      workspace: f.remote ? base.workspace : f.workspace.trim(),
-      account: f.remote ? base.account : f.account.trim(),
-      remoteSolo: f.remote ? { ...(base.remoteSolo ?? {}), address: f.address.trim(), certificateSha256: f.pin.replace(/[\s:]/g, ""), email: f.email.trim() } : null,
+      remoteSolo: { ...(base.remoteSolo ?? {}), address: gameAddress(f.address), certificateSha256: f.pin.replace(/[\s:]/g, ""), email: f.email.trim() },
     };
     setSaving(true);
-    try { await onSave(initial?.name ?? null, profile); }
+    try {
+      const holds = await backend.holdsClient(buildDirectory);
+      setWrongClient(holds ? null : buildDirectory);
+      if (!holds) { setSaving(false); refuse(true); return; }
+      await onSave(initial?.name ?? null, profile);
+    }
     catch (x) { setFormError(errText(x)); setSaving(false); }
   };
 
-  const fieldInput = (k: EditorField, label: string, opts: { placeholder?: string; mono?: boolean; hint?: string; full?: boolean; inputRef?: RefObject<HTMLInputElement | null>; type?: string } = {}) => {
+  const fieldInput = (k: EditorField, label: string, opts: { placeholder?: string; mono?: boolean; hint?: string; full?: boolean; inputRef?: RefObject<HTMLInputElement | null>; type?: string; action?: ReactNode } = {}) => {
     const e = err(k);
     const id = `pf-${k}`;
     return (
       <div className={`field${opts.full ? " full" : ""}`}>
-        <label htmlFor={id}>{label}</label>
+        <label htmlFor={id}>{label}{opts.action}</label>
         <div className={`input${e ? " bad" : ""}`}>
           <input id={id} ref={opts.inputRef} className={opts.mono ? "mono" : undefined} type={opts.type ?? "text"} spellCheck={false} autoComplete="off"
-            value={f[k] as string} placeholder={opts.placeholder} onChange={ev => set(k, ev.target.value as never)} onBlur={blur(k)}
+            value={f[k] as string} placeholder={opts.placeholder} onChange={ev => set(k, (k === "buildDirectory" || k === "gameExecutable" ? unquoted(ev.target.value) : ev.target.value) as never)} onBlur={blur(k)}
             aria-invalid={e ? true : undefined} aria-describedby={e || opts.hint ? `${id}-h` : undefined} />
         </div>
         {(e || opts.hint) && <div id={`${id}-h`} className={`hint${e ? " bad" : ""}`}>{e ?? opts.hint}</div>}
@@ -4089,41 +4237,30 @@ function ProfileEditor({ initial, taken, onSave, onCancel, showErrors }: {
 
   return (
     <Modal onClose={onCancel} labelledBy="pf-title">
-      <form className="sheet" onSubmit={submit} noValidate>
+      <form className="sheet" ref={formRef} onSubmit={submit} noValidate>
         <div className="sheet-head">
           <div className="grow" style={{ minWidth: 0 }}>
-            <h3 id="pf-title">{initial ? tr("Изменить профиль") : tr("Добавить профиль")}</h3>
-            <div className={initial ? "sub ell" : "sub"}>{initial ? initial.name :
+            <h3 id="pf-title">{connecting ? tr("Подключить к серверу") : initial ? tr("Изменить профиль") : tr("Добавить профиль")}</h3>
+            <div className={initial && !connecting ? "sub ell" : "sub"}>{initial && !connecting ? initial.name :
               tr("Профиль хранит настройки входа в существующий аккаунт. Для нового аккаунта выберите «Создать пилота».")}</div>
           </div>
           <button type="button" className="ibtn" onClick={onCancel} aria-label={tr("Закрыть")}><Icon name="close" size={16} stroke={2.2} /></button>
         </div>
         <div className="sheet-body">
-          {fieldInput("name", tr("Имя"), { placeholder: tr("Например, EDO remote"), inputRef: firstRef })}
-          <div className="field">
-            <span className="flabel">{tr("Тип")}</span>
-            <Segmented<"remote" | "offline"> label={tr("Тип профиля")} value={f.remote ? "remote" : "offline"} onChange={v => set("remote", v === "remote")}
-              options={[{ value: "remote", label: tr("Удалённое соло") }, { value: "offline", label: tr("Офлайн") }]} />
-          </div>
-          {f.remote ? (
-            <>
-              <div className="group micro">{tr("Сервер")}</div>
-              {fieldInput("address", tr("Адрес сервера (HTTPS)"), { placeholder: tr("https://сервер:48081/game/"), full: true })}
-              {fieldInput("pin", tr("Отпечаток сертификата SHA-256"), { placeholder: tr("64 символа 0–9, A–F"), mono: true, full: true, hint: errors.pin ? undefined : tr("Лаунчер подключится, только если сертификат сервера совпадёт") })}
-              {fieldInput("email", tr("Почта"), { placeholder: "you@example.com", type: "email" })}
-              {langField}
-            </>
-          ) : (
-            <>
-              <div className="group micro">{tr("Офлайн")}</div>
-              {fieldInput("workspace", tr("Рабочая папка"), { placeholder: "D:\\EDO\\workspace", mono: true, full: true })}
-              {fieldInput("account", tr("ID аккаунта"), { placeholder: "offline-pilot", mono: true })}
-              {langField}
-            </>
-          )}
-          <div className="group micro">{tr("Игра")}</div>
-          {fieldInput("buildDirectory", tr("Папка сборки"), { placeholder: "D:\\EDO\\builds\\rs76", mono: true, full: true })}
-          {fieldInput("gameExecutable", tr("Файл игры (EliteDangerous64.exe)"), { placeholder: "…\\Products\\elite-dangerous-odyssey-64\\EliteDangerous64.exe", mono: true, full: true })}
+          {fieldInput("name", tr("Имя"), { placeholder: tr("Например, Мой сервер"), inputRef: firstRef })}
+          {langField}
+          <div className="group micro">{tr("Сервер")}</div>
+          {fieldInput("address", tr("Адрес сервера (HTTPS)"), { placeholder: tr("https://сервер:48081/game/"), full: true, hint: tr("Сервер на этом компьютере: https://127.0.0.1:48081/game/") })}
+          {fieldInput("pin", tr("Отпечаток сертификата SHA-256"), { placeholder: tr("64 символа 0–9, A–F"), mono: true, full: true, hint: errors.pin ? undefined : tr("Лаунчер подключится, только если сертификат сервера совпадёт") })}
+          {fieldInput("email", tr("Почта"), { placeholder: "you@example.com", type: "email", full: true })}
+          <details className="files-details full" open={filesOpen} onToggle={ev => setFilesOpen(ev.currentTarget.open)}>
+            {/* The field left first would show its error now and move this line away from under the pointer: the click would be lost. */}
+            <summary onMouseDown={ev => ev.preventDefault()}>{tr("Файлы игры и клиента")}<span className="note">{!defaults ? tr("Ищем…") : filesWrong ? tr("Нужно указать") : tr("Уже указаны, менять не нужно")}</span><Icon name="chevronDown" size={14} /></summary>
+            {fieldInput("buildDirectory", tr("Папка клиента"), { placeholder: "…\\Launcher\\edo-launcher-…\\client", mono: true,
+              action: defaults?.buildDirectory && f.buildDirectory.trim() !== defaults.buildDirectory
+                ? <button type="button" className="btn link" onClick={() => set("buildDirectory", defaults.buildDirectory)}>{tr("Взять папку этого лаунчера")}</button> : undefined })}
+            {fieldInput("gameExecutable", tr("Файл игры (EliteDangerous64.exe)"), { placeholder: "…\\Products\\elite-dangerous-odyssey-64\\EliteDangerous64.exe", mono: true })}
+          </details>
         </div>
         <div className="sheet-foot">
           {formError
@@ -4171,37 +4308,92 @@ function pilotGroupLabels(): Record<MaterialGroup, string> {
     goods: tr("Товары"), assets: tr("Компоненты"), data: tr("Данные") };
 }
 
-function PilotPicker({ id, label, value, items, onPick }: {
-  id: string; label: string; value: string; items: { id: string; name: string }[]; onPick: (id: string) => void;
+function PilotPicker({ id, label, value, items, disabled, onPick }: {
+  id: string; label: string; value: string; items: { id: string; name: string }[]; disabled?: boolean; onPick: (id: string) => void;
 }) {
-  return <Dropdown id={id} className="input" label={label} value={value} onChange={onPick}
+  return <Dropdown id={id} className="input" label={label} value={value} disabled={disabled} onChange={onPick}
     options={items.map(item => ({ value: item.id, label: item.name }))} />;
 }
 
-function TestPilotDetails({ snapshot, draft, edit }: PilotFields) {
+/** Why something cannot be edited or was refused, in plain words. Codes: docs/v2/TEST-PILOT-EDITOR.md; an unknown one shows the server's text. */
+function pilotIssueText(issue: PilotIssue): string {
+  switch (issue) {
+    case "online": return tr("Сначала закройте игру. Если она уже закрыта, подождите минуту и повторите.");
+    case "save_conflict": return tr("Сохранение изменилось, пока редактор был открыт. Закройте редактор и откройте его снова.");
+    case "name_taken": return tr("Это имя уже занято другим пилотом.");
+    case "no_save": return tr("У этого пилота ещё нет сохранения. Сначала один раз войдите в игру.");
+    case "backup_failed": return tr("Сервер не смог записать резервную копию, поэтому ничего не изменил. Проверьте свободное место и права на папку данных сервера.");
+    case "editor_unavailable": return tr("Редактор доступен, только когда сервер работает на этом компьютере и закрыт для других компьютеров.");
+    case "no_password": return tr("Нужен пароль: введите его в карточке «Вход».");
+    case "password_rejected": return tr("Сервер не принял сохранённый пароль. Введите новый в карточке «Вход».");
+    case "wrong_password": return tr("Сервер не принял пароль.");
+    case "throttled": return tr("Сервер просит подождать. Попробуйте через минуту.");
+    case "unreachable": return tr("Сервер не отвечает.");
+    case "no_reply": return tr("Сервер не ответил вовремя. Изменения могли сохраниться: закройте редактор, откройте его снова и проверьте.");
+    case "outdated": return tr("Обновите сервер: в его версии нет редактора пилота.");
+    case "server_error": return tr("Ошибка на сервере.");
+    case "locker_unreadable": return tr("Сервер не может прочитать часть этой категории, поэтому менять её нельзя. Остальное менять можно.");
+    case "locker_duplicate": return tr("Лежит в нескольких стопках, менять количество нельзя.");
+    case "pilot_dead": return tr("Корабль пилота уничтожен. Сначала выберите замену в игре.");
+    case "on_foot": return tr("Пилот вне корабля. Сначала вернитесь на корабль в игре.");
+    case "in_taxi": return tr("Заказано такси или десантный корабль. Сначала закончите или отмените поездку в игре.");
+    case "ship_elsewhere": return tr("Пилот не рядом с кораблём. Сначала вернитесь к нему в игре.");
+    case "vehicle_out": return tr("Истребитель или вездеход не на борту. Сначала верните его на корабль в игре.");
+    case "ship_departing": return tr("Корабль отходит от станции. Сначала закончите вылет в игре.");
+    case "ship_impounded": return tr("Корабль на штрафстоянке. Сначала заберите его в игре.");
+    case "ship_in_transit": return tr("Корабль ещё перевозят.");
+    case "ship_destroyed": return tr("Корабль уничтожен.");
+    case "ship_unavailable": return tr("Этот корабль сейчас недоступен.");
+    case "passengers_aboard": return tr("На борту пассажиры миссии. Сначала завершите или отмените её в игре.");
+    case "system_private": return tr("Данные этой системы есть только в самом сохранении. Покинуть её можно лишь в игре, а перемещение внутри системы работает.");
+    case "ship_not_docked": return tr("Корабль не у станции, поэтому сменить его нельзя. Сначала переместите его к станции и сохраните.");
+    case "ship_on_carrier": return tr("Корабль стоит на носителе или стройплощадке. Пересядьте на него в игре.");
+    case "ship_landed": return tr("Корабль стоит на планете. Пересядьте на него в игре.");
+    case "galaxy_unreadable": return tr("Сервер не смог прочитать данные галактики: часть названий не видна, а место выбрать нельзя.");
+    case "galaxy_off": return tr("У сервера нет данных галактики, поэтому место выбрать нельзя.");
+    case "permits_unreadable": return tr("Сервер не смог прочитать список пропусков, поэтому открывать системы нельзя.");
+    case "no_berth": return tr("На этой станции нет подходящей площадки для этого корабля. Выберите другую станцию.");
+    case "place_unavailable": return tr("У сервера нет данных, чтобы поместить корабль в эту систему. Выберите другое место.");
+    case "unlock_unavailable": return tr("У сервера нет данных об одной из выбранных систем, поэтому открыть её нельзя. Уберите её из списка.");
+    case "discoveries_full": return tr("Список изученных систем пилота заполнен, открыть новые нельзя. Остальные изменения можно сохранить без них.");
+  }
+}
+function blockText(block: PilotBlock): string {
+  const issue = pilotIssue(block.code);
+  return issue ? pilotIssueText(issue) : block.message;
+}
+
+function TestPilotDetails({ snapshot, draft, edit, test }: PilotFields & { test: boolean }) {
   const labels = { credits: tr("Кредиты"), arx: "ARX", mercCoins: tr("Монеты наёмника") };
   const hints = {
     credits: tr("Торговля, миссии и исследования."),
     arx: tr("В EDO за избыток материалов из наград Powerplay начисляется ARX."),
     mercCoins: tr("Боевые миссии на поверхности, охота на пиратов и награды операций."),
   };
-  const ships = snapshot.navigation.ships;
+  const ships = shipChoices(snapshot.navigation.ships), held = heldShips(snapshot);
+  const shipBlock = blockOf(snapshot, "navigation.move") ?? blockOf(snapshot, "navigation.ship");
   return <>
     <div className="tp-pair">
       <div className="field">
         <label htmlFor="tp-name">{tr("Имя командира")}</label>
         <div className="input"><input id="tp-name" maxLength={32} value={draft.name} onChange={e => edit({ name: e.target.value })} /></div>
-        {draft.name !== "Test Pilot" && <button className="btn link" onClick={() => edit({ name: "Test Pilot" })}>{tr("Назвать «Test Pilot»")}</button>}
+        {test ? draft.name !== "Test Pilot" && <button className="btn link" onClick={() => edit({ name: "Test Pilot" })}>{tr("Назвать «Test Pilot»")}</button>
+          : <div className="hint">{tr("Вход остаётся по той же почте. Название профиля в лаунчере не изменится.")}</div>}
       </div>
       <div className="field">
         <label htmlFor="tp-ship">{tr("Текущий корабль")}</label>
-        <PilotPicker id="tp-ship" label={tr("Текущий корабль")} value={draft.shipId} items={ships} onPick={shipId => edit({ shipId })} />
-        <div className="hint">{tr("При смене корабля пилот окажется на его стоянке, если не выбрать другое место.")}</div>
+        <PilotPicker id="tp-ship" label={tr("Текущий корабль")} value={draft.shipId} items={ships} disabled={!!shipBlock} onPick={shipId => edit({ shipId })} />
+        {shipBlock ? <div className="hint warn">{blockText(shipBlock)}</div>
+          : <div className="hint">{tr("При смене корабля пилот окажется на его стоянке, если не выбрать другое место.")}</div>}
       </div>
     </div>
+    {held.length > 0 && <details className="client-details tp-held">
+      <summary>{tr("Другие корабли, на которые сейчас нельзя пересесть: {0}", held.length)}<Icon name="chevronDown" size={12} /></summary>
+      <ul>{held.map(ship => <li key={ship.id}><b>{ship.name ?? ship.id}</b>{blockText(ship)}</li>)}</ul>
+    </details>}
     <div className="tp-wallet">
       {(Object.keys(balances) as Balance[]).map(key => {
-        const value = draft.money[key], valid = validCount(value, balances[key]);
+        const value = draft.money[key], valid = validAmount(value, snapshot.resources[key], balances[key]);
         return <div className="tp-wallet-row" key={key}>
           <div><label htmlFor={"tp-" + key}>{labels[key]}</label><div className="hint">{hints[key]}</div></div>
           <div>
@@ -4222,7 +4414,8 @@ function TestPilotMaterials({ snapshot, draft, edit }: PilotFields) {
   const labels = pilotGroupLabels();
   const { items, shared, used, max } = groupCapacity(snapshot, draft, group);
   const visible = items.filter(m => m.name.toLowerCase().includes(filter.trim().toLowerCase()));
-  const valid = items.every(m => validCount(draft.materials.get(m.id) ?? String(m.count), m.max));
+  const valid = items.every(m => validAmount(draft.materials.get(m.id) ?? String(m.count), m.count, m.max));
+  const groupBlock = blockOf(snapshot, `resources.${group}`);
   const adjust = (id: string, value: string) => edit({ materials: new Map(draft.materials).set(id, value) });
   return <>
     <div className="tp-tools">
@@ -4231,24 +4424,27 @@ function TestPilotMaterials({ snapshot, draft, edit }: PilotFields) {
           name: (["raw", "manufactured", "encoded"].includes(id) ? tr("Инженеры") : "Odyssey") + " · " + text }))}
         onPick={id => { setGroup(id as MaterialGroup); setFilter(""); }} />
       <div className="input"><input type="search" aria-label={tr("Поиск материала")} placeholder={tr("Поиск материала")} value={filter} onChange={e => setFilter(e.target.value)} /></div>
-      <button className="btn secondary" disabled={!!filter.trim() || !valid || used >= max}
+      <button className="btn secondary" disabled={!!filter.trim() || !!groupBlock || !fillable(snapshot, draft, group).length}
         onClick={() => edit({ materials: fillGroup(snapshot, draft, group) })}>{tr("Заполнить категорию")}</button>
     </div>
     <div className="tp-caption">
       <span>{shared ? tr("Odyssey · единый лимит категории") : tr("Инженеры · лимит у каждого материала свой")}</span>
-      <strong className={used > max ? "tp-error" : ""}>{valid ? used : "—"} / {max}</strong>
+      <strong className={shared && used > max ? "tp-error" : ""}>{valid && !groupBlock ? used : "—"} / {max}</strong>
     </div>
+    {groupBlock && <SetupNote tone="warn">{blockText(groupBlock)}</SetupNote>}
     <div className="tp-scroll tp-materials" key={group}>
       {!visible.length && <div className="tp-empty">{tr("Ничего не найдено")}</div>}
       {visible.map(item => {
         const value = draft.materials.get(item.id) ?? String(item.count);
         const limit = shared ? Math.max(0, max - used + Number(value)) : item.max;
-        const bad = !validCount(value, item.max);
+        const bad = !validAmount(value, item.count, item.max);
+        const block = groupBlock ?? materialBlock(snapshot, item);
         return <div className="tp-item" key={item.id}>
-          <label htmlFor={"tp-m-" + item.id} className={Number(value) !== item.count ? "tp-change" : ""}>{item.name}</label>
-          <div className={"input" + (bad ? " bad" : "")}><input id={"tp-m-" + item.id} inputMode="numeric" value={value} aria-invalid={bad}
+          <label htmlFor={"tp-m-" + item.id} className={Number(value) !== item.count ? "tp-change" : ""}>{item.name}
+            {block && !groupBlock && <span className="hint warn">{blockText(block)}</span>}</label>
+          <div className={"input" + (bad ? " bad" : "")}><input id={"tp-m-" + item.id} inputMode="numeric" value={value} aria-invalid={bad} disabled={!!block}
             onChange={e => adjust(item.id, e.target.value)} /></div>
-          <button type="button" className="btn ghost sm" title={tr("Максимум для этой позиции")} disabled={!Number.isFinite(limit)}
+          <button type="button" className="btn ghost sm" title={tr("Максимум для этой позиции")} disabled={!Number.isFinite(limit) || !!block}
             onClick={() => adjust(item.id, String(limit))}>{tr("Макс.")} {Number.isFinite(limit) ? limit : "—"}</button>
         </div>;
       })}
@@ -4262,6 +4458,10 @@ function TestPilotNavigation({ snapshot, draft, edit, search }: PilotFields & { 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const nav = snapshot.navigation;
+  // A pilot who may not move can still look up and unlock systems, and the other way round.
+  const moveBlock = blockOf(snapshot, "navigation.move") ?? blockOf(snapshot, "navigation.places");
+  const travelBlock = blockOf(snapshot, "navigation.travel"), unlockBlock = blockOf(snapshot, "navigation.unlock");
+  const notes = [moveBlock ?? travelBlock, unlockBlock].filter(block => !!block);
   const find = async () => {
     if (pending) return;
     setPending(true); setError(""); setResults(null);
@@ -4275,8 +4475,16 @@ function TestPilotNavigation({ snapshot, draft, edit, search }: PilotFields & { 
     edit({ unlock });
   };
   const current = draft.system;
-  const known = nav.systems.filter(s => !draft.unlock.has(s.id));
+  const known = useMemo(() => nav.systems.filter(s => !draft.unlock.has(s.id)), [nav.systems, draft.unlock]);
+  // Weeks of exploration are thousands of rows: typing in the search field must not build them again.
+  const knownRows = useMemo(() => known.map(s => <div className="tp-system" key={s.id}>
+    <span>{s.name}</span><span className="hint">{s.permit ? tr("Пропуск") : tr("Изучена")}</span>
+  </div>), [known]);
+  // "Not docked" in the present system is the place as it is now (in space or on a planet), never a move.
+  const stays = current.id === nav.systemId && !nav.docked;
+  const space = { id: "", name: stays ? tr("Текущее место") : tr("В космосе") };
   return <>
+    {notes.map(block => <SetupNote key={block.part} tone="warn">{blockText(block)}</SetupNote>)}
     <div className="tp-pair">
       <div className="field">
         <label htmlFor="tp-search">{tr("Найти систему")}</label>
@@ -4289,11 +4497,11 @@ function TestPilotNavigation({ snapshot, draft, edit, search }: PilotFields & { 
       </div>
       <div className="field">
         <label htmlFor="tp-station" className="ell">{current.name}</label>
-        <PilotPicker id="tp-station" label={current.name} value={draft.stationId} onPick={stationId => edit({ stationId })}
-          items={current.spaceAvailable === false ? current.stations : [{ id: "", name: tr("В космосе") }, ...current.stations]} />
+        <PilotPicker id="tp-station" label={current.name} value={draft.stationId} disabled={!!moveBlock} onPick={stationId => edit({ stationId })}
+          items={current.spaceAvailable === false && !stays ? current.stations : [space, ...current.stations]} />
       </div>
     </div>
-    <div className="hint">{tr("Найдите систему, чтобы выбрать станцию. Сервер проверит размер посадочной площадки.")}</div>
+    {!moveBlock && <div className="hint">{tr("Найдите систему, чтобы выбрать станцию. Сервер проверит размер посадочной площадки.")}</div>}
     <div className="tp-pair tp-charts">
       <div className="tp-chart">
         <div className="tp-caption">{tr("Результаты поиска")}</div>
@@ -4304,12 +4512,12 @@ function TestPilotNavigation({ snapshot, draft, edit, search }: PilotFields & { 
             const selected = s.id === current.id, active = draft.unlock.has(s.id);
             const permit = nav.systems.some(item => item.id === s.id && item.permit);
             return <div key={s.id} className="tp-system">
-              <button className="tp-target" aria-pressed={selected} disabled={s.spaceAvailable === false && !s.stations.length}
+              <button className="tp-target" aria-pressed={selected} disabled={!!moveBlock || (!!travelBlock && s.id !== nav.systemId) || (s.spaceAvailable === false && !s.stations.length)}
                 onClick={() => edit({ system: s, stationId: selected && s.stations.some(st => st.id === draft.stationId)
                   ? draft.stationId : s.spaceAvailable === false ? s.stations[0].id : "" })}>
                 <Icon name="pin" size={14} /><span>{s.name}</span>
               </button>
-              <button className="btn ghost sm" aria-pressed={active} disabled={permit || (!active && draft.unlock.size >= 32)}
+              <button className="btn ghost sm" aria-pressed={active} disabled={permit || !!unlockBlock || (!active && draft.unlock.size >= 32)}
                 onClick={() => toggle(s.id, s.name)}>{permit ? tr("Открыта") : active ? tr("Отменить") : tr("Открыть")}</button>
             </div>;
           })}
@@ -4320,9 +4528,7 @@ function TestPilotNavigation({ snapshot, draft, edit, search }: PilotFields & { 
         <div className="tp-scroll">
           {[...draft.unlock].map(([id, name]) => <div key={id} className="tp-system tp-change"><span>{name}</span>
             <button className="ibtn" aria-label={tr("Отменить")} onClick={() => toggle(id, name)}><Icon name="close" size={14} /></button></div>)}
-          {known.map(s => <div className="tp-system" key={s.id}>
-            <span>{s.name}</span><span className="hint">{s.permit ? tr("Пропуск") : tr("Изучена")}</span>
-          </div>)}
+          {knownRows}
         </div>
       </div>
     </div>
@@ -4330,9 +4536,11 @@ function TestPilotNavigation({ snapshot, draft, edit, search }: PilotFields & { 
   </>;
 }
 
-/** Rust supplies the Windows credential. No typed password or login flows through this dialog. */
-function TestPilotEditor({ name, serverKey, locked, onClose, onSaved }: {
-  name: string; serverKey: string; locked: boolean; onClose: () => void; onSaved: () => Promise<void>;
+/** The pilot editor (docs/v2/TEST-PILOT-EDITOR.md) of the installer's test pilot (`test`) or of any pilot whose server runs on this PC.
+ *  `password` is the one typed for this profile, else null: then Rust supplies the Windows credential. */
+function TestPilotEditor({ name, serverKey, password, test, locked, onClose, onSaved, onRejected }: {
+  name: string; serverKey: string; password: string | null; test: boolean; locked: boolean;
+  onClose: () => void; onSaved: () => Promise<void>; onRejected: () => void;
 }) {
   const [snapshot, setSnapshot] = useState<PilotSnapshot>();
   const [draft, setDraft] = useState<PilotDraft>();
@@ -4343,10 +4551,19 @@ function TestPilotEditor({ name, serverKey, locked, onClose, onSaved }: {
   const savingRef = useRef(false);
   const [attempt, setAttempt] = useState(0);
   const box = useRef<HTMLElement>(null);
+  // Latest values by reference: a changed password or callback must not read the save again and drop what was typed.
+  const rejected = useRef(onRejected), secret = useRef(password);
+  rejected.current = onRejected; secret.current = password;
   const call = useCallback(async (request: PilotRequest) => {
-    const result = await backend.testPilot(name, serverKey, request);
-    if (!result.ok) throw new Error(result.message || result.error || tr("Сервер отклонил запрос."));
-    return result;
+    const typed = secret.current;
+    const result = await backend.testPilot(name, serverKey, typed, request);
+    if (result.ok) return result;
+    // Rust stops using a saved password the server refused; the sign-in card has to say so.
+    if (result.status === 401 && typed === null && result.code !== "no_password") rejected.current();
+    const issue = pilotIssue(result.code, result.status), text = result.message || result.error;
+    // The sidecar says in the launcher's language why nothing answered. A refusal without a code of its own is the server's own sentence.
+    if (issue) throw new Error(issue === "unreachable" && text ? text : pilotIssueText(issue));
+    throw new Error(text ? tr("Сервер отклонил запрос: {0}", text) : tr("Сервер отклонил запрос."));
   }, [name, serverKey]);
   useEffect(() => {
     box.current?.focus();
@@ -4391,19 +4608,20 @@ function TestPilotEditor({ name, serverKey, locked, onClose, onSaved }: {
     <Modal onClose={close} labelledBy="tp-title">
       <section className="sheet tp-sheet" ref={box} tabIndex={-1}>
         <header className="sheet-head">
-          <div className="grow"><h3 id="tp-title">{tr("Тест режим")}</h3><div className="sub">{snapshot?.name ?? name}</div></div>
+          <div className="grow"><h3 id="tp-title">{test ? tr("Тест режим") : tr("Редактор пилота")}</h3><div className="sub">{snapshot?.name ?? name}</div></div>
           <Segmented<PilotTab> label={tr("Раздел")} value={tab} onChange={setTab}
             options={[{ value: "pilot", label: tr("Пилот") }, { value: "materials", label: tr("Материалы") }, { value: "navigation", label: tr("Навигация") }]} />
           <button className="ibtn" disabled={saving} onClick={close} aria-label={tr("Закрыть")}><Icon name="close" /></button>
         </header>
         <fieldset className="tp-body" disabled={locked || saving}>
-          {fields ? tab === "pilot" ? <TestPilotDetails {...fields} /> : tab === "materials" ? <TestPilotMaterials {...fields} />
+          {fields ? tab === "pilot" ? <TestPilotDetails {...fields} test={test} /> : tab === "materials" ? <TestPilotMaterials {...fields} />
             : <TestPilotNavigation {...fields} search={search} />
             : <div className="tp-empty">{error ? <button className="btn secondary" onClick={() => setAttempt(n => n + 1)}>{tr("Повторить")}</button> : <span className="spin" />}</div>}
         </fieldset>
         {issue && <div className="tp-issue"><SetupNote tone="bad">{issue}</SetupNote></div>}
         <footer className="sheet-foot">
-          <span className="note">{tr("Перед сохранением сервер создаст резервную копию.")}</span>
+          <span className="note">{test ? tr("Перед сохранением сервер создаст резервную копию.")
+            : tr("Вы меняете настоящее сохранение. Перед каждой записью сервер делает его копию.")}</span>
           <button className="btn secondary" disabled={saving} onClick={close}>{tr("Отмена")}</button>
           <button className="btn primary" disabled={locked || !patch?.dirty || !!invalid?.size || saving} onClick={() => void save()}>
             {saving && <span className="spin" />}{tr("Сохранить")}
@@ -4946,7 +5164,7 @@ function RegisterWizard({ template, prefill, forced, frozen, onClose, openRegist
         <div className="card wsum">
           <dl className="kv" style={{ margin: 0 }}>
             <dt>{tr("Профиль")}</dt><dd title={`${s.name.trim()} (${host})`}>{s.name.trim()} ({host})</dd>
-            {tplProfile ? (
+            {template?.remote && tplProfile ? (
               <>
                 <dt>{tr("Сборка")}</dt><dd title={tplProfile.buildDirectory}><span className="mono" style={{ fontWeight: 400 }}>{shortPath(tplProfile.buildDirectory)}</span> <span className="dim" style={{ fontWeight: 400 }}>{tr("· как в «")}{template!.name}»</span></dd>
                 <dt>{tr("Игра")}</dt><dd className="mono" title={tplProfile.gameExecutable}>{shortPath(tplProfile.gameExecutable, 3)}</dd>
@@ -5558,7 +5776,12 @@ export default function App() {
   const [savedRejected, setSavedRejected] = useState(false);
 
   const [wizard, setWizard] = useState(DEMO_UI.wizard !== null);
-  const [wizardPrefill, setWizardPrefill] = useState<{ address: string; pin: string } | null>(null);
+  const [wizardPrefill, setWizardPrefill] = useState<{ address: string; pin: string; keepFor?: string } | null>(null);
+  // Profiles of the old type: replaced by a pilot on the server of this PC at start and after the checklist; what stopped it stays on the card.
+  const [oldNote, setOldNote] = useState<{ message: string; retry: boolean } | null>(null);
+  const [converting, setConverting] = useState(false);
+  const [oldPending, setOldPending] = useState(false);   // it is not known yet whether the conversion starts: nothing else may be opened meanwhile
+  const convertingRef = useRef(false);
   // The setup checklist: opened by itself on first start or while it is in progress (the sidecar decides: SetupView.autoOpen).
   const [setupView, setSetupView] = useState<SetupView | null>(null);
   const setupAsked = useRef(false);
@@ -5622,11 +5845,37 @@ export default function App() {
     return () => ac.abort();
   }, []);
 
+  /** "done": the old profiles are gone. "none": there is none, or this PC has no server of this installation. "blocked": the card says why. */
+  const convertOld = useCallback(async (): Promise<OldProfilesResult> => {
+    const stopped: OldProfilesResult = { state: "blocked" };
+    if (convertingRef.current) return stopped;
+    convertingRef.current = true;
+    setConverting(true);
+    setConfirm(null);   // an open «Delete» dialog follows the selection and would end up naming the new pilot
+    try {
+      const r = await backend.convertOldProfiles();
+      setOldNote(r.state === "blocked" && r.message ? { message: r.message, retry: r.retry === true } : null);
+      if (r.state !== "done") return r;
+      await refresh(true);
+      toast.success(r.commander ? tr("Профиль переведён на локальный сервер. Пилот: {0}", r.commander) : tr("Старый профиль убран: на локальном сервере уже есть профиль «{0}»", r.profile ?? ""));
+      return r;
+    } catch (e) {
+      setOldNote({ message: errText(e), retry: true });
+      return { ...stopped, message: errText(e) };
+    } finally { convertingRef.current = false; setConverting(false); }
+  }, [refresh]);
+  const hasOld = st?.profiles.some(p => !p.remote) ?? false;
+
   useEffect(() => {
     if (!st || setupAsked.current || DEMO_UI.wizard !== null) return;
     setupAsked.current = true;
-    backend.setup().then(v => { if (v.autoOpen || DEMO_UI.setup) setSetupView(v); }).catch(() => { /* an older sidecar without the checklist */ });
-  }, [st]);
+    const old = st.profiles.some(p => !p.remote);
+    setOldPending(old);
+    backend.setup().then(v => {
+      if (v.autoOpen || DEMO_UI.setup) setSetupView(v);
+      else if (old) void convertOld();
+    }).catch(() => { /* an older sidecar without the checklist */ }).finally(() => setOldPending(false));
+  }, [st, convertOld]);
 
   useEffect(() => {
     if (splashClosed) return;
@@ -5651,6 +5900,8 @@ export default function App() {
   const selRemote = sel?.remote ?? false;
   const selKey = sel?.serverKey ?? null;
   const selLegacy = sel?.legacyServerKey ?? null;
+  // Another server is selected: the checklist's one is no longer meant. Except when the conversion of old profiles made that selection.
+  useEffect(() => { if (selKey) setWizardPrefill(p => p?.keepFor !== undefined && p.keepFor === selNameRef.current ? p : null); }, [selKey]);
   const saveTerminal = useCallback(async (terminal: TerminalSettings) => { if (selName) await backend.setTerminal(selName, terminal); }, [selName]);
   const terminal = useTerminalDraft(sel, saveTerminal);
   const [preferences, setPreferences] = useState(false);
@@ -5725,7 +5976,18 @@ export default function App() {
     void load();
     const t = frozen ? 0 : window.setInterval(load, 30_000);
     return () => { alive = false; if (t) clearInterval(t); };
-  }, [selName, selRemote, frozen]);
+  }, [selName, selKey, selRemote, frozen]);   // selKey: the same profile name can move to another server, and this card is not that one's
+
+  /** Signs in with the saved password and shows the fresh card (with the administration tab and the pilot editor in it). False: the password was refused. */
+  const refreshCard = useCallback(async (name: string, serverKey: string, legacyServerKey: string | null, current: () => boolean): Promise<boolean> => {
+    const r = await backend.refreshSummary(name, serverKey, legacyServerKey);
+    if (r.savedPasswordRejected) {
+      rejectedSaved.current.add(name);
+      if (current()) setSavedRejected(true);
+    }
+    if (current() && r.summary) setSummaries(m => ({ ...m, [name]: r.summary }));
+    return !r.savedPasswordRejected;
+  }, []);
 
   const prevSel = useRef<string | null>(null);
   useEffect(() => {
@@ -5747,21 +6009,13 @@ export default function App() {
         // A saved password lets the card show who is on the profile without starting anything. After one 401 the
         // saved password is not tried again for this profile in this session (Rust blocks it too).
         if (!has || !selName || rejectedSaved.current.has(selName)) { if (has) alarmStatus(); else if (selName) setAlarms(m => ({ ...m, [selName]: { ...(m[selName] ?? ALARM_UNKNOWN), needsPassword: true } })); return; }
-        const name = selName;
-        backend.refreshSummary(name, selKey, selLegacy)
-          .then(r => {
-            if (r.savedPasswordRejected) {
-              rejectedSaved.current.add(name);
-              if (alive) setSavedRejected(true);
-            }
-            if (alive && r.summary) setSummaries(m => ({ ...m, [name]: r.summary }));
-            if (!r.savedPasswordRejected) alarmStatus();
-          })
+        refreshCard(selName, selKey, selLegacy, () => alive)
+          .then(accepted => { if (accepted) alarmStatus(); })
           .catch(() => { /* the cached (stale) card stays */ });
       })
       .catch(() => { if (alive) setStored(false); });
     return () => { alive = false; };
-  }, [selName, selKey, selLegacy, selRemote, readAlarm]);
+  }, [selName, selKey, selLegacy, selRemote, readAlarm, refreshCard]);
   // #endregion
 
   // #region derived state
@@ -5782,7 +6036,7 @@ export default function App() {
   const checks = st?.checks ?? [];
   const status = deriveStatus(observed, primary, steps, checks);
   const sessionBusy = BUSY_STATES.includes(sState) || playPending || stopPending || checkPending;
-  const busy = sessionBusy || modsSaving;
+  const busy = sessionBusy || modsSaving || converting || oldPending;
   const liveProfile = sState === "running" ? session.profile : null;
 
   // Alarm status after the game process exits (a failed login is counted when the game closes): once, when neither the game process nor a
@@ -5794,6 +6048,19 @@ export default function App() {
     wasGameActive.current = gameActive;
     if (ended && selName && selRemote) void readAlarm(selName, selKey, true);
   }, [gameActive, selName, selRemote, selKey, readAlarm]);
+
+  // The server came up after this profile was opened (after a PC start, or with «Запустить»): read the card again, once per server start. Never
+  // while a check, a game or the start command signs in (the server admits one sign-in per address at a time); a game start reads the card itself.
+  const selOnline = selName ? healths[selName]?.online : undefined;
+  const seenOffline = useRef<string | null>(null);
+  useEffect(() => {
+    if (selOnline === false) seenOffline.current = pilotCacheKey;
+    if (!selOnline || seenOffline.current !== pilotCacheKey) return;
+    if (gameRunning || sState === "running") { seenOffline.current = null; return; }
+    if (sessionBusy || localAction || !stored || savedRejected || !selName || !selKey) return;
+    seenOffline.current = null;
+    refreshCard(selName, selKey, selLegacy, () => selNameRef.current === selName).catch(() => { /* the cached (stale) card stays */ });
+  }, [selOnline, pilotCacheKey, gameRunning, sState, sessionBusy, localAction, stored, savedRejected, selName, selKey, selLegacy, refreshCard]);
   const checksOpen = checksOpenUser ?? (checkIntent || checks.some(c => c.status === "failed"));
   const checkingNow = checkPending || (checkIntent && sState === "checking");
 
@@ -5812,6 +6079,7 @@ export default function App() {
   const onSelect = (name: string) => {
     if (busy) return;
     setSt(s => s ? { ...s, selected: name } : s);
+    setWizardPrefill(null);
     setChecksOpenUser(null);
     backend.selectProfile(name).catch(e => { toast.error(errText(e)); void refresh(); });
   };
@@ -5838,13 +6106,7 @@ export default function App() {
       }
       if (status.online === stop) { toast.error(tr("Проверьте состояние сервера.")); return; }
       if (stop) { setMainTab("run"); toast.success(tr("Сервер остановлен")); return; }
-      toast.success(tr("Сервер запущен"));
-      // Keep the administration tab behind the normal authenticated summary.
-      if (stored && !rejectedSaved.current.has(name)) {
-        const refreshed = await backend.refreshSummary(name, selKey, selLegacy);
-        if (refreshed.savedPasswordRejected) rejectedSaved.current.add(name);
-        if (refreshed.summary) setSummaries(m => ({ ...m, [name]: refreshed.summary }));
-      }
+      toast.success(tr("Сервер запущен"));   // the card is read again as soon as the server is seen online (seenOffline)
     } catch (e) { toast.error(errText(e)); }
     finally { setLocalAction(null); }
   };
@@ -5940,7 +6202,7 @@ export default function App() {
   };
 
   const onSaveProfile = async (original: string | null, p: LaunchProfile) => {
-    const view = original ? await backend.updateProfile(original, p) : await backend.createProfile(p);
+    const view = original ? await backend.updateProfile(original, p, profiles.find(x => x.name === original)?.profile) : await backend.createProfile(p);
     setEditor(null);
     toast.success(original ? tr("Профиль «{0}» сохранён", view.name) : tr("Профиль «{0}» создан", view.name));
     // A new profile becomes the selected one; a renamed selected profile stays selected under its new name.
@@ -5997,22 +6259,31 @@ export default function App() {
     } catch (e) { toast.error(errText(e)); }
   };
 
-  /** Setup done: a profile for the chosen server is already selected by the sidecar. Registration opens (with that server filled in) only on
-   *  a fresh setup without any saved profile (SetupView.registerNext): profiles carried over by an EDO Setup upgrade are ready to play. */
-  const onSetupDone = (v: SetupView) => {
+  /** Setup done: a profile for the chosen server is already selected by the sidecar. Registration opens (with that server filled in) only
+   *  without any server profile (SetupView.registerNext): profiles carried over by an EDO Setup upgrade are ready to play. */
+  const onSetupDone = async (v: SetupView) => {
     setSetupView(null);
+    setWizardPrefill(null);
+    const old = hasOld ? await convertOld() : null;
+    if (old?.state === "done" && (old.commander || !v.server || v.server.knownProfile || v.registerNext)) return;
     void refresh(true);
-    if (v.server && v.registerNext) {
+    if (old?.state === "blocked") {   // the card says why; a registration form over it would lead to a second pilot
+      if (v.server) setWizardPrefill({ address: v.server.address, pin: v.server.pin });
+      toast.success(tr("Настройка завершена"));
+      if (sel?.remote && old.message) toast.error(old.message);   // the card belongs to a profile that is not on screen
+    } else if (v.server && v.registerNext) {
       setWizardPrefill({ address: v.server.address, pin: v.server.pin });
       setWizard(true);
     } else if (v.server?.knownProfile) toast.success(tr("Настройка завершена · профиль «{0}» готов к игре", v.server.knownProfile));
-    else if (v.server) toast.success(tr("Настройка завершена. Чтобы завести аккаунт на сервере {0}, нажмите «Создать пилота».", v.server.host));
-    else toast.success(tr("Настройка завершена"));
+    else if (v.server) {
+      setWizardPrefill({ address: v.server.address, pin: v.server.pin, keepFor: old?.profile ?? undefined });   // «Создать пилота» opens with the server just chosen
+      toast.success(tr("Настройка завершена. Чтобы завести аккаунт на сервере {0}, нажмите «Создать пилота».", v.server.host));
+    } else toast.success(tr("Настройка завершена"));
   };
 
   const onRegistered = (done: { commanderName: string } | null) => {
     setWizard(false);
-    setWizardPrefill(null);
+    if (done || sel?.remote) setWizardPrefill(null);   // a cancelled first pilot keeps the server chosen in the checklist
     if (done) toast.success(tr("Командир {0} зарегистрирован", done.commanderName));
   };
 
@@ -6081,6 +6352,7 @@ export default function App() {
   const alarmCtx = sel ? alarmView(alarms[sel.name], { remote: sel.remote, gameRunning, sessionBusy: busy, dismissed: alarmDismissed[sel.name] === true }) : null;
   const alarmStatus = sel ? alarms[sel.name]?.status ?? null : null;
   const localTest = !!(selPilotSave?.localTestPilot && selRemote && selKey && !pilotSaveError);
+  const canEditPilot = localTest || !!(selName && selRemote && selKey && summaries[selName]?.pilotEditor);
   const pilotSaveCard = localTest ? (
     <section className="gcard c-pilotsave">
       <div className="sec-title"><h2>{tr("Тест режим")}</h2></div>
@@ -6173,7 +6445,7 @@ export default function App() {
               {primary.kind === "starting" && !stopPending && (
                 <button className="btn ghost lg" onClick={onStop}>{tr("Отмена")}</button>
               )}
-              <button className={`btn secondary lg${checkingNow ? " busy" : ""}`} onClick={onCheck} disabled={busy}>
+              <button className={`btn secondary lg${checkingNow ? " busy" : ""}`} onClick={onCheck} disabled={busy || !sel.remote}>
                 {checkingNow ? <span className="spin" /> : <Icon name="check" size={16} stroke={2.2} />}
                 {checkingNow ? tr("Проверка…") : tr("Проверить")}
               </button>
@@ -6190,16 +6462,27 @@ export default function App() {
               )}
             </div>
 
-            <div className="main-tabs gd-tabs">
+            {sel.remote && <div className="main-tabs gd-tabs">
               <Segmented<typeof mainTab> className="sm" label={tr("Раздел")} value={mainTab === "admin" && !showAdmin ? "run" : mainTab}
                 onChange={value => { if (!modsSaving) setMainTab(value); }}
                 options={[{ value: "run", label: tr("Запуск") }, ...(adminVisible ? [{ value: "admin" as const, label: tr("Сервер") }] : []),
                   { value: "mods", label: tr("Моды") }]} />
               {selRemote && selKey && <button type="button" className="btn secondary gd-open" disabled={busy}
                 onClick={()=>setAtlasProfile(pilotCacheKey)}>✦ {uiLanguage()==="ru"?"Галактика":"Galaxy"}</button>}
-            </div>
+              {canEditPilot && !localTest && <button type="button" className="btn secondary gd-open test-pilot-open" aria-haspopup="dialog" disabled={busy || gameRunning}
+                title={busy || gameRunning ? tr("Доступно после выхода из игры") : undefined} onClick={() => setTestEditor(pilotCacheKey)}>
+                <Icon name="settings" size={14} />{tr("Редактор пилота")}
+              </button>}
+            </div>}
 
-            {mainTab === "mods" ? (
+            {!sel.remote ? (
+              <div className="content old-content">
+                {loadBanner}
+                <OldProfileCard sel={sel} working={profiles.find(p => p.remote) ?? null} locked={busy} converting={converting} note={oldNote}
+                  onRetry={() => void convertOld()} onOpen={onSelect} onRegister={() => setWizard(true)}
+                  onConnect={() => setEditor("edit")} onDelete={() => setConfirm("delete")} />
+              </div>
+            ) : mainTab === "mods" ? (
               <div className="content mods-content">
                 {loadBanner}
                 <ProfileMods key={pilotCacheKey} name={sel.name} onWriting={setModsSaving}
@@ -6212,25 +6495,19 @@ export default function App() {
                 <ServerTab key={sel.name} sel={sel} password={typedFor(sel.name)} frozen={frozen} onRefused={onAdminRefused} />
               </div>
             ) : (
-            <div className={`content${sel.remote ? "" : " offline"}`}>
+            <div className="content">
               {loadBanner}
               {alarmOffer}
               <div className="col col-a">
-                {sel.remote ? (
-                  <>
                     {(!selPilotSave?.localTestPilot || stored === false || savedRejected) && <LoginCard sel={sel} password={password} setPassword={v => { passwordOwner.current = sel.name; setPassword(v); if (pwError) setPwError(null); }}
                       stored={stored} rejected={savedRejected} remember={remember} setRemember={setRemember} pwError={pwError} locked={busy}
                       onForget={() => setConfirm("forget")} onForgetRejected={() => void onForget()} onEnter={() => { if (primary.kind === "play") void onPlay(); }} inputRef={pwRef} />}
                     <TerminalCard terminal={terminal} locked={busy} onOpen={() => setPreferences(true)} />
-                  </>
-                ) : <StartSteps sel={sel} session={session} steps={steps} checks={checks} checksOpen={checksOpen}
-                    setChecksOpen={v => setChecksOpenUser(v)} checkOnly={checkIntent} logOpen={logOpen} onOpenLog={() => setLogOpen(true)}
-                    crash={crashBanner} onCrashReport={() => setCrashReport(true)} onDismissCrash={dismissCrash} />}
               </div>
               <div className="col col-b">
-                {sel.remote ? <StartSteps sel={sel} session={session} steps={steps} checks={checks} checksOpen={checksOpen}
+                <StartSteps sel={sel} session={session} steps={steps} checks={checks} checksOpen={checksOpen}
                     setChecksOpen={v => setChecksOpenUser(v)} checkOnly={checkIntent} logOpen={logOpen} onOpenLog={() => setLogOpen(true)}
-                    crash={crashBanner} onCrashReport={() => setCrashReport(true)} onDismissCrash={dismissCrash} /> : <TerminalCard terminal={terminal} locked={busy} onOpen={() => setPreferences(true)} />}
+                    crash={crashBanner} onCrashReport={() => setCrashReport(true)} onDismissCrash={dismissCrash} />
               </div>
               <div className="col col-c">
                 {/* The pilot save card (release S1 gate) goes first while it blocks «Играть», so the fix is in view without scrolling. */}
@@ -6290,7 +6567,9 @@ export default function App() {
       {confirm === "delete" && sel && (
         <ConfirmDialog title={tr("Удалить профиль?")} confirmLabel={tr("Удалить")}
           body={<>{tr("Профиль")} <span className="hl" title={sel.name}>{sel.name}</span> {tr("исчезнет из списка.")}</>}
-          hint={tr("Командир и сохранения на сервере останутся. Сохранённый пароль останется в Windows, пока вы его не забудете.")}
+          hint={!sel.remote ? tr("Папка со старыми сохранениями этого профиля останется на диске.") : isGeneratedPilot(sel.profile.remoteSolo?.email)
+            ? tr("Командир и сохранения на сервере останутся, пароль тоже останется в Windows. Чтобы вернуть профиль, подключите его к этому серверу с почтой {0}.", sel.profile.remoteSolo?.email ?? "")
+            : tr("Командир и сохранения на сервере останутся. Сохранённый пароль будет удалён из Windows, если он не нужен другому профилю.")}
           onConfirm={onDelete} onCancel={() => setConfirm(null)} />
       )}
       {confirm === "forget" && sel && (
@@ -6307,8 +6586,10 @@ export default function App() {
       {atlasProfile&&atlasProfile===pilotCacheKey&&selName&&selKey&&selRemote&&<GalaxyDirector key={pilotCacheKey}
         call={request=>backend.director(selName,selKey,localTest?null:typedFor(selName)||null,request)}
         busy={busy||gameRunning} ru={uiLanguage()==="ru"} onClose={()=>setAtlasProfile(null)}/>}
-      {localTest && selName && selKey && testEditor === pilotCacheKey && (
-        <TestPilotEditor name={selName} serverKey={selKey} locked={busy || gameRunning} onClose={() => setTestEditor(null)}
+      {selName && selKey && testEditor === pilotCacheKey && (
+        <TestPilotEditor name={selName} serverKey={selKey} password={localTest ? null : typedFor(selName) || null} test={localTest}
+          locked={busy || gameRunning} onClose={() => setTestEditor(null)}
+          onRejected={() => { rejectedSaved.current.add(selName); setSavedRejected(true); }}
           onSaved={async () => {
             setTestEditor(null);
             setPilotSaveTick(t => t + 1);
@@ -6327,13 +6608,13 @@ export default function App() {
       )}
       {wizard && (
         <RegisterWizard template={sel} prefill={wizardPrefill} forced={DEMO_UI.wizard} frozen={frozen} onClose={onRegistered}
-          openRegistration={sel && sel.serverKey && adminVisible ? () => backend.admin({
+          openRegistration={!wizardPrefill && sel && sel.serverKey && adminVisible ? () => backend.admin({
             name: sel.name, serverKey: sel.serverKey, password: typedFor(sel.name) || null,
             operation: "registration", arguments: { accepting: true },
           }) : undefined} />
       )}
       {setupView && !wizard && (
-        <SetupWizard key="setup" initial={setupView} onClose={() => setSetupView(null)} onDone={onSetupDone} />
+        <SetupWizard key="setup" initial={setupView} onClose={() => { setSetupView(null); if (hasOld) void convertOld(); }} onDone={v => void onSetupDone(v)} />
       )}
       {closePopup}
       <Toasts />

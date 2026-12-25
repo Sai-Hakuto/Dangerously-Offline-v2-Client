@@ -150,7 +150,7 @@ internal sealed class ServerMods(LauncherMods bridge, IRemoteServer server, Time
 
     public void Acknowledge(LaunchProfile profile)
     {
-        if (profile.RemoteSolo is not { } remote) throw new InvalidOperationException(UiText.Tr("Моды сервера есть только у профиля удалённого сервера.", "Server mods exist only for a remote server profile."));
+        if (profile.RemoteSolo is not { } remote) throw new InvalidOperationException(UiText.Tr("Моды сервера есть только у профиля с сервером.", "Server mods exist only for a profile with a server."));
         Directory.CreateDirectory(Servers);
         var file = AckFile(remote);
         File.WriteAllText(file + ".tmp", new JsonObject { ["labNoticeAcknowledged"] = true, ["at"] = clock.GetUtcNow().ToString("O") }.ToJsonString());
@@ -285,7 +285,7 @@ internal sealed class ServerMods(LauncherMods bridge, IRemoteServer server, Time
     /// <summary>«Проверить»: the local build of a selection (nothing is sent). Its draft is what «Сохранить в ожидание» stages for this server.</summary>
     public async Task<JsonNode> ComposeAsync(LaunchProfile profile, IReadOnlyList<string> packages, CancellationToken cancellation)
     {
-        if (profile.RemoteSolo is not { } remote) throw new InvalidOperationException(UiText.Tr("Моды сервера есть только у профиля удалённого сервера.", "Server mods exist only for a remote server profile."));
+        if (profile.RemoteSolo is not { } remote) throw new InvalidOperationException(UiText.Tr("Моды сервера есть только у профиля с сервером.", "Server mods exist only for a profile with a server."));
         var chosen = CheckSelection(packages);
         var reply = await bridge.RunServerSet(new JsonObject { ["action"] = "compose-server-set", ["packages"] = new JsonArray(chosen.Select(p => (JsonNode)p).ToArray()) }, cancellation);
         if (reply["draft"] is not JsonObject draft) throw new InvalidDataException("The mod manager returned no draft.");

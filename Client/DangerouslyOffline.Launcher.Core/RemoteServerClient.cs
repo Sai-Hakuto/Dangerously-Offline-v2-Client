@@ -176,7 +176,7 @@ public sealed class RemoteServerClient(TimeProvider? clock = null) : IRemoteServ
 
     private static SummaryResult Unsupported() => new(SummaryStatus.Unsupported, null, UiText.Tr("Сервер проверит пароль при входе в игру", "The server will check the password when you enter the game"));
 
-    internal static string Explain(Exception error) => error switch
+    public static string Explain(Exception error) => error switch
     {
         HttpRequestException { InnerException: System.Security.Authentication.AuthenticationException }
             => UiText.Tr("сертификат сервера не совпадает с отпечатком в профиле", "the server certificate does not match the fingerprint in the profile"),

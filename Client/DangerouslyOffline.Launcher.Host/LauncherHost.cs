@@ -57,10 +57,12 @@ public sealed record ProfileView(string Name, bool Remote, string? ServerKey, st
     public float? CoreChance { get; init; }
     /// <summary>Set on edit/delete replies: server keys no profile uses any more (their saved password can be forgotten).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<string>? OrphanedServerKeys { get; init; }
+    /// <summary>Set on an edit reply: the saved generated password is to be copied from this key to <see cref="ServerKey"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? PasswordFromServerKey { get; init; }
     /// <summary>«Терминал командира (F10)» for this profile.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public TerminalView? Terminal { get; init; }
     /// <summary>The server in owner words (live 48081 / test 48091 / other / offline).</summary>
-    public ServerPlacement Server { get; init; } = new(ServerPlacement.Offline, UiText.Tr("Офлайн-игра", "Offline game"), "", null);
+    public ServerPlacement Server { get; init; } = ServerPlacement.Of(new LaunchProfile());
     /// <summary>The pilot (account e-mail, lower case) whose profiles on other servers form the server switch; null offline.</summary>
     public string? Pilot { get; init; }
     /// <summary>The game copy and EDO client build this profile runs (set in <see cref="LauncherHost.State"/>).</summary>
@@ -76,6 +78,8 @@ public sealed record SummaryView(string Commander, long? Credits, SummaryShip? S
 {
     /// <summary>The server said this account is an administrator (docs/SERVER-ADMIN-TAB.md); the admin tab shows only then.</summary>
     public bool Administrator { get; init; }
+    /// <summary>The pilot editor may be offered: the server said so and the profile names a server on this PC (docs/v2/TEST-PILOT-EDITOR.md).</summary>
+    public bool PilotEditor { get; init; }
 }
 /// <summary>An admin call's outcome for the Tauri shell: a refusal by the server is a normal reply, not a failure of the sidecar.</summary>
 public sealed record AdminReply(bool Ok, int Status, System.Text.Json.Nodes.JsonNode? Data, string? Error, string? Code, int? RetryAfter);
@@ -210,7 +214,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
                 Client = clients.GetValueOrDefault(p.Name) ?? ClientPlacement.Of(p, packageClient, _ => null),
                 ModsAvailable = mods.Available(p) || mods.Player.Available(p)
             }).ToArray();
-            var selected = repository.State.Selected is { } name && profiles.Any(p => ProfileMerge.SameName(p.Name, name)) ? profiles.First(p => ProfileMerge.SameName(p.Name, name)).Name : profiles.FirstOrDefault()?.Name;
+            var selected = repository.State.Selected is { } name && profiles.Any(p => ProfileMerge.SameName(p.Name, name)) ? profiles.First(p => ProfileMerge.SameName(p.Name, name)).Name : ProfileRepository.FirstUsable(repository.Profiles)?.Name;
             return new(profiles, selected, sessionView, steps.ToArray(), checks.ToArray(), log.ToArray(), OpenError ?? repository.LoadError, repository.OverflowNotice,
                 new LauncherView(package.Label, package.Revision, package.Directory), repository.UiLanguage ?? "auto") { Crash = CrashNoticeLocked() };
         }
@@ -221,14 +225,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
         var remote = profile.RemoteSolo is not null;
         var server = ServerPlacement.Of(profile);
         // The server, not the language: two profiles of one pilot differ by server (RU/EN is a setting on the main screen).
-        var subtitle = remote
-            ? server.Short
-            : UiText.Tr("Офлайн · инженеры: ", "Offline · engineers: ") + profile.EngineerAccess switch
-            {
-                "open" => UiText.Tr("открытый", "open"), "simplified" => UiText.Tr("упрощённый", "simplified"), "missions" => UiText.Tr("через миссии", "via missions"),
-                "progression" => UiText.Tr("прогрессия", "progression"), "faithful" => UiText.Tr("как в игре", "as in the game"), "easy" => UiText.Tr("лёгкий", "easy"), var other => other
-            };
-        return new(profile.Name, remote, ServerKey.For(profile), ServerKey.Legacy(profile), Initials(profile.Name), subtitle, JsonSerializer.SerializeToNode(profile, ProfileStore.Options)!)
+        return new(profile.Name, remote, ServerKey.For(profile), ServerKey.Legacy(profile), Initials(profile.Name), server.Short, JsonSerializer.SerializeToNode(profile, ProfileStore.Options)!)
             { Server = server, Pilot = PilotKey.For(profile), CoreChance = CoreChanceOf(profile) };
     }
 
@@ -245,10 +242,14 @@ public sealed partial class LauncherHost : IAsyncDisposable
 
     public SummaryView? Summary(string name)
     {
-        var key = ServerKey.For(repository.Get(name));
+        var profile = repository.Get(name);
+        var key = ServerKey.For(profile);
         if (repository.Server(key)?.Summary is not { } summary) return null;
         bool fresh; lock (sync) fresh = freshSummaries.Contains(key!);
-        return new(summary.Commander, summary.Credits, summary.Ship, summary.Location, summary.At, !fresh) { Administrator = summary.Administrator };
+        return new(summary.Commander, summary.Credits, summary.Ship, summary.Location, summary.At, !fresh)
+        {
+            Administrator = summary.Administrator, PilotEditor = summary.PilotEditor && ConnectionString.IsThisPc(profile.RemoteSolo!)
+        };
     }
 
     /// <summary>
@@ -293,7 +294,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
     {
         var profile = repository.Get(name);
         RequireVaultKey(profile, vaultKey);
-        if (profile.RemoteSolo is not { } remote) return new(false, 404, null, UiText.Tr("Настройки сервера есть только у профиля удалённого сервера.", "Server settings exist only for a remote server profile."), "unavailable", null);
+        if (profile.RemoteSolo is not { } remote) return new(false, 404, null, UiText.Tr("Настройки сервера есть только у профиля с сервером.", "Server settings exist only for a profile with a server."), "unavailable", null);
         if (string.IsNullOrEmpty(password)) return new(false, 401, null, UiText.Tr("Нужен пароль.", "A password is required."), "no_password", null);
         if (operation is "local.start" or "local.stop")
             return await LocalPowerAsync(name, remote, password, operation == "local.start");
@@ -318,7 +319,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
     {
         var profile = repository.Get(name);
         RequireVaultKey(profile, vaultKey);
-        if (profile.RemoteSolo is not { } remote) return new(false, 404, null, UiText.Tr("Аварийный режим есть только у профиля удалённого сервера.", "Alarm mode exists only for a remote server profile."), "unavailable", null);
+        if (profile.RemoteSolo is not { } remote) return new(false, 404, null, UiText.Tr("Аварийный режим есть только у профиля с сервером.", "Alarm mode exists only for a profile with a server."), "unavailable", null);
         if (string.IsNullOrEmpty(password)) return new(false, 401, null, UiText.Tr("Нужен пароль.", "A password is required."), "no_password", null);
         var execute = operation == "rescue" && !dryRun;
         if (execute)
@@ -373,9 +374,19 @@ public sealed partial class LauncherHost : IAsyncDisposable
     public ProfileView Update(string name, LaunchProfile profile)
     {
         lock (sync) { if (Busy && Owns(name)) throw Locked(); }
-        var view = View(repository.Update(name, profile, out var orphaned)) with { OrphanedServerKeys = orphaned };
+        var old = repository.Get(name);
+        var next = repository.Update(name, profile, out var orphaned);
+        var view = View(next) with { OrphanedServerKeys = orphaned, PasswordFromServerKey = GeneratedKeyBefore(old, next) };
         Changed(UiText.Tr("Профиль «{0}» сохранён", "Profile “{0}” saved", view.Name)); return view;
     }
+    /// <summary>The key that holds the generated password after an edit moved the same account of the same server to another address, else null.
+    /// Never across a fingerprint change: a saved password must not reach a server with another certificate.</summary>
+    private static string? GeneratedKeyBefore(LaunchProfile old, LaunchProfile next) =>
+        old.RemoteSolo is { } from && next.RemoteSolo is { } to && GeneratedPilot.Is(from.Email)
+        && string.Equals(from.Email, to.Email, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(from.CertificateSha256, to.CertificateSha256, StringComparison.OrdinalIgnoreCase)
+        && ServerKey.For(old) is { } key && key != ServerKey.For(next) ? key : null;
+
     /// <summary>The main screen's RU/EN switch: the language of this pilot on every server (<see cref="ProfileRepository.SetLanguage"/>).
     /// Refused while a check or game of one of those profiles runs (the change applies to the next start anyway).</summary>
     public IReadOnlyList<string> SetLanguage(string name, string language)
@@ -410,7 +421,12 @@ public sealed partial class LauncherHost : IAsyncDisposable
         Changed(UiText.Tr("Профиль «{0}» сохранён", "Profile “{0}” saved", view.Name));
         return view;
     }
-    public ProfileView Duplicate(string name) { var view = View(repository.Duplicate(name)); Changed(UiText.Tr("Создана копия «{0}»", "Copy “{0}” created", view.Name)); return view; }
+    public ProfileView Duplicate(string name)
+    {
+        if (repository.Get(name) is { RemoteSolo: null } old) throw new InvalidDataException(UiText.Tr("Профиль «{0}» старого типа, без сервера: копию сделать нельзя. Сначала подключите его к серверу.",
+            "Profile “{0}” is of an old type without a server and cannot be copied. Connect it to a server first.", old.Name));
+        var view = View(repository.Duplicate(name)); Changed(UiText.Tr("Создана копия «{0}»", "Copy “{0}” created", view.Name)); return view;
+    }
     public IReadOnlyList<string> Delete(string name)
     {
         lock (sync) { if (Busy && Owns(name)) throw Locked(); }
@@ -428,6 +444,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
         CancellationToken cancellation = default)
     {
         var (normalizedAddress, normalizedPin) = RemoteRegistration.Normalize(address, pin);
+        // A named template of the old type still gives its game file and language, never its build folder (TemplateFor).
         var template = templateName is not null && repository.Profiles.Any(p => ProfileMerge.SameName(p.Name, templateName)) ? repository.Get(templateName)
             : repository.Profiles.FirstOrDefault(p => p.RemoteSolo is not null) ?? repository.Profiles.FirstOrDefault();
         repository.RequireStateRead();   // before the server is asked: an account whose profile cannot be saved would be lost to the player
@@ -515,13 +532,17 @@ public sealed partial class LauncherHost : IAsyncDisposable
     private bool Busy => sessionView.State is "checking" or "starting" or "running" or "stopping";
     private bool Owns(string name) => sessionView.Profile is { } owner && ProfileMerge.SameName(owner, name);
     private static HostBusyException Locked() => new(UiText.Tr("Профиль занят: идёт проверка или игра. Сначала остановите её.", "The profile is busy: a check or a game is running. Stop it first."));
+    /// <summary>The old profile type without a server: kept and shown, never started (its launch path lives on in Launcher.Core for the WPF window).</summary>
+    private static LaunchProfile WithServer(LaunchProfile profile) => profile.RemoteSolo is not null ? profile
+        : throw new InvalidDataException(UiText.Tr("Профиль «{0}» старого типа, без сервера, и больше не запускается. Подключите его к серверу или удалите.",
+            "Profile “{0}” is of an old type without a server and can no longer be started. Connect it to a server or delete it.", profile.Name));
     private void Changed(string note) { Append(note, "info"); PublishState(); }
 
     // ---------------------------------------------------------------- check and start
 
     public async Task<IReadOnlyList<CheckView>> CheckAsync(string name, CancellationToken cancellation)
     {
-        var profile = LaunchProfileFor(name);
+        var profile = WithServer(LaunchProfileFor(name));
         await Begin("checking", profile, UiText.Tr("Проверка «{0}»", "Checking “{0}”", profile.Name), cancellation);
         try
         {
@@ -552,7 +573,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
     /// profile's server key, so a saved password is never sent to another server.</param>
     public async Task<StartReply> StartAsync(string name, string? password, CancellationToken cancellation, string? vaultKey = null)
     {
-        var profile = LaunchProfileFor(name);
+        var profile = WithServer(LaunchProfileFor(name));
         var key = ServerKey.For(profile);
         RequireVaultKey(profile, vaultKey);
         await Begin("starting", profile, UiText.Tr("Запуск «{0}»", "Starting “{0}”", profile.Name), cancellation);
@@ -645,10 +666,10 @@ public sealed partial class LauncherHost : IAsyncDisposable
 
     // ---------------------------------------------------------------- personal terminal
 
-    /// <summary>Why this profile cannot run the terminal, or null. Offline profiles have no server data for it (it would show mock data).</summary>
+    /// <summary>Why this profile cannot run the terminal, or null. A profile of the old type has no server data for it (it would show mock data).</summary>
     public string? TerminalUnavailable(LaunchProfile profile) => TerminalUnavailable(profile, TerminalPackage.VerifyCached(options.TerminalPackage));
     private static string? TerminalUnavailable(LaunchProfile profile, string? packageProblem) =>
-        profile.RemoteSolo is null ? UiText.Tr("Только для удалённого соло: терминал показывает данные сервера.", "Remote solo only: the terminal shows the server data.")
+        profile.RemoteSolo is null ? UiText.Tr("У этого профиля нет сервера, а терминал показывает данные сервера.", "This profile has no server, and the terminal shows server data.")
         : packageProblem is { } problem ? UiText.Tr("Терминал недоступен: {0}.", "Terminal unavailable: {0}.", problem) : null;
 
     private TerminalView TerminalOf(LaunchProfile profile, string? packageProblem, string gameAccent) => new(repository.Terminal(profile.Name), TerminalUnavailable(profile, packageProblem), gameAccent);

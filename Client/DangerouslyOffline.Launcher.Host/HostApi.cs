@@ -145,6 +145,15 @@ public static class HostApi
                 throw new InvalidDataException("Field packages must be a list of SHA-256 texts.");
             return Ok(await host.ComposeServerModsAsync(name, list.Select(item => item!.GetValue<string>()).ToArray(), ct));
         });
+        // What a new profile starts with, so that the player does not have to find the folders.
+        app.MapGet("/api/profile-defaults", async (CancellationToken cancel) =>
+        {
+            var (buildDirectory, gameExecutable) = await host.ProfileDefaultsAsync(cancel);
+            return Ok(new { buildDirectory, gameExecutable });
+        });
+        // Asked by the dialog before it saves: does the chosen build folder hold the game client (LaunchBuild.HoldsClient)?
+        app.MapPost("/api/client-folder", async (HttpRequest request) =>
+            Ok(new { ok = LaunchBuild.HoldsClient(Text(await Body(request), "directory")) }));
         app.MapPost("/api/profiles", async (HttpRequest request) => Ok(host.Create(await ProfileBody(request))));
         app.MapPut("/api/profiles/{name}", async (string name, HttpRequest request) => Ok(host.Update(name, await ProfileBody(request))));
         app.MapPut("/api/profiles/{name}/terminal", async (string name, HttpRequest request) =>
@@ -197,6 +206,13 @@ public static class HostApi
             catch (RegistrationException error)
             { return Ok(new { ok = false, error = error.Message, code = RegistrationCode(error), retryAfter = error.RetryAfterSeconds }); }
             finally { Array.Clear(password); }
+        });
+        // Profiles of the old type (docs/release/OLD-PROFILES.md). Called by the Tauri shell only: it generates and saves the password.
+        app.MapPost("/api/old-profiles/plan", async (CancellationToken cancel) => Ok(await host.PlanOldProfilesAsync(cancel)));
+        app.MapPost("/api/old-profiles/convert", async (HttpRequest request, CancellationToken cancel) =>
+        {
+            var body = await Body(request);
+            return Ok(await host.ConvertOldProfilesAsync(Text(body, "password"), cancel, serverKey: Text(body, "serverKey")));
         });
         // The setup checklist (RELEASE-ONBOARDING-SPEC.md 2.1, 4.6; P1). A refusal in the current state is a 409 {error, code}.
         app.MapGet("/api/setup", async (CancellationToken cancel) => Ok(await host.SetupViewAsync(cancel)));
@@ -267,7 +283,7 @@ public static class HostApi
         app.MapPost("/api/profiles/{name}/test-pilot", async (string name, HttpRequest request, CancellationToken cancel) =>
         {
             var body = await Body(request);
-            return Ok(await host.TestPilotAsync(name, Required(body, "password"), Required(body, "serverKey"), body, cancel));
+            return Ok(await host.TestPilotAsync(name, Text(body, "password") ?? "", Required(body, "serverKey"), body, cancel));
         });
         app.MapPost("/api/profiles/{name}/admin", async (string name, HttpRequest request, CancellationToken cancel) =>
         {

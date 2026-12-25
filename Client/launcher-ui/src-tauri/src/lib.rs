@@ -312,6 +312,20 @@ fn vault_forget(state: tauri::State<'_, AppState>, server_key: String) -> Result
     state.vault.delete(&server_key)
 }
 
+/// Copies a generated password to the key its profile has after an edit (the sidecar names both). The old entry stays: nobody knows the
+/// password, so no step may leave Windows without it. A password already saved under the new key wins.
+pub fn copy_password(vault: &dyn Vault, from: &str, to: &str) -> Result<(), String> {
+    match (vault.get(from)?, vault.get(to)?) {
+        (Some(password), None) => vault.set(to, &password),
+        _ => Ok(()),
+    }
+}
+
+#[tauri::command]
+fn vault_copy(state: tauri::State<'_, AppState>, from_server_key: String, server_key: String) -> Result<(), String> {
+    copy_password(state.vault.as_ref(), &from_server_key, &server_key)
+}
+
 #[derive(Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayResult {
@@ -609,19 +623,22 @@ async fn alarm_mode(
     .await
 }
 
-/// Only the generated local pilot's saved credential can be used. The sidecar checks the selected
-/// profile, exact pinned local server, and whether the game is running before forwarding the request.
+/// The pilot editor (docs/v2/TEST-PILOT-EDITOR.md): the typed password, else the one saved under this profile's key, always bound to the
+/// profile that was selected when the editor opened. The sidecar checks that the profile names a pinned server on this PC and that the game
+/// is closed; the server decides everything else.
 fn test_pilot_body(
-    action: &str, query: Option<String>, version: Option<String>, changes: Option<serde_json::Value>,
+    server_key: &str, action: &str, query: Option<String>, version: Option<String>, changes: Option<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
-    match (action, query, version, changes) {
-        ("read", None, None, None) => Ok(serde_json::json!({ "action": action })),
+    let mut body = match (action, query, version, changes) {
+        ("read", None, None, None) => serde_json::json!({ "action": action }),
         ("search", Some(q), None, None) if (1..=96).contains(&q.trim().encode_utf16().count()) =>
-            Ok(serde_json::json!({ "action": action, "query": q.trim() })),
+            serde_json::json!({ "action": action, "query": q.trim() }),
         ("save", None, Some(v), Some(c)) if !v.is_empty() && c.as_object().is_some_and(|o| !o.is_empty()) =>
-            Ok(serde_json::json!({ "action": action, "version": v, "changes": c })),
-        _ => Err("Invalid test pilot request.".into()),
-    }
+            serde_json::json!({ "action": action, "version": v, "changes": c }),
+        _ => return Err("Invalid pilot editor request.".into()),
+    };
+    body["serverKey"] = serde_json::Value::String(server_key.into());
+    Ok(body)
 }
 
 #[tauri::command]
@@ -629,20 +646,21 @@ async fn test_pilot(
     app: tauri::AppHandle,
     name: String,
     server_key: String,
+    password: Option<String>,
     action: String,
     query: Option<String>,
     version: Option<String>,
     changes: Option<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
     blocking(move || {
-        let body = test_pilot_body(&action, query, version, changes)?;
+        let body = test_pilot_body(&server_key, &action, query, version, changes)?;
         let state = app.state::<AppState>();
         let path = format!("/api/profiles/{}/test-pilot", encode_segment(&name));
         let post = |body| {
             let (port, token) = connection(&state)?;
             sidecar_post(port, &token, &path, body, Duration::from_secs(60))
         };
-        with_password(state.vault.as_ref(), &state.rejected, &post, Some(&server_key), None, body)
+        with_password(state.vault.as_ref(), &state.rejected, &post, Some(&server_key), password, body)
     })
     .await
 }
@@ -688,6 +706,42 @@ async fn setup_admin(app: tauri::AppHandle, email: String, password: String, rem
         let body = serde_json::json!({ "email": email, "password": password });
         let mut reply = sidecar_post(port, &token, "/api/setup/server/admin", body, Duration::from_secs(60))?;
         Ok(save_registered(state.vault.as_ref(), &mut reply, &password, remember))
+    })
+    .await
+}
+
+/// Profiles of the old type on a PC with its own server (docs/release/OLD-PROFILES.md): the sidecar decides whether a pilot can be made.
+/// The generated password is stored before the server hears it, so an interrupted run finds the same account again.
+pub fn convert_old_profiles_with(
+    vault: &dyn Vault,
+    post: &dyn Fn(&str, serde_json::Value) -> Result<serde_json::Value, String>,
+) -> Result<serde_json::Value, String> {
+    let plan = post("/api/old-profiles/plan", serde_json::json!({}))?;
+    let key = match plan.get("state").and_then(|v| v.as_str()) {
+        Some("register") => plan.get("serverKey").and_then(|v| v.as_str()).ok_or("The launcher service gave no key for the pilot.")?,
+        Some("tidy") => return post("/api/old-profiles/convert", serde_json::json!({})),
+        _ => return Ok(plan),
+    };
+    let new = vault.get(key)?.is_none();
+    let password = local_test_password(vault, key)?;
+    let reply = post("/api/old-profiles/convert", serde_json::json!({ "password": password, "serverKey": key }))?;
+    // The account exists and refused this password. One generated just now opens nothing, and it would stand in the way of the right one
+    // when the profile moves to this address (copy_password). An older entry is never touched.
+    if new && reply.get("code").and_then(|v| v.as_str()) == Some("duplicate") {
+        let _ = vault.delete(key);   // the reply says what happened; a failed clean-up must not hide it
+    }
+    Ok(reply)
+}
+
+#[tauri::command]
+async fn convert_old_profiles(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
+    blocking(move || {
+        let state = app.state::<AppState>();
+        let post = |path: &str, body| {
+            let (port, token) = connection(&state)?;
+            sidecar_post(port, &token, path, body, Duration::from_secs(120))
+        };
+        convert_old_profiles_with(state.vault.as_ref(), &post)
     })
     .await
 }
@@ -900,6 +954,7 @@ pub fn run() {
             restart_sidecar,
             vault_has,
             vault_forget,
+            vault_copy,
             play,
             game_running,
             refresh_summary,
@@ -909,6 +964,7 @@ pub fn run() {
             test_pilot,
             register,
             setup_admin,
+            convert_old_profiles,
             confirm_close,
             open_folder,
             close_splash
@@ -1045,23 +1101,27 @@ mod tests {
     fn test_pilot_accepts_only_scoped_actions_and_binds_the_vault_key() {
         let vault = MemoryVault::default();
         let rejected = Mutex::new(HashSet::new());
-        let read = test_pilot_body("read", None, None, None).unwrap();
-        assert_eq!(read, serde_json::json!({"action":"read"}));
+        let read = test_pilot_body(KEY, "read", None, None, None).unwrap();
+        assert_eq!(read, serde_json::json!({"action":"read","serverKey":KEY}));
         let blocked = with_password(&vault, &rejected, &|_| panic!("unexpected call"), Some(KEY), None, read).unwrap();
         assert_eq!(blocked["code"], "no_password");
-        let search = test_pilot_body("search", Some("  Sol ".into()), None, None).unwrap();
-        assert_eq!(search, serde_json::json!({"action":"search","query":"Sol"}));
-        assert!(test_pilot_body("save", None, None, Some(serde_json::json!({"name":"Pilot"}))).is_err());
-        assert!(test_pilot_body("read", None, None, Some(serde_json::json!({}))).is_err());
-        assert!(test_pilot_body("admin", None, None, None).is_err());
+        let search = test_pilot_body(KEY, "search", Some("  Sol ".into()), None, None).unwrap();
+        assert_eq!(search, serde_json::json!({"action":"search","query":"Sol","serverKey":KEY}));
+        assert!(test_pilot_body(KEY, "save", None, None, Some(serde_json::json!({"name":"Pilot"}))).is_err());
+        assert!(test_pilot_body(KEY, "read", None, None, Some(serde_json::json!({}))).is_err());
+        assert!(test_pilot_body(KEY, "admin", None, None, None).is_err());
         vault.set(KEY, "fake-local").unwrap();
-        let body = test_pilot_body("save", None, Some("v1".into()), Some(serde_json::json!({"name":"Pilot"}))).unwrap();
-        let post = |body: serde_json::Value| {
-            assert_eq!(body, serde_json::json!({"password":"fake-local","serverKey":KEY,"action":"save","version":"v1","changes":{"name":"Pilot"}}));
-            Ok(serde_json::json!({"ok":true}))
-        };
-        let reply = with_password(&vault, &rejected, &post, Some(KEY), None, body).unwrap();
-        assert_eq!(reply, serde_json::json!({"ok":true}));
+        // A pilot who does not keep the password in Windows edits with the typed one; both are bound to the opened profile.
+        for typed in [Some("fake-typed".to_string()), None] {
+            let body = test_pilot_body(KEY, "save", None, Some("v1".into()), Some(serde_json::json!({"name":"Pilot"}))).unwrap();
+            let expected = typed.clone().unwrap_or("fake-local".into());
+            let post = |body: serde_json::Value| {
+                assert_eq!(body, serde_json::json!({"password":expected,"serverKey":KEY,"action":"save","version":"v1","changes":{"name":"Pilot"}}));
+                Ok(serde_json::json!({"ok":true}))
+            };
+            let reply = with_password(&vault, &rejected, &post, Some(KEY), typed, body).unwrap();
+            assert_eq!(reply, serde_json::json!({"ok":true}));
+        }
     }
 
     #[test]
@@ -1191,6 +1251,58 @@ mod tests {
         assert_eq!(vault.get(KEY).unwrap(), None);
         assert_eq!(save_registered(&vault, &mut ok, "fake-new", true)["passwordSaved"], true);
         assert_eq!(vault.get(KEY).unwrap().as_deref(), Some("fake-new"));
+    }
+
+    #[test]
+    fn a_generated_password_follows_its_profile_to_another_key() {
+        let vault = MemoryVault::default();
+        let moved = "fedcba9876543210fedcba9876543210";
+        assert_ne!(moved, KEY);
+        copy_password(&vault, KEY, moved).unwrap();
+        assert_eq!(vault.get(moved).unwrap(), None);
+        vault.set(KEY, "generated").unwrap();
+        copy_password(&vault, KEY, moved).unwrap();
+        assert_eq!((vault.get(KEY).unwrap().as_deref(), vault.get(moved).unwrap().as_deref()), (Some("generated"), Some("generated")));
+        vault.set(moved, "newer").unwrap();
+        copy_password(&vault, KEY, moved).unwrap();
+        assert_eq!(vault.get(moved).unwrap().as_deref(), Some("newer"));
+    }
+
+    #[test]
+    fn old_profiles_are_converted_with_one_generated_password_saved_first() {
+        let vault = MemoryVault::default();
+        let sent = std::cell::RefCell::new(Vec::new());
+        let post = |path: &str, body: serde_json::Value| -> Result<serde_json::Value, String> {
+            if path.ends_with("/plan") {
+                return Ok(serde_json::json!({ "state": "register", "serverKey": KEY }));
+            }
+            let password = body["password"].as_str().unwrap().to_string();
+            assert_eq!(vault.get(KEY).unwrap().as_deref(), Some(password.as_str()), "saved before the server hears it");
+            assert_eq!(body["serverKey"], KEY);
+            sent.borrow_mut().push(password);
+            Ok(serde_json::json!({ "state": "blocked", "retry": true }))
+        };
+        convert_old_profiles_with(&vault, &post).unwrap();
+        let reply = convert_old_profiles_with(&vault, &post).unwrap();
+        assert!(sent.borrow()[0].len() == 64 && sent.borrow()[0] == sent.borrow()[1], "a retry uses the same password");
+        assert!(!reply.to_string().contains(&sent.borrow()[0]));
+
+        let taken = |path: &str, _: serde_json::Value| -> Result<serde_json::Value, String> {
+            Ok(if path.ends_with("/plan") { serde_json::json!({ "state": "register", "serverKey": KEY }) }
+                else { serde_json::json!({ "state": "blocked", "code": "duplicate" }) })
+        };
+        convert_old_profiles_with(&vault, &taken).unwrap();
+        assert_eq!(vault.get(KEY).unwrap().as_deref(), Some(sent.borrow()[0].as_str()), "an older password is never erased");
+        let fresh = MemoryVault::default();
+        convert_old_profiles_with(&fresh, &taken).unwrap();
+        assert_eq!(fresh.get(KEY).unwrap(), None, "a password the server never accepted is not kept");
+
+        let empty = MemoryVault::default();
+        let none = |path: &str, _: serde_json::Value| -> Result<serde_json::Value, String> {
+            if path.ends_with("/plan") { Ok(serde_json::json!({ "state": "none" })) } else { Err("not asked for".to_string()) }
+        };
+        assert_eq!(convert_old_profiles_with(&empty, &none).unwrap()["state"], "none");
+        assert_eq!(empty.get(KEY).unwrap(), None);
     }
 
     #[test]

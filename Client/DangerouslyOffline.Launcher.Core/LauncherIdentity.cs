@@ -55,20 +55,34 @@ public sealed record LauncherPackageInfo(string Label, string? Revision, string 
 public sealed record ServerPlacement(string Role, string Label, string Host, int? Port)
 {
     public const int LivePort = 48081, TestPort = 48091;
+    /// <summary><see cref="Offline"/> is the old profile type without a server: still shown, no longer started.</summary>
     public const string Live = "live", Test = "test", Other = "other", Offline = "offline";
+
+    /// <summary>The server runs on this PC (<see cref="IsLocal"/>): the launcher then says «Local server», otherwise «Remote server».</summary>
+    public bool Local { get; init; }
+
+    /// <summary>The one rule for "this PC": the host is localhost or a loopback address (127.0.0.0/8, ::1). Words only: a check that guards
+    /// something (the local server's folder, the pilot save override) keeps its own stricter rule.</summary>
+    public static bool IsLocal(string? address)
+    {
+        if (!Uri.TryCreate(address?.Trim(), UriKind.Absolute, out var uri)) return false;
+        var host = uri.DnsSafeHost.TrimEnd('.');
+        return host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || System.Net.IPAddress.TryParse(host, out var ip) && System.Net.IPAddress.IsLoopback(ip);
+    }
 
     public static ServerPlacement Of(LaunchProfile profile)
     {
-        if (profile.RemoteSolo is not { } remote) return new(Offline, UiText.Tr("Офлайн-игра", "Offline game"), "", null);
+        if (profile.RemoteSolo is not { } remote) return new(Offline, UiText.Tr("Старый тип, не поддерживается", "Old type, not supported"), "", null);
         if (!Uri.TryCreate(remote.Address?.Trim(), UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.Host))
             return new(Other, UiText.Tr("Сервер (адрес не распознан)", "Server (address not recognised)"), remote.Address ?? "", null);
         var port = uri.IsDefaultPort ? (int?)null : uri.Port;
-        return port switch
+        ServerPlacement placement = port switch
         {
             LivePort => new(Live, UiText.Tr("Живой сервер", "Live server"), uri.Host, port),
             TestPort => new(Test, UiText.Tr("Тестовый сервер", "Test server"), uri.Host, port),
             _ => new(Other, UiText.Tr("Сервер ", "Server ") + uri.Host + (port is { } p ? ":" + p : ""), uri.Host, port)
         };
+        return placement with { Local = IsLocal(remote.Address) };
     }
 
     /// <summary>The sidebar line: "Live server · 48081" (Russian: "Живой сервер · 48081").</summary>
