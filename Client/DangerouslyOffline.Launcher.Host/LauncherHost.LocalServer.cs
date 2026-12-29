@@ -36,7 +36,8 @@ public sealed partial class LauncherHost
             KeyNotFoundException or InvalidOperationException or FormatException) { return null; }
     }
 
-    internal static bool IsLocalAdmin(string dir, RemoteSoloProfile remote, string? password = null)
+    /// <param name="orOnlyPilot">The only pilot of the server counts as its administrator: the role follows with the next health check.</param>
+    internal static bool IsLocalAdmin(string dir, RemoteSoloProfile remote, string? password = null, bool orOnlyPilot = false)
     {
         try
         {
@@ -50,7 +51,7 @@ public sealed partial class LauncherHost
             {
                 if ((File.GetAttributes(workspace) | File.GetAttributes(file)).HasFlag(FileAttributes.ReparsePoint)) return false;
                 using var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-                return Core.OfflineWorkspace.LocalAdministrator(input, remote.Email, password);
+                return Core.OfflineWorkspace.LocalAdministrator(input, remote.Email, password, orOnlyPilot);
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return false; }
@@ -65,14 +66,14 @@ public sealed partial class LauncherHost
             lock (sync)
                 if (Busy || session.Active || updates.View().Phase is "starting" or "started") throw Locked();
             if (!OperatingSystem.IsWindows() || string.IsNullOrEmpty(password) ||
-                LocalServerFolder(package.Directory, remote) is not { } dir || !IsLocalAdmin(dir, remote))
+                LocalServerFolder(package.Directory, remote) is not { } dir || !IsLocalAdmin(dir, remote, orOnlyPilot: true))
                 return Refuse(403, "not_local_admin", UiText.Tr("Нужны права администратора локального сервера.", "Local server administrator required."));
             var health = await server.HealthAsync(remote, CancellationToken.None);
             if (health.Online == start)
                 return Refuse(409, "changed", UiText.Tr("Состояние сервера изменилось.", "The server status changed."));
             if (start)
             {
-                if (!IsLocalAdmin(dir, remote, password))
+                if (!IsLocalAdmin(dir, remote, password, orOnlyPilot: true))
                     return Refuse(401, "unauthorized", UiText.Tr("Проверьте пароль.", "Check your password."));
                 await StartInstalledAsync(dir);
             }
@@ -98,27 +99,42 @@ public sealed partial class LauncherHost
     private static HostBusyException ServerOccupied() => new(UiText.Tr(
         "На сервере есть игроки или применяются настройки.", "Players are connected or settings are being applied."));
 
-    private static async Task StopInstalledAsync(string dir)
+    /// <summary>The management port of the server installed in <paramref name="dir"/>. The caller gets it only after its health report named this
+    /// installation's workspace and its process is this installation's server, so the owner key never goes to another program.</summary>
+    private static async Task<(HttpClient Http, Process Process, JsonElement Health, string Key)> OpenManagementAsync(string dir, CancellationToken cancellation)
     {
         using var installed = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "config", "install.json")));
         var port = installed.RootElement.GetProperty("managementPort").GetInt32();
-        using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
+        var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
         {
-            BaseAddress = new Uri($"http://127.0.0.1:{port}/api/"), Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 65536
+            BaseAddress = new Uri($"http://127.0.0.1:{port}/api/"), Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 4 * 1024 * 1024
         };
-        using var info = JsonDocument.Parse(await http.GetByteArrayAsync("health"));
-        var report = info.RootElement;
-        using var process = Process.GetProcessById(report.GetProperty("pid").GetInt32());
-        if (!string.Equals(report.GetProperty("workspace").GetString()?.TrimEnd('\\', '/').Replace('/', '\\'),
-                Path.Combine(dir, "data", "workspace"), StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(process.MainModule?.FileName, Path.Combine(dir, "app", "server", "DangerouslyOffline.Server.exe"),
-                StringComparison.OrdinalIgnoreCase))
-            throw new HostBusyException(UiText.Tr("Проверьте установку сервера.", "Check the server installation."));
+        Process? process = null;
+        try
+        {
+            using var info = JsonDocument.Parse(await http.GetByteArrayAsync("health", cancellation));
+            var report = info.RootElement.Clone();
+            process = Process.GetProcessById(report.GetProperty("pid").GetInt32());
+            if (!string.Equals(report.GetProperty("workspace").GetString()?.TrimEnd('\\', '/').Replace('/', '\\'),
+                    Path.Combine(dir, "data", "workspace"), StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(process.MainModule?.FileName, Path.Combine(dir, "app", "server", "DangerouslyOffline.Server.exe"),
+                    StringComparison.OrdinalIgnoreCase))
+                throw new HostBusyException(UiText.Tr("Проверьте установку сервера.", "Check the server installation."));
+            using var access = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "data", "server", "admin-access.json")));
+            return (http, process, report, access.RootElement.GetProperty("key").GetString() ?? throw new JsonException("No owner key."));
+        }
+        catch { process?.Dispose(); http.Dispose(); throw; }
+    }
+
+    private static async Task StopInstalledAsync(string dir)
+    {
+        var (client, server, report, key) = await OpenManagementAsync(dir, CancellationToken.None);
+        using var http = client;
+        using var process = server;
         if (!report.TryGetProperty("onlinePlayers", out var players) || players.ValueKind != JsonValueKind.Number || players.GetInt32() != 0)
             throw ServerOccupied();
-        using var access = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "data", "server", "admin-access.json")));
         using var request = new HttpRequestMessage(HttpMethod.Post, "shutdown");
-        request.Headers.Authorization = new("Bearer", access.RootElement.GetProperty("key").GetString());
+        request.Headers.Authorization = new("Bearer", key);
         using var response = await http.SendAsync(request);
         response.EnsureSuccessStatusCode();
         // A timeout is never an instruction to kill the server.
@@ -130,7 +146,7 @@ public sealed partial class LauncherHost
     // The two scripts of scripts/release/windows this launcher agrees to run. Every edit of either one needs its new hash here
     // (LauncherIdentityTests.TheStartButtonAcceptsTheServerScriptsOfThisSource), else "Start server" refuses the server it ships with.
     internal const string StartScriptSha256 = "EDB2543173EEC4A45742EBB96E7FBCF44F2FEEB2BDEA41FDC135240BCF799328",
-        CommonScriptSha256 = "F419D064B03A53D0C4B4B9FB4FBBD21698E35DD38E535BC8B1EE94A56CC27A3F";
+        CommonScriptSha256 = "3DB5CEEFE39CD8C46CD5D4C0ED854910CF8AD52BCB5E6445C645CA847D2B3E8B";
 
     // The pairs of the public builds: a launcher newer than the installed server must still start it. The other way round cannot be helped here:
     // Setup updates the server first, so an upgrade that stops before the launcher step leaves an older launcher that refuses the new scripts
@@ -138,6 +154,7 @@ public sealed partial class LauncherHost
     private static readonly (string Start, string Common)[] StartScripts =
     [
         (StartScriptSha256, CommonScriptSha256),
+        ("EDB2543173EEC4A45742EBB96E7FBCF44F2FEEB2BDEA41FDC135240BCF799328", "F419D064B03A53D0C4B4B9FB4FBBD21698E35DD38E535BC8B1EE94A56CC27A3F"),   // f059f1a7, f8169520
         ("9EC004E0A4CC6D302D38A0153549BC811A95D3A57DA0C51187667C388945CCDE", "254916B2C4AAD4D9CF77AE1296CE673E7892D1295FFB52756818173B66423AD9"),   // 52c3937c, 49a4346e
         ("9EC004E0A4CC6D302D38A0153549BC811A95D3A57DA0C51187667C388945CCDE", "DBC691F522EC9254EA4A87DC8977AA3785887393ADF00393F7083344A940ECB5"),   // 40456047, 2b1fa545, d2a6c63f
     ];

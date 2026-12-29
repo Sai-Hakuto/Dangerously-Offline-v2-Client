@@ -1,4 +1,5 @@
-// The signed update channel in the window (docs/release/UPDATE-CHANNEL-SPEC.md): GET /api/update, POST /api/update/{check,download,install}.
+// The signed update channel in the window (docs/release/UPDATE-CHANNEL-SPEC.md): GET /api/update, POST /api/update/{check,download,install},
+// and the opt-in test channel (docs/release/TEST-CHANNEL-SPEC.md): POST /api/update/channel.
 // Pure logic only (no React, no tr): App.tsx renders the banner and the Settings section from these functions, and update.test.ts
 // covers them (node --test, no DOM runner exists).
 
@@ -6,7 +7,11 @@
 export type UpdatePhase = "disabled" | "idle" | "checking" | "upToDate" | "available" | "downloading" | "verifying" | "extracting"
   | "ready" | "failed" | "starting" | "started";
 
+/** A newer public build, a build of the test channel, or the public build again for a player on a test build. */
+export type UpdateKind = "update" | "test" | "return";
+
 export interface UpdateOffer {
+  kind: UpdateKind;
   label: string; commit: string; releaseUtc: string; publishedUtc: string;
   notesRu: string | null; notesEn: string | null; size: number; launcherSupported: boolean;
 }
@@ -14,6 +19,8 @@ export interface UpdateOffer {
 export interface UpdateView {
   phase: UpdatePhase; configured: boolean; channel: string | null; currentReleaseUtc: string | null; offer: UpdateOffer | null;
   received: number; total: number; error: string | null; lastCheckUtc: string | null; canInstall: boolean; installNote: string | null;
+  /** The player's tick; a test build runs; the public build of the last check; what the check says about test builds or the way back. */
+  testChannel: boolean; onTestBuild: boolean; publicLabel: string | null; testNote: string | null;
 }
 
 export interface UpdateInstallReply { started: boolean; message: string }
@@ -47,7 +54,7 @@ export function updateBanner(view: UpdateView | null, dismissedCommit: string | 
 
 /** The notes in the window's language: Russian for "ru", otherwise English; the other one when only one is given. */
 export function updateNotes(offer: UpdateOffer | null, language: string): string | null {
-  if (!offer) return null;
+  if (!offer || offer.kind === "return") return null;   // the way back is not news
   const ru = offer.notesRu?.trim() || null, en = offer.notesEn?.trim() || null;
   return language === "ru" ? ru ?? en : en ?? ru;
 }

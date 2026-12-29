@@ -59,29 +59,8 @@ public partial class LauncherWindow : Window
         if (editor is null) return;
         MainPanel.DataContext = editor; editor.PropertyChanged += EditorChanged;
         lastCheck = null; ResetChecks(); RefreshEditor(); SetState(ViewState.Idle);
-        PilotSaveFolderBox.Text = ProfileRepository.PeekPilotSaveFolder(ProfilesDirectory, editor.Name) ?? "";
     }
-    /// <summary>The folder of profiles.json: its launcher-state.json holds the journals folder per profile, shared with the web launcher.</summary>
-    private string ProfilesDirectory => Path.GetDirectoryName(Path.GetFullPath(profilePath))!;
-    /// <summary>The profile as checked and started: the editor's values plus the journals folder saved in launcher-state.json.</summary>
-    private LaunchProfile CurrentProfile() => editor!.Value with { PilotSaveFolder = ProfileRepository.PeekPilotSaveFolder(ProfilesDirectory, editor.Name) };
-    /// <summary>«Сохранение пилота»: saves the typed journals folder for this profile (empty = the default folder) and reads it (read-only).</summary>
-    private async void PilotSaveCheckClicked(object sender, RoutedEventArgs e)
-    {
-        if (renderOnly || editor is null) return;
-        try
-        {
-            var typed = PilotSaveFolderBox.Text.Trim();
-            var folder = typed.Length == 0 ? null : PilotSaves.NormalizeChosenFolder(typed);
-            ProfileRepository.WritePilotSaveFolder(ProfilesDirectory, editor.Name, folder);
-            PilotSaveFolderBox.Text = folder ?? "";
-            var result = await PilotSaves.ScanAsync(CurrentProfile());
-            Append(result.Describe());
-            lastCheck = null; ResetChecks(); RefreshEditor();
-        }
-        catch (Exception error) when (error is ArgumentException or IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException)
-        { Append(error.Message); }
-    }
+    private LaunchProfile CurrentProfile() => editor!.Value;
     private void EditorChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(ProfileEditor.Initials) or nameof(ProfileEditor.ModeLabel)) return;
@@ -206,7 +185,6 @@ public partial class LauncherWindow : Window
             if (!result.Ready)
             {
                 SetState(ViewState.Blocked); foreach (var error in result.Errors) Append(error);
-                if (result.Checks.Any(c => c.Id == LaunchCheckItem.PilotSave && c.Status == LaunchCheckState.Failed)) { Advanced.IsExpanded = true; PilotSaveFolderBox.Focus(); }
                 return;
             }
             if (!launch) { SetState(ViewState.Ready); return; }

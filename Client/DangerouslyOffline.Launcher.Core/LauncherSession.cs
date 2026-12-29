@@ -211,9 +211,6 @@ public sealed class LauncherSession
             if (Active) throw new InvalidOperationException("This launcher already owns a running session.");
             var check = verified is { Ready: true } ? verified : await CheckForLaunchAsync(profile, cancellation);
             if (!check.Ready) throw new InvalidDataException(string.Join(Environment.NewLine, check.Errors));
-            // The save gate again, right before the game starts: a check passed earlier (or handed in by a caller) never stands in for it.
-            if (!PilotSaves.DeveloperOverride() && await PilotSaves.ScanAsync(profile, null, cancellation) is { Found: false } missing)
-                throw new InvalidDataException(missing.Describe());
             if (GameInstanceGuard.Refusal(profile, probe) is { } refusal) throw new InvalidOperationException(refusal);
             cancellation.ThrowIfCancellationRequested();
             foreach (var ignored in profile.IgnoredTestOptIns) { var note = UiText.Tr("Настройка профиля пропущена: {0}", "Profile setting skipped: {0}", ignored); Output?.Invoke(note); Line?.Invoke(new(note, false)); }

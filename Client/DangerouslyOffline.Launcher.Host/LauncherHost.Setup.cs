@@ -37,10 +37,7 @@ public sealed record SetupGameView(string? Folder, string? Executable, bool Ok, 
 {
     internal string BuildLabel { get; init; } = "";
 }
-/// <summary><see cref="Commander"/> is for the player's own screen only; it is never logged or written to the setup file.</summary>
-public sealed record SetupSaveView(string Folder, bool DefaultFolder, bool Found, int JournalCount, DateTimeOffset? Newest, string? Commander, string Message,
-    bool LocalTestPilot = false);
-/// <summary><see cref="Profile"/>: the administrator's profile of step 3 (mode c). <see cref="KnownProfile"/>: a saved profile the player can
+/// <summary><see cref="Profile"/>: the administrator's profile of step 2 (mode c). <see cref="KnownProfile"/>: a saved profile the player can
 /// already play on this server with (that one, else the first saved profile with this host, port and pin, e.g. one carried over by an
 /// EDO Setup upgrade), or null.</summary>
 public sealed record SetupServerView(string Mode, string Host, int Port, string Address, string Pin, string? Name, string ConnectionString,
@@ -49,17 +46,18 @@ public sealed record SetupCheckView(string Id, string Title, string Status, stri
 /// <summary>The setup checklist (GET /api/setup). <see cref="AutoOpen"/>: the window opens it by itself (first start or setup in progress).
 /// <see cref="RegisterNext"/>: «Done» opens the registration on the chosen server; only with a server chosen and no server
 /// profile saved yet, never when the player already has one (an EDO Setup upgrade carries them over).</summary>
-public sealed record SetupView(int Step, bool Completed, bool AutoOpen, IReadOnlyList<SetupStepView> Steps, SetupGameView Game, SetupSaveView? Save,
+public sealed record SetupView(int Step, bool Completed, bool AutoOpen, IReadOnlyList<SetupStepView> Steps, SetupGameView Game,
     SetupServerView? Server, IReadOnlyList<SetupCheckView> Checks, bool Verified, bool ShortcutAvailable, string? ShortcutPath, string? Note,
-    bool RegisterNext);
+    bool RegisterNext)
+;
 /// <summary>POST /api/connect/parse: what a pasted string fills in, and a known server whose pin or address it would change.</summary>
 public sealed record ConnectParseView(string Host, int Port, string Address, string Pin, string? Name, ConnectionChange? Change);
 /// <summary>The administrator check of mode (c), for the Tauri shell (it saves the password only when <see cref="Ok"/> and asked).</summary>
 public sealed record SetupAdminReply(bool Ok, string? Code, string? Error, int? RetryAfter, string? ServerKey, ProfileView? Profile, SetupView? Setup);
 
 /// <summary>
-/// The setup checklist (RELEASE-ONBOARDING-SPEC.md 2.1, 4.6; phase P1): step 1 the game folder and client build (fail fast), step 2 the pilot
-/// save (P0's S1), step 3 mode (c) an existing server, steps 4-5 done by EDO Setup (else placeholders), step 6 the final check and the desktop shortcut. The progress
+/// The setup checklist (RELEASE-ONBOARDING-SPEC.md 2.1, 4.6; phase P1): step 1 the game folder and client build (fail fast), step 2 mode (c)
+/// an existing server, steps 3-4 done by EDO Setup (else placeholders), step 5 the final check and the desktop shortcut. The progress
 /// lives in <c>&lt;profiles folder&gt;\setup\wizard.json</c> (inputs only, no secrets); statuses are recomputed from it.
 /// </summary>
 public sealed partial class LauncherHost
@@ -177,14 +175,15 @@ public sealed partial class LauncherHost
     /// <summary>Step 1's game file when it is the supported build (for a new profile's template), else null.</summary>
     internal async Task<string?> SetupGameExecutableAsync(CancellationToken cancellation) => (await SetupDefaultsAsync(cancellation)).GameExecutable;
 
-    /// <summary>What a new profile takes from the setup checklist, read under one gate: step 1's verified game file (else null) and the
-    /// pilot save folder of step 2 (also filled from EDO Setup's <c>pilotSaveFolder</c>; null = the Windows Saved Games folder).</summary>
+    /// <summary>What a new profile takes: the game file EDO Setup copied, else the checklist's verified one (step 1), else null; and the journals
+    /// folder EDO Setup found (<c>pilotSaveFolder</c>; null = the Windows Saved Games folder).</summary>
     internal async Task<(string? GameExecutable, string? SaveFolder)> SetupDefaultsAsync(CancellationToken cancellation)
     {
         await setupGate.WaitAsync(cancellation);
         try
         {
             var state = LoadSetup();
+            if (SetupCopyExecutable() is { } copy && await GameIn(Path.GetDirectoryName(copy), false, cancellation) is { Ok: true }) return (copy, state.SaveFolder);
             var game = await GameOf(state, false, cancellation);
             return (game.Ok ? game.Executable : null, state.SaveFolder);
         }
@@ -192,15 +191,13 @@ public sealed partial class LauncherHost
     }
 
     /// <summary>
-    /// The pilot save folder of the setup checklist (step 2, or EDO Setup's <c>pilotSaveFolder</c> through the seed) becomes the «Pilot save»
-    /// folder (<see cref="LaunchProfile.PilotSaveFolder"/>) of the profiles that have none: the save gate and the launch read only the
-    /// profile's own folder, so without this a folder chosen in EDO Setup never reached the game start. A folder the player set for a
-    /// profile is never replaced (checked and written in one step under the repository lock). Only a folder that holds a pilot save (the
-    /// check of step 2) is shared: a folder without one leaves the profiles on the default folder, with a log note. <paramref name="onlyName"/>
-    /// limits it to one (new) profile; <paramref name="found"/>: the caller already scanned the folder. Returns the names filled; a failed
-    /// write or a profile deleted meanwhile is logged and never stops the caller (the player can still choose the folder in the «Pilot save» card).
+    /// The journals folder EDO Setup found the original save in (its <c>pilotSaveFolder</c>, through the seed) becomes the journals folder
+    /// (<see cref="LaunchProfile.PilotSaveFolder"/>) of the profiles that have none: a crash report then knows which commander name to remove.
+    /// A folder a profile already has is never replaced (checked and written in one step under the repository lock). A folder without a pilot
+    /// save is not given, with a log note. <paramref name="onlyName"/> limits it to one (new) profile. Returns the names filled; a failed write
+    /// or a profile deleted meanwhile is logged and never stops the caller. No start depends on it.
     /// </summary>
-    private IReadOnlyList<string> ShareSaveFolder(string? folder, string? onlyName = null, bool? found = null)
+    private IReadOnlyList<string> ShareSaveFolder(string? folder, string? onlyName = null)
     {
         if (string.IsNullOrWhiteSpace(folder)) return [];
         var filled = new List<string>();
@@ -208,10 +205,10 @@ public sealed partial class LauncherHost
         {
             var candidates = repository.Profiles.Where(p => (onlyName is null || ProfileMerge.SameName(p.Name, onlyName)) && string.IsNullOrWhiteSpace(p.PilotSaveFolder)).ToArray();
             if (candidates.Length == 0) return [];
-            if (!(found ?? HoldsPilotSave(folder)))
+            if (!HoldsPilotSave(folder))
             {
-                Append(UiText.Tr("Папка журналов {0} из настройки не дана профилям: в ней нет сохранения пилота. Профили читают папку по умолчанию; папку можно выбрать в карточке «Сохранение пилота».",
-                    "The journals folder {0} from setup was not given to the profiles: it holds no pilot save. The profiles read the default folder; choose a folder in the «Pilot save» card.",
+                Append(UiText.Tr("Папка журналов {0} из настройки не дана профилям: в ней нет сохранения пилота. На запуск игры это не влияет.",
+                    "The journals folder {0} from setup was not given to the profiles: it holds no pilot save. Starting the game does not depend on it.",
                     PilotSaves.Display(folder)), "info");
                 return [];
             }
@@ -228,7 +225,7 @@ public sealed partial class LauncherHost
         return filled;
     }
 
-    /// <summary>Step 2's check for a chosen folder: it holds a journal with a commander login. Synchronous for the sync callers (Open,
+    /// <summary>The folder holds a journal with a commander login. Synchronous for the sync callers (Open,
     /// Create): the scan never captures a context (ConfigureAwait(false)) and is cached by the newest journal.</summary>
     private static bool HoldsPilotSave(string folder) => PilotSaves.ScanAsync(folder, false).GetAwaiter().GetResult().Found;
 
@@ -244,28 +241,25 @@ public sealed partial class LauncherHost
     private async Task<SetupView> ViewOf(SetupStateFile state, CancellationToken cancellation)
     {
         var game = await GameOf(state, false, cancellation);
-        SetupSaveView? save = game.Ok ? await SaveOf(state, cancellation) : null;
         var server = ServerOf(state);
-        var ready = game.Ok && save?.Found == true && server is not null;
+        var ready = game.Ok && server is not null;
         var verified = verifiedAt is not null && ready;
         var install = InstallOf(state, game);
         var steps = new List<SetupStepView>
         {
             new(1, "game", UiText.Tr("Игра", "Game"), game.Ok ? "ok" : state.GameFolder is null ? "wait" : "bad", game.Ok ? game.BuildLabel : state.GameFolder is null ? "—" : "✗", game.Message),
-            new(2, "save", UiText.Tr("Сохранение", "Save"), save is null ? "locked" : save.Found ? "ok" : "bad",
-                save is null ? "—" : save.Found ? save.JournalCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "✗", save?.Message ?? StepFirst(1)),
-            new(3, "server", UiText.Tr("Сервер", "Server"), save?.Found != true ? "locked" : server is null ? "wait" : "ok", server?.Host ?? "—",
-                save?.Found != true ? StepFirst(2) : server is null ? UiText.Tr("Выберите сервер.", "Choose a server.") : server.Address),
+            new(2, "server", UiText.Tr("Сервер", "Server"), !game.Ok ? "locked" : server is null ? "wait" : "ok", server?.Host ?? "—",
+                !game.Ok ? StepFirst(1) : server is null ? UiText.Tr("Выберите сервер.", "Choose a server.") : server.Address),
             DownloadStep(install),
             CopyStep(install),
-            new(6, "verify", UiText.Tr("Проверка и ярлык", "Check & shortcut"), ready ? verified ? "ok" : "wait" : "locked", verified ? "OK" : "—",
-                !game.Ok ? StepFirst(1) : save?.Found != true ? StepFirst(2) : server is null ? StepFirst(3)
+            new(5, "verify", UiText.Tr("Проверка и ярлык", "Check & shortcut"), ready ? verified ? "ok" : "wait" : "locked", verified ? "OK" : "—",
+                !game.Ok ? StepFirst(1) : server is null ? StepFirst(2)
                 : verified ? UiText.Tr("Проверка пройдена.", "The check passed.") : UiText.Tr("Запустите проверку.", "Run the check."))
         };
-        // Never resume past a step that is not green any more (a moved game folder, emptied journals): fail fast on resume too.
-        var current = Math.Min(state.Step, !game.Ok ? 1 : save?.Found != true ? 2 : server is null ? 3 : 6);
+        // Never resume past a step that is not green any more (a moved game folder): fail fast on resume too.
+        var current = Math.Min(state.Step, !game.Ok ? 1 : server is null ? 2 : 5);
         var autoOpen = !state.Completed && !state.Dismissed && (repository.Profiles.Count == 0 || Store.Exists);
-        return new(current, state.Completed, autoOpen, steps, game, save, server, lastChecks?.ToArray() ?? PendingChecks(install), verified,
+        return new(current, state.Completed, autoOpen, steps, game, server, lastChecks?.ToArray() ?? PendingChecks(install), verified,
             options.Shortcuts is not null && File.Exists(LauncherPath()), state.ShortcutPath is { } made && File.Exists(made) ? made : null, setupNote,
             server is not null && server.KnownProfile is null && repository.Profiles.All(p => p.RemoteSolo is null));   // a profile of the old type is no pilot
     }
@@ -277,12 +271,11 @@ public sealed partial class LauncherHost
     private SetupCheckView[] PendingChecks(SetupInstall install) =>
     [
         new("game", UiText.Tr("G2 · версия игры", "G2 · game build"), "wait", UiText.Tr("Не проверено", "Not checked")),
-        new("save", UiText.Tr("S1 · сохранение пилота", "S1 · pilot save"), "wait", UiText.Tr("Не проверено", "Not checked")),
         new("server", UiText.Tr("Сервер", "Server"), "wait", UiText.Tr("Не проверено", "Not checked")),
         .. LaterChecks(install)
     ];
 
-    // ---------------------------------------------------------------- what EDO Setup did (steps 4-5, the later checks)
+    // ---------------------------------------------------------------- what EDO Setup did (steps 3-4, the later checks)
 
     /// <summary>The game copy record EDO Setup keeps in <c>&lt;EDO root&gt;\Setup</c> (tools/edo-setup/edo_setup/game_copy.py MANIFEST, format
     /// <c>edo-setup-game-copy/N</c>; <c>parts</c> lists the half-written files of a copy in progress).</summary>
@@ -290,7 +283,7 @@ public sealed partial class LauncherHost
     public const string GameCopyFormatPrefix = "edo-setup-game-copy/";
 
     /// <summary>What EDO Setup did on this PC, from its own folders and records, never from the seed alone. <see cref="Root"/>: the EDO root
-    /// from the seed (null = a launcher-only setup: steps 4-5 stay «later»). <see cref="Launcher"/>: this launcher package runs from
+    /// from the seed (null = a launcher-only setup: steps 3-4 stay «later»). <see cref="Launcher"/>: this launcher package runs from
     /// <c>&lt;root&gt;\Launcher</c>. <see cref="Copy"/>: complete (a finished copy record and step 1's verified game inside <c>&lt;root&gt;\Game</c>),
     /// interrupted (the record still lists half-written files), or none.</summary>
     internal sealed record SetupInstall(string? Root, bool Launcher, string Copy)
@@ -308,7 +301,7 @@ public sealed partial class LauncherHost
         var copy = record switch
         {
             false => "interrupted",
-            true when game.Ok && state.GameFolder is { } folder && Inside(folder, Path.Combine(root, "Game")) => "complete",
+            true when game is { Ok: true, Executable: { } file } && Inside(file, Path.Combine(root, "Game")) => "complete",
             _ => "none"
         };
         return new(root, launcher, copy) { Game = game.Ok ? game.Executable : null };
@@ -337,6 +330,58 @@ public sealed partial class LauncherHost
         => Path.GetFileName(gameFolder).Equals("Game", StringComparison.OrdinalIgnoreCase) && Path.GetDirectoryName(gameFolder) is { } root
             && CopyRecordOf(Path.Combine(root, "Setup", GameCopyRecord)) is not null;
 
+    /// <summary>The game file of the copy EDO Setup finished in this installation, else null.</summary>
+    private string? SetupCopyExecutable()
+    {
+        if (UpdateService.RootOf(package.Directory) is not { } root || CopyRecordOf(Path.Combine(root, "Setup", GameCopyRecord)) != true) return null;
+        try { return GameFolders.Find(Path.Combine(root, "Game")); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { return null; }   // a linked folder, say
+    }
+
+    /// <summary>Profiles whose game is gone or can no longer start play EDO's own copy from now on: the player may remove or update the original
+    /// game at any time (owner, 2026-12-29). Asked when the launcher opens and before every check and start; never throws.</summary>
+    private void AdoptOwnGameCopy()
+    {
+        try
+        {
+            if (SetupCopyExecutable() is not { } copy) return;
+            foreach (var name in repository.AdoptGameCopy(copy, Unusable(copy)))
+                Append(UiText.Tr("Профиль «{0}»: прежняя игра удалена или обновлена, теперь запускается копия EDO", "Profile “{0}”: the earlier game was removed or updated, EDO's own copy starts from now on", name), "info");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        { Append(UiText.Tr("Копия игры EDO не указана профилям: {0}", "EDO's own game copy was not given to the profiles: {0}", error.Message), "err"); }
+    }
+
+    private readonly Dictionary<string, (long Length, DateTime Written, string Hash)> gameFileHashes = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The SHA-256 of a game file, read again only when its size or time changed.</summary>
+    private string GameFileHash(string path)
+    {
+        var info = new FileInfo(path);
+        lock (gameFileHashes)
+        {
+            if (gameFileHashes.TryGetValue(path, out var known) && known.Length == info.Length && known.Written == info.LastWriteTimeUtc) return known.Hash;
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(stream));
+            gameFileHashes[path] = (info.Length, info.LastWriteTimeUtc, hash);
+            return hash;
+        }
+    }
+
+    /// <summary>Says whether a profile's own game file is another build than its client needs while <paramref name="copy"/> is the right one:
+    /// an original game that was updated. A profile that already plays the copy is not looked at, so a normal start reads no game file here.</summary>
+    private Func<LaunchProfile, bool> Unusable(string copy) => profile =>
+    {
+        try
+        {
+            if (SameFile(profile.GameExecutable, copy)) return false;
+            var expected = profile.BuildDirectory.Length == 0 ? options.GameHash : LaunchBuild.Read(profile.BuildDirectory).RequiredGameHash(options.GameHash);
+            return !GameFileHash(profile.GameExecutable).Equals(expected, StringComparison.OrdinalIgnoreCase)
+                && GameFileHash(copy).Equals(expected, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or JsonException) { return false; }
+    };
+
     /// <summary>The path is <paramref name="folder"/> or inside it (full paths, case-insensitive: Windows).</summary>
     private static bool Inside(string path, string folder)
     {
@@ -351,23 +396,23 @@ public sealed partial class LauncherHost
     }
 
     private static SetupStepView DownloadStep(SetupInstall install) => install.FromSetup
-        ? new(4, "download", UiText.Tr("Загрузка", "Download"), "ok", "EDO Setup",
+        ? new(3, "download", UiText.Tr("Загрузка", "Download"), "ok", "EDO Setup",
             UiText.Tr("Сделано в EDO Setup: лаунчер и файлы клиента установлены в {0}.", "Done by EDO Setup: the launcher and the client files were installed to {0}.",
                 Path.Combine(install.Root!, "Launcher")))
-        : new(4, "download", UiText.Tr("Загрузка", "Download"), "later", "—", Later());
+        : new(3, "download", UiText.Tr("Загрузка", "Download"), "later", "—", Later());
 
     private static SetupStepView CopyStep(SetupInstall install) => install.Copy switch
     {
-        "complete" => new(5, "copy", UiText.Tr("Копирование игры", "Game copy"), "ok", "EDO Setup",
+        "complete" => new(4, "copy", UiText.Tr("Копирование игры", "Game copy"), "ok", "EDO Setup",
             UiText.Tr("Сделано в EDO Setup: игра скопирована в {0}; лаунчер проверил файл игры (шаг 1).", "Done by EDO Setup: the game was copied to {0}; the launcher checked the game file (step 1).",
                 Path.Combine(install.Root!, "Game"))),
-        "interrupted" => new(5, "copy", UiText.Tr("Копирование игры", "Game copy"), "bad", "✗",
+        "interrupted" => new(4, "copy", UiText.Tr("Копирование игры", "Game copy"), "bad", "✗",
             UiText.Tr("Копирование игры в EDO Setup не завершено. Запустите EDO Setup ещё раз: он продолжит с места остановки.",
                 "The game copy in EDO Setup did not finish. Run EDO Setup again: it resumes where it stopped.")),
-        _ => new(5, "copy", UiText.Tr("Копирование игры", "Game copy"), "later", "—", Later())
+        _ => new(4, "copy", UiText.Tr("Копирование игры", "Game copy"), "later", "—", Later())
     };
 
-    /// <summary>The checks of spec 2.1 step 6 beyond G2, S1 and the server. Without EDO Setup they need the game copy (P3) and the network
+    /// <summary>The checks of spec 2.1's last step beyond G2 and the server. Without EDO Setup they need the game copy (P3) and the network
     /// guard (P2): shown as «later», never green. After EDO Setup they say what Setup did ("info": not re-checked by the launcher); the
     /// network guard shows the last final check's reading: green only when an active outbound block rule names step 1's game file.</summary>
     private SetupCheckView[] LaterChecks(SetupInstall install)
@@ -442,7 +487,14 @@ public sealed partial class LauncherHost
 
     private async Task<SetupGameView> GameOf(SetupStateFile state, bool force, CancellationToken cancellation)
     {
-        if (state.GameFolder is not { } folder)
+        var chosen = await GameIn(state.GameFolder, force, cancellation);
+        // Steam can replace the executable in place. Keep a valid choice, otherwise check the installed copy as Play does.
+        return !chosen.Ok && SetupCopyExecutable() is { } copy && await GameIn(Path.GetDirectoryName(copy), force, cancellation) is { Ok: true } own ? own : chosen;
+    }
+
+    private async Task<SetupGameView> GameIn(string? chosen, bool force, CancellationToken cancellation)
+    {
+        if (chosen is not { } folder)
             return new(null, null, false, UiText.Tr("Укажите папку игры.", "Choose the game folder."));
         string? executable;
         try { executable = GameFolders.Find(GameFolders.NormalizeChosen(folder)); }
@@ -473,16 +525,6 @@ public sealed partial class LauncherHost
         }
         catch (Exception error) when (error is UnauthorizedAccessException or IOException or InvalidDataException or JsonException)
         { return new(folder, executable, false, error.Message); }
-    }
-
-    private async Task<SetupSaveView> SaveOf(SetupStateFile state, CancellationToken cancellation)
-    {
-        var result = localTestPilotKey is { } key && key == state.Server?.LocalTestPilotKey && ProfileOf(key) is { } pilot
-            ? await PilotSaves.ScanAsync(LaunchProfileFor(pilot.Name), options.DefaultJournalsFolder, cancellation)
-            : state.SaveFolder is { } chosen
-            ? await PilotSaves.ScanAsync(chosen, false, cancellation)
-            : await PilotSaves.ScanAsync((options.DefaultJournalsFolder ?? PilotSaves.DefaultFolder)(), true, cancellation);
-        return new(result.Folder, result.DefaultFolder, result.Found, result.JournalCount, result.Newest, result.Commander, result.Describe(), result.LocalTestPilot);
     }
 
     private SetupServerView? ServerOf(SetupStateFile state)
@@ -535,24 +577,7 @@ public sealed partial class LauncherHost
         return await ViewOf(state, cancellation);
     }, cancellation);
 
-    /// <summary>Step 2: the journals folder (null = the default). Refused until step 1 is green (fail fast).</summary>
-    public Task<SetupView> SetupSaveAsync(string? folder, CancellationToken cancellation) => Setup(async state =>
-    {
-        await RequireGame(state, cancellation);
-        var chosen = string.IsNullOrWhiteSpace(folder) ? null : PilotSaves.NormalizeChosenFolder(folder);
-        if (!string.Equals(state.SaveFolder, chosen, StringComparison.OrdinalIgnoreCase)) state.SaveFolder = chosen;
-        verifiedAt = null; lastChecks = null;
-        var save = await SaveOf(state, cancellation);
-        state.Step = save.Found ? 3 : 2;
-        SaveSetup(state);
-        // A folder chosen here and found to hold a pilot save also becomes the «Pilot save» folder of the profiles that have none (never
-        // replaces the player's own). A folder without a save is not shared: a typo must not stick to the profiles.
-        if (save.Found && !save.LocalTestPilot) ShareSaveFolder(state.SaveFolder, found: true);
-        Append(UiText.Tr("Настройка, шаг 2: {0}", "Setup, step 2: {0}", save.Message), save.Found ? "info" : "err");
-        return await ViewOf(state, cancellation);
-    }, cancellation);
-
-    /// <summary>Step 3, mode (c): an existing server from a connection string or address + pin. The server is checked over the pinned
+    /// <summary>Step 2, mode (c): an existing server from a connection string or address + pin. The server is checked over the pinned
     /// connection (onboarding) before anything is kept; a known server's changed pin or address needs <paramref name="confirmChange"/>.</summary>
     public Task<SetupView> SetupServerAsync(string mode, string? text, string? address, string? pin, bool confirmChange, CancellationToken cancellation) => Setup(async state =>
     {
@@ -560,7 +585,7 @@ public sealed partial class LauncherHost
             throw new SetupRefusedException("later", UiText.Tr("Установка своего сервера появится в следующей версии. Сейчас можно подключиться к существующему серверу.",
                 "Installing your own server comes in the next version. For now, connect to an existing server."));
         if (mode != "existing") throw new ArgumentException(UiText.Tr("Неизвестный вариант сервера.", "Unknown server option."));
-        await RequireSave(state, cancellation);
+        await RequireGame(state, cancellation);
         var info = text is not null ? ConnectionString.Parse(text) : ConnectionString.FromManual(address, pin);
         var change = KnownChangeOf(info, state);
         if (change is not null && !confirmChange)
@@ -578,9 +603,9 @@ public sealed partial class LauncherHost
         };
         serverRegistration = registration.Mode;
         verifiedAt = null; lastChecks = null; ResetNetguard();
-        state.Step = 3;
+        state.Step = 2;
         SaveSetup(state);
-        Append(UiText.Tr("Настройка, шаг 3: сервер {0} отвечает (регистрация: {1})", "Setup, step 3: server {0} answers (registration: {1})", info.Host + ":" + info.Port, registration.Mode), "info");
+        Append(UiText.Tr("Настройка, шаг 2: сервер {0} отвечает (регистрация: {1})", "Setup, step 2: server {0} answers (registration: {1})", info.Host + ":" + info.Port, registration.Mode), "info");
         return await ViewOf(state, cancellation);
     }, cancellation);
 
@@ -593,8 +618,8 @@ public sealed partial class LauncherHost
         try
         {
             var state = Clone(LoadSetup());
-            await RequireSave(state, cancellation);
-            if (state.Server is not { } server) throw new SetupRefusedException("blocked", StepFirst(3));
+            await RequireGame(state, cancellation);
+            if (state.Server is not { } server) throw new SetupRefusedException("blocked", StepFirst(2));
             var info = new ConnectionInfo(server.Host, server.Port, server.Pin, server.Name);
             if (ConnectionString.KnownChange(info, repository.Profiles) is not null && !server.ChangeConfirmed)
                 throw new SetupRefusedException("knownChange", UiText.Tr("Сначала подтвердите новый адрес или отпечаток сервера.", "Confirm the server's new address or fingerprint first."));
@@ -638,13 +663,13 @@ public sealed partial class LauncherHost
             if (key is not null) { repository.Remember(key, summary); lock (sync) freshSummaries.Add(key); }
             server.AdminEmail = mail; server.ProfileKey = key; verifiedAt = null; lastChecks = null;
             SaveSetup(state);
-            Changed(UiText.Tr("Настройка, шаг 3: администратор сервера {0} подтверждён, профиль сервера готов (без пароля)", "Setup, step 3: administrator of server {0} confirmed, the server profile is ready (no password)", info.Host));
+            Changed(UiText.Tr("Настройка, шаг 2: администратор сервера {0} подтверждён, профиль сервера готов (без пароля)", "Setup, step 2: administrator of server {0} confirmed, the server profile is ready (no password)", info.Host));
             return new(true, null, null, null, key, View(saved), await ViewOf(state, cancellation));
         }
         finally { setupGate.Release(); }
     }
 
-    /// <summary>Step 6: the final check. G2 (hashed again), S1, and the server's health and onboarding over the pin. Without EDO Setup the
+    /// <summary>Step 5: the final check. G2 (hashed again) and the server's health and onboarding over the pin. Without EDO Setup the
     /// copy baseline, client files and the network guard N1 are shown as «в следующей версии» and never pass; after EDO Setup they say what
     /// Setup did, and N1 shows the «EDO netguard» rules read now (<see cref="INetguardProbe"/>). None of them decides the result.</summary>
     public async Task<SetupView> SetupVerifyAsync(CancellationToken cancellation)
@@ -665,10 +690,8 @@ public sealed partial class LauncherHost
         var checks = new List<SetupCheckView>();
         var game = await GameOf(state, true, cancellation);
         checks.Add(new("game", UiText.Tr("G2 · версия игры", "G2 · game build"), game.Ok ? "ok" : "bad", game.Message));
-        var save = game.Ok ? await SaveOf(state, cancellation) : null;
-        checks.Add(new("save", UiText.Tr("S1 · сохранение пилота", "S1 · pilot save"), save is null ? "wait" : save.Found ? "ok" : "bad", save?.Message ?? StepFirst(1)));
         var serverOk = false;
-        if (state.Server is not { } server) checks.Add(new("server", UiText.Tr("Сервер", "Server"), "wait", StepFirst(3)));
+        if (state.Server is not { } server) checks.Add(new("server", UiText.Tr("Сервер", "Server"), "wait", StepFirst(2)));
         else
         {
             var info = new ConnectionInfo(server.Host, server.Port, server.Pin, server.Name);
@@ -690,18 +713,18 @@ public sealed partial class LauncherHost
         var install = InstallOf(state, game);
         netguardRules = install.FromSetup && epoch == netguardEpoch ? rules : null;
         checks.AddRange(LaterChecks(install));
-        var ok = game.Ok && save?.Found == true && serverOk;
+        var ok = game.Ok && serverOk;
         verifiedAt = ok ? clock.GetUtcNow() : null;
-        state.Step = 6;
+        state.Step = 5;
         lastChecks = checks;
         SaveSetup(state);
-        Append(ok ? install.FromSetup ? UiText.Tr("Настройка, шаг 6: проверка пройдена", "Setup, step 6: the check passed")
-                : UiText.Tr("Настройка, шаг 6: проверка пройдена (сетевой барьер N1 и копия игры — в следующей версии)", "Setup, step 6: the check passed (network guard N1 and the game copy come in the next version)")
-            : UiText.Tr("Настройка, шаг 6: проверка не пройдена", "Setup, step 6: the check failed"), ok ? "info" : "err");
+        Append(ok ? install.FromSetup ? UiText.Tr("Настройка, шаг 5: проверка пройдена", "Setup, step 5: the check passed")
+                : UiText.Tr("Настройка, шаг 5: проверка пройдена (сетевой барьер N1 и копия игры — в следующей версии)", "Setup, step 5: the check passed (network guard N1 and the game copy come in the next version)")
+            : UiText.Tr("Настройка, шаг 5: проверка не пройдена", "Setup, step 5: the check failed"), ok ? "info" : "err");
         return await ViewOf(state, cancellation);
     }
 
-    /// <summary>Step 6: the «EDO» desktop shortcut to this launcher package (<c>edo-launcher.exe --profiles-dir "…"</c>). Refused before the
+    /// <summary>Step 5: the «EDO» desktop shortcut to this launcher package (<c>edo-launcher.exe --profiles-dir "…"</c>). Refused before the
     /// check passes, and when this sidecar has no shortcut writer (tests, a development run).</summary>
     public Task<SetupView> SetupShortcutAsync(CancellationToken cancellation) => Setup(async state =>
     {
@@ -755,7 +778,7 @@ public sealed partial class LauncherHost
             case "close": state.Dismissed = repository.Profiles.Count > 0; break;
             case "step":
                 var view = await ViewOf(state, cancellation);
-                var target = Math.Clamp(step ?? 1, 1, 6);
+                var target = Math.Clamp(step ?? 1, 1, 5);
                 var row = view.Steps[target - 1];
                 if (row.Status is "locked")
                     throw new SetupRefusedException("blocked", row.Detail);
@@ -773,10 +796,4 @@ public sealed partial class LauncherHost
         if (!game.Ok) throw new SetupRefusedException("blocked", UiText.Tr("Сначала шаг 1: {0}", "Step 1 first: {0}", game.Message));
     }
 
-    private async Task RequireSave(SetupStateFile state, CancellationToken cancellation)
-    {
-        await RequireGame(state, cancellation);
-        var save = await SaveOf(state, cancellation);
-        if (!save.Found) throw new SetupRefusedException("blocked", UiText.Tr("Сначала шаг 2: {0}", "Step 2 first: {0}", save.Message));
-    }
 }

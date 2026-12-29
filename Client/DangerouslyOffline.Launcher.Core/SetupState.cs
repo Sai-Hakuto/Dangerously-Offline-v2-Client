@@ -12,14 +12,14 @@ public sealed class SetupStateFile
 {
     public const string CurrentFormat = "edo-setup/1";
     public string Format { get; set; } = CurrentFormat;
-    /// <summary>The step the player is on (1-6).</summary>
+    /// <summary>The step the player is on (1-5).</summary>
     public int Step { get; set; } = 1;
     /// <summary>Step 1: the folder (or EliteDangerous64.exe) the player chose.</summary>
     public string? GameFolder { get; set; }
-    /// <summary>Step 2: the journals folder (= the pilot save folder of the «Pilot save» card) the player chose, or EDO Setup's
-    /// <c>pilotSaveFolder</c>; null = the default Saved Games folder. LauncherHost gives it to every profile without its own folder.</summary>
+    /// <summary>The journals folder EDO Setup found the original save in (<c>pilotSaveFolder</c>); null = the default Saved Games folder. It
+    /// belongs to no step and nothing waits for it (<see cref="PilotSaves"/>). LauncherHost gives it to every profile without its own folder.</summary>
     public string? SaveFolder { get; set; }
-    /// <summary>Step 3: the server choice.</summary>
+    /// <summary>Step 2: the server choice.</summary>
     public SetupServerState? Server { get; set; }
     public string? ShortcutPath { get; set; }
     /// <summary>Informational: the EDO root folder chosen in EDO Setup (<see cref="SetupSeed"/>). It belongs to no step.</summary>
@@ -74,7 +74,7 @@ public sealed class SetupStore(string directory)
             if (info.Length is 0 or > MaximumBytes) throw new InvalidDataException("size");
             var state = JsonSerializer.Deserialize<SetupStateFile>(File.ReadAllBytes(FilePath), Options) ?? throw new InvalidDataException("empty");
             if (state.Format != SetupStateFile.CurrentFormat) throw new InvalidDataException("format");
-            state.Step = Math.Clamp(state.Step, 1, 6);
+            state.Step = Math.Clamp(state.Step, 1, 5);   // 6: a launcher that still had a step for the pilot save
             note = Revalidate(state);
             return state;
         }
@@ -99,7 +99,7 @@ public sealed class SetupStore(string directory)
         if (state.SaveFolder is { } save)
         {
             try { state.SaveFolder = PilotSaves.NormalizeChosenFolder(save); }
-            catch (ArgumentException) { state.SaveFolder = null; state.Step = Math.Min(state.Step, 2); reset.Add("2"); }
+            catch (ArgumentException) { state.SaveFolder = null; }
         }
         if (state.Server is { } server)
         {
@@ -116,7 +116,7 @@ public sealed class SetupStore(string directory)
             if (ok && server.AdminEmail is { } mail && (mail.Length > RemoteRegistration.MaximumEmailLength || !mail.Contains('@') || mail.Any(char.IsWhiteSpace) || mail.Any(char.IsControl)))
                 ok = false;
             if (ok && server.ProfileKey is { } key && (key.Length != 32 || !key.All(char.IsAsciiHexDigit))) ok = false;
-            if (!ok) { state.Server = null; state.Step = Math.Min(state.Step, 3); reset.Add("3"); }
+            if (!ok) { state.Server = null; state.Step = Math.Min(state.Step, 2); reset.Add("2"); }
         }
         if (state.ShortcutPath is { } shortcut && (shortcut.Length > 1024 || !Path.IsPathFullyQualified(shortcut))) state.ShortcutPath = null;
         if (state.EdoRoot is { } edoRoot)

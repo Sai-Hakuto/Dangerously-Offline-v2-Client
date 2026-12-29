@@ -69,6 +69,7 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .brand-sub { margin-top: 3px; font-size: var(--fs-micro); color: var(--tertiary); white-space: nowrap; }
 .brand-sub .pkg { font-weight: 600; color: var(--secondary); }
 .brand-sub .mono { font-size: var(--fs-micro); }
+.brand-sub .test-build { font-weight: 600; color: var(--warning); }
 .plist {
   flex: 0 1 auto; min-width: 0; display: flex; gap: 4px; padding: 4px; border-radius: 14px;
   background: rgba(17, 14, 26, .74); backdrop-filter: var(--blur);
@@ -287,10 +288,9 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .kv.stack .kv-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding-top: 2px; }
 .kv.stack .kv-pair > div { min-width: 0; }
 .kv.stack .kv-pair dd { overflow: visible; }
-.client-details summary, .save-details { cursor: pointer; }
-.client-details summary { display: flex; justify-content: space-between; align-items: center; padding: 9px 0 2px; gap: 8px; border-top: 1px solid var(--hair); color: var(--secondary); font-size: var(--fs-small); }
-.client-details summary:hover, .save-details:hover { color: var(--text); }
-.client-details[open] summary svg, .save-details[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.client-details summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 9px 0 2px; gap: 8px; border-top: 1px solid var(--hair); color: var(--secondary); font-size: var(--fs-small); }
+.client-details summary:hover { color: var(--text); }
+.client-details[open] summary svg { transform: rotate(180deg); }
 /* The profile dialog's folded file paths. */
 .files-details { border-top: 1px solid var(--hair); }
 .files-details summary { display: flex; align-items: center; gap: 8px; padding: 12px 0 2px; cursor: pointer; list-style: none; font-size: 13px; color: var(--text); }
@@ -302,10 +302,6 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .c-old-profile p { margin: 0 0 10px; line-height: 1.5; overflow-wrap: anywhere; }
 .old-acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: 16px; }
 .old-acts .btn { max-width: 100%; }
-.c-pilotsave .sec-title { margin-bottom: 0; flex-wrap: wrap; }
-.c-pilotsave .sec-title h2 { letter-spacing: .08em; font-size: 10.5px; }
-.c-pilotsave .save-review { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.c-pilotsave .save-details { height: 26px; padding: 0 8px; margin-left: auto; }
 .kv dd.kv-path { white-space: normal; overflow-wrap: break-word; word-break: normal; text-overflow: clip; font-size: 12px; line-height: 1.5; color: var(--text); }
 .kv dd.wrap { white-space: normal; text-overflow: clip; }
 .ctx-switch { display: inline-flex; }
@@ -579,7 +575,7 @@ button.langsel {
 
 /* #region Registration wizard */
 .sheet.wiz { width: 660px; }
-.wsteps { list-style: none; margin: 0; padding: 0 24px 14px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.wsteps { list-style: none; margin: 0; padding: 0 24px 14px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .wstep { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; border-radius: 6px; }
 .wstep .track { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .1); transition: background var(--t) var(--ease); }
 .wstep.done .track { background: color-mix(in srgb, var(--accent) 55%, transparent); }
@@ -836,9 +832,6 @@ input[type="color"] { width: 34px; height: 26px; padding: 2px; border: 0; border
   .content { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(270px, 290px); gap: 10px; padding-bottom: 10px; }
   .col { gap: 10px; }
   .gcard { padding: 10px 16px 12px; }
-  .save-details svg:first-child { display: none; }
-  .c-pilotsave .save-details { padding: 0 6px; }
-  .c-pilotsave .sec-title h2 { letter-spacing: .06em; font-size: 10px; }
   .sec-title { min-height: 28px; margin-bottom: 2px; }
   .idle-hint { display: none; }
   .stp { padding: 6px 8px; }
@@ -886,6 +879,9 @@ input[type="color"] { width: 34px; height: 26px; padding: 2px; border: 0; border
 .preferences .term-row h4, .preferences .sheet-head .sub { margin: 0; }
 .preferences .hint { margin: 6px 0 0; }
 .preferences .term-row { padding-top: 12px; border-top: 1px solid var(--hair); }
+.preferences .term-row.test-channel { margin-top: 10px; }
+.test-ask { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.test-ask .hint { flex: 1 1 100%; margin: 6px 0 0; }
 .preferences .term-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1.45fr); margin-top: 8px; align-items: center; }
 .preferences .term-controls dt, .preferences .term-controls dd { border: 0; padding: 6px 0; }
 .preferences .term-controls dt { color: var(--secondary); }
@@ -918,7 +914,6 @@ input[type="color"] { width: 34px; height: 26px; padding: 2px; border: 0; border
 /* #endregion */
 
 /* Pilot editor. Keep the save controls in view even at the minimum window height. */
-.c-pilotsave .test-pilot-open { width: 100%; }
 .tp-body > * { flex-shrink: 0; }
 .tp-body > .tp-scroll, .tp-body > .tp-charts { flex-shrink: 1; }
 .tp-held ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: var(--fs-small); color: var(--secondary); line-height: 1.5; }

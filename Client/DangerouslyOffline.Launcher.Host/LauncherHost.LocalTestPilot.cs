@@ -4,29 +4,22 @@ namespace DangerouslyOffline.Launcher.Host;
 
 public sealed partial class LauncherHost
 {
-    private string? localTestPilotKey;
-
-    // Only the installed package and its private profiles folder participate. The wizard and the consumed
-    // installer seed must still agree. This is a startup operation, before the sidecar accepts any API calls.
+    // Finishes the installation of a launcher that EDO Setup set up in its old test mode, when it was interrupted before the pilot existed. New
+    // installations have no such mode any more, and the pilot made here is an ordinary one (owner, 2026-12-29). Only the installed package and
+    // its private profiles folder participate; the wizard and the consumed installer seed must still agree.
     internal async Task InitializeLocalTestPilotAsync(Func<string, string?> credential, CancellationToken cancellation,
         Func<string, string, RegistrationRequest, CancellationToken, Task<RegistrationResult>>? register = null)
     {
         if (OpenError is not null || repository.LoadError is not null || !Store.Exists) return;
         var state = Clone(LoadSetup());
-        if (state.Server is not { LocalTestPilotId: { } id } target
+        // Only an interrupted first registration needs the installer marker. Existing profiles sign in through the normal UI.
+        if (state.Completed || repository.Profiles.Count != 0 ||
+            state.Server is not { LocalTestPilotId: { } id, LocalTestPilotKey: null } target
             || !SetupSeed.MatchesLocalTestInstall(package.Directory, Store, state)) return;
 
         var endpoint = new ConnectionInfo(target.Host, target.Port, target.Pin, null);
         var remote = new RemoteSoloProfile(endpoint.Address, endpoint.Pin, $"test-{id}@pilot.invalid");
         var key = ServerKey.For(new LaunchProfile { RemoteSolo = remote })!;
-        var existing = ProfileOf(key);
-        if (target.LocalTestPilotKey is not null)
-        {
-            // A deleted profile stays deleted. A changed address, pin or account never inherits the mode.
-            if (target.LocalTestPilotKey == key && existing is not null) localTestPilotKey = key;
-            return;
-        }
-        if (state.Completed || repository.Profiles.Count > 0 && existing is null) return;
 
         var game = await GameOf(state, true, cancellation);
         if (!game.Ok || DefaultBuildDirectory().Length == 0)
@@ -37,7 +30,6 @@ public sealed partial class LauncherHost
 
         const string commander = "Test Pilot";
         RegistrationException? recovery = null;
-        if (existing is null)
         {
             using var request = new RegistrationRequest
             {
@@ -64,22 +56,14 @@ public sealed partial class LauncherHost
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(recovery).Throw();
         if (login is not { Status: SummaryStatus.Ok, Summary: { } summary } || summary.Commander != commander)
             throw new InvalidDataException(UiText.Tr("Сервер не подтвердил вход тестового пилота.", "The server did not confirm the test pilot login."));
-        var pilot = existing ?? repository.Add(TemplateFor(null, game.Executable) with { Name = commander, RemoteSolo = remote });
+        var pilot = repository.Add(TemplateFor(null, game.Executable) with { Name = commander, RemoteSolo = remote });
         repository.Select(pilot.Name);
         repository.Remember(key, summary);
         freshSummaries.Add(key);
         target.LocalTestPilotKey = key;
         state.Completed = true;
-        state.Step = 6;
+        state.Step = 5;
         SaveSetup(state);
-        localTestPilotKey = key;
         Append(UiText.Tr("Тестовый пилот готов на локальном сервере.", "The test pilot is ready on the local server."), "info");
-    }
-
-    private LaunchProfile LaunchProfileFor(string name)
-    {
-        var profile = repository.Get(name);
-        return localTestPilotKey is { } key && key == ServerKey.For(profile)
-            ? profile with { LocalTestPilotKey = key } : profile;
     }
 }

@@ -80,7 +80,7 @@ public static class SetupSeed
 
     /// <summary>Reads, checks and applies the seed in <paramref name="packageDirectory"/>, then renames it. Never throws for IO or content errors.
     /// <paramref name="hasPilotSave"/>: whether a journals folder (null = the default Saved Games folder) holds a pilot save; the host passes
-    /// the same scan as the checklist's step 2. Without it (tests of the file contract) a folder is taken to hold none.</summary>
+    /// <see cref="PilotSaves"/>. Without it (tests of the file contract) a folder is taken to hold none.</summary>
     public static SetupSeedResult Consume(string packageDirectory, SetupStore store, Func<string?, bool>? hasPilotSave = null)
     {
         var hasSave = hasPilotSave ?? (_ => false);
@@ -125,7 +125,7 @@ public static class SetupSeed
         if (state.Completed)
         {
             // The game and the server of a completed setup are the player's (a re-run of EDO Setup does not change them). Two facts of
-            // EDO Setup itself are still taken: its EDO folder (steps 4-5 and the later checks read it) and its pilot save folder when the
+            // EDO Setup itself are still taken: its EDO folder (steps 3-4 and the later checks read it) and its pilot save folder when the
             // checklist's has no save (an in-place upgrade after a manual setup, or a re-run that found the journals): the checklist's
             // folder is what the profiles get, so new and existing profiles agree.
             var changed = MergeEdoRoot(state, seed, packageDirectory, filled, notes, warnings);
@@ -135,11 +135,6 @@ public static class SetupSeed
                 filled.Add(UiText.Tr("папка журналов (сохранение пилота) {0}", "journals folder (pilot save) {0}", seedSave));
                 changed = true;
             }
-            // A seed folder without a save is no choice worth a warning (the profiles would not get it either).
-            else if (seed.PilotSaveFolder is { } other && !SameFolder(state.SaveFolder, other) && hasSave(other))
-                warnings.Add(UiText.Tr("EDO Setup указал папку журналов {0}, но в лаунчере уже выбрана {1}; оставлена ваша. Проверьте шаг «Сохранение».",
-                    "EDO Setup named the journals folder {0}, but the launcher already has {1}; yours was kept. Check the “Save” step.", other,
-                    state.SaveFolder ?? UiText.Tr("папка по умолчанию", "the default folder")));
             if (changed)
             {
                 try { store.Save(state); }
@@ -167,7 +162,6 @@ public static class SetupSeed
         if (state.SaveFolder is null && seed.PilotSaveFolder is { } save)
         {
             state.SaveFolder = save;
-            // The journals folder IS the pilot save folder (the save gate reads Journal.*.log there); LauncherHost gives it to the profiles.
             filled.Add(UiText.Tr("папка журналов (сохранение пилота) {0}", "journals folder (pilot save) {0}", save));
         }
         if (seed.Server is { } server)

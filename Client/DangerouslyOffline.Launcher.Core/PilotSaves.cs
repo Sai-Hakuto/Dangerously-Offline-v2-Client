@@ -8,15 +8,13 @@ using UiText = DangerouslyOffline.OnlineClient.UiText;
 namespace DangerouslyOffline.Launcher;
 
 /// <summary>
-/// What the save gate (RELEASE-ONBOARDING-SPEC.md 2.4, S1) found in a journals folder. <see cref="Commander"/> is for the player's own
-/// screen only: it never goes into a check detail, a fact, an error or a log line (use <see cref="Describe"/> for those).
+/// What <see cref="PilotSaves"/> found in a journals folder. <see cref="Commander"/> never goes into an error or a log line (use
+/// <see cref="Describe"/> for those).
 /// </summary>
 public sealed record PilotSaveResult(string Folder, bool DefaultFolder, bool Found, int JournalCount, DateTimeOffset? Newest, string? Commander, string? Problem)
 {
-    public bool LocalTestPilot { get; init; }
-    /// <summary>A name-free line for checks and logs: counts and the date of the newest journal only.</summary>
-    public string Describe() => LocalTestPilot ? UiText.Tr("Тестовый пилот хранится на локальном сервере. Журналы игры не используются.",
-        "The test pilot lives on the local server. Game journals are not used.") : Found
+    /// <summary>A name-free line for logs: counts and the date of the newest journal only.</summary>
+    public string Describe() => Found
         ? UiText.Tr("Сохранение пилота найдено: журналов {0}, последний {1}", "Pilot save found: {0} journals, newest {1}", JournalCount, Date(Newest))
         : Problem ?? PilotSaves.NotFoundText();
 
@@ -24,15 +22,14 @@ public sealed record PilotSaveResult(string Folder, bool DefaultFolder, bool Fou
 }
 
 /// <summary>
-/// The save gate S1: a pilot save exists when the official journals folder holds at least one <c>Journal.*.log</c> with a
-/// <c>Commander</c> or <c>LoadGame</c> event that names a commander. Read-only: files are opened for reading with full sharing
-/// (the game keeps the current journal open for writing) and nothing is ever written into the folder.
+/// Looks for the pilot of the original game: at least one <c>Journal.*.log</c> with a <c>Commander</c> or <c>LoadGame</c> event that names a
+/// commander. Read-only: files are opened for reading with full sharing and nothing is ever written into the folder. Nothing in an installed
+/// launcher depends on the result (owner, 2026-12-29: only EDO Setup asks for the save, before a new installation). It suggests a name for the
+/// pilot made from an old profile, and tells a crash report which commander name to remove.
 /// </summary>
 /// <remarks>
-/// The spec names <see cref="JournalSnapshotReader"/>; that reader replays every journal in full and requires a <c>LoadGame</c>, so the gate
-/// uses this light scan instead (same file selection, same read-only sharing), newest journal first, stopping at the first named commander.
-/// Lines are read through a fixed buffer with per-file byte, line and line-length caps. The cache is in memory only (the spec's
-/// <c>EDO\setup</c> folder does not exist before P4).
+/// A light scan (newest journal first, stopping at the first named commander) instead of <see cref="JournalSnapshotReader"/>, which replays every
+/// journal in full. Lines are read through a fixed buffer with per-file byte, line and line-length caps. The cache is in memory only.
 /// </remarks>
 public static class PilotSaves
 {
@@ -43,33 +40,12 @@ public static class PilotSaves
     public const int MaximumLineLength = 64 * 1024;
     /// <summary>Journals considered, newest first (the cap applies after ordering); a real folder holds a few thousand at most.</summary>
     public const int MaximumJournals = 20000;
-#if DEV_BUILD
-    /// <summary>DEVELOPER OVERRIDE, developer builds only (-p:EdoDeveloperBuild=true, Client/Directory.Build.props), off by default: the
-    /// sidecar's own environment variable EDO_DEV_SKIP_PILOT_SAVE=1 skips the gate for every profile. Not reachable through profiles.json
-    /// or the sidecar API. A release build compiles neither the variable name nor the skip: the gate is always closed there.</summary>
-    public const string DeveloperOverrideVariable = "EDO_DEV_SKIP_PILOT_SAVE";
-    /// <summary>True when this assembly was compiled as a developer build.</summary>
-    public static bool DeveloperBuild => true;
-#else
-    /// <summary>True when this assembly was compiled as a developer build.</summary>
-    public static bool DeveloperBuild => false;
-#endif
-
     private static readonly Guid SavedGamesFolder = new("4C5C32FF-BB9D-43b0-B5B4-2D72E54EAAA4"); // FOLDERID_SavedGames
     private static readonly UTF8Encoding Lenient = new(false, false);
     private static readonly object CacheSync = new();
     private static readonly Dictionary<string, (string Key, PilotSaveResult Result)> Cache = new(StringComparer.OrdinalIgnoreCase);
 
-#if DEV_BUILD
-    public static bool DeveloperOverride() => System.Environment.GetEnvironmentVariable(DeveloperOverrideVariable) == "1";
-#else
-    /// <summary>A release build has no developer override: the save gate always runs.</summary>
-    public static bool DeveloperOverride() => false;
-#endif
-
-    public static string NotFoundText() => UiText.Tr(
-        "Сохранение пилота не найдено. Установите игру и создайте в ней персонажа. Если журналы игры лежат в другой папке, укажите её в карточке «Сохранение пилота» лаунчера.",
-        "No pilot save found. Install the game and create a character. If the game's journals are in another folder, choose it in the launcher's «Pilot save» card.");
+    public static string NotFoundText() => UiText.Tr("Сохранение пилота не найдено.", "No pilot save found.");
 
     /// <summary>A path for logs and checks: the user profile folder collapsed to %USERPROFILE%.</summary>
     public static string Display(string path)
@@ -109,13 +85,12 @@ public static class PilotSaves
     }
 
     /// <summary>Scans the profile's chosen folder (typed input, local only), else <paramref name="defaultFolder"/> (else the known folder, as it is).</summary>
-    public static Task<PilotSaveResult> ScanAsync(LaunchProfile profile, Func<string>? defaultFolder = null, CancellationToken cancellation = default)
-        => profile.LocalTestPilotKey is { } key && key == ServerKey.For(profile)
-            && profile.RemoteSolo is { } remote && ConnectionString.TryFromProfile(remote) is { Host: "127.0.0.1" }
-            ? Task.FromResult(new PilotSaveResult("", false, true, 0, null, null, null) { LocalTestPilot = true })
-            : string.IsNullOrWhiteSpace(profile.PilotSaveFolder)
+    public static async Task<PilotSaveResult> ScanAsync(LaunchProfile profile, Func<string>? defaultFolder = null, CancellationToken cancellation = default)
+    {
+        return await (string.IsNullOrWhiteSpace(profile.PilotSaveFolder)
             ? ScanAsync((defaultFolder ?? DefaultFolder)(), true, cancellation)
-            : ScanAsync(profile.PilotSaveFolder, false, cancellation);
+            : ScanAsync(profile.PilotSaveFolder, false, cancellation)).ConfigureAwait(false);
+    }
 
     /// <param name="isDefault">True for the known-folder result: taken as it is (folder redirection may point to a network share).
     /// False for a folder the player typed: it must pass <see cref="NormalizeChosenFolder"/>.</param>

@@ -39,16 +39,12 @@ public sealed record LaunchProfile
     public int MercCoinsPerPirateMission { get; init; } = 3;
     public const int MaximumMercCoinsPerMission = 1000;
     public bool Telemetry { get; init; }
-    /// <summary>The official journals folder the player chose for the save gate (RELEASE-ONBOARDING-SPEC.md 2.4, S1); null = the Windows
+    /// <summary>The original game's journals folder of this player (<see cref="PilotSaves"/>), when it is not the default one; null = the Windows
     /// "Saved Games" known folder + Frontier Developments\Elite Dangerous. Never in profiles.json (older launchers reject unknown profile
     /// fields) and never taken from the sidecar API's profile body: it lives in launcher-state.json (<see cref="LauncherStateFile.PilotSaveFolders"/>)
     /// and <see cref="ProfileRepository"/> fills it in when it hands a profile out.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string? PilotSaveFolder { get; init; }
-    /// <summary>Set by the host for the installer's specific local test account only. A profile edit, a copied profile
-    /// or an API caller cannot supply this value. Rechecked against the exact server identity at both launch gates.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public string? LocalTestPilotKey { get; init; }
     /// <summary>The server's active mod set this launch mounted (docs/mods/SERVER-MODS-S1.md): its <c>gameplaySetId</c>, handed to the bootstrapper
     /// (<see cref="DangerouslyOffline.OnlineClient.RemoteSoloLogin.ModSetId"/>) for the connect call. Set by the launcher host for one start only;
     /// never stored and never taken from the sidecar API's profile body.</summary>
@@ -70,6 +66,11 @@ public sealed record LaunchProfile
     /// game (docs/REMOTE-SOLO-CUTOVER.md "Adding a server setting"). A remote-solo profile hands on client hooks only, gameplay is the server's. Anything else stays in the
     /// profile and is ignored with a log line (<see cref="IgnoredTestOptIns"/>); it never affects the other entries.</summary>
     public IReadOnlyDictionary<string, string>? TestOptIns { get; init; }
+    /// <summary>Members of a saved profile this launcher does not know: a newer build wrote them before the player went back to this one
+    /// (docs/release/TEST-CHANNEL-SPEC.md). Kept and written back unchanged, never used, never shown to the window and never taken from it
+    /// (<see cref="ProfileRepository.Update(string, LaunchProfile)"/> carries them over an edit).</summary>
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public Dictionary<string, JsonElement>? NewerMembers { get; init; }
     public const int MaximumTestOptIns = 128;
     public const int MaximumTestOptInLength = 256;
     public const int MaximumMissionOptInLength = 512;
@@ -122,6 +123,7 @@ public sealed record LaunchProfile
 
 public static class ProfileStore
 {
+    // Disallow still guards the nested blocks (a password can never hide in remoteSolo); the profile itself keeps newer members.
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
     public static JsonSerializerOptions Options => Json;
     public static LaunchProfile[] Load(string path)

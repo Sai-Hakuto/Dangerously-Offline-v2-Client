@@ -9,9 +9,10 @@ using UiText = DangerouslyOffline.OnlineClient.UiText;
 
 namespace DangerouslyOffline.Launcher.Host;
 
-/// <summary>A newer build the feed offers (the verified feed in player words).</summary>
+/// <summary>A build the feed offers (the verified feed in player words). <see cref="Kind"/>: update (a newer public build), test (a build of the
+/// opt-in test channel) or return (the public build again, from a test build).</summary>
 public sealed record UpdateOffer(string Label, string Commit, DateTimeOffset ReleaseUtc, DateTimeOffset PublishedUtc, string? NotesRu, string? NotesEn,
-    long Size, bool LauncherSupported);
+    long Size, bool LauncherSupported, string Kind);
 
 /// <summary>
 /// The update channel for the window (GET /api/update). Phase: disabled (no feeds or keys baked in), idle (not checked yet), checking,
@@ -19,7 +20,17 @@ public sealed record UpdateOffer(string Label, string Commit, DateTimeOffset Rel
 /// offer stays), starting (EDO Setup is being started), started (EDO Setup was started; it may be started again while none runs). <see cref="Error"/> is set only by a manual check or a download the player asked for.
 /// </summary>
 public sealed record UpdateView(string Phase, bool Configured, string? Channel, DateTimeOffset? CurrentReleaseUtc, UpdateOffer? Offer,
-    long Received, long Total, string? Error, DateTimeOffset? LastCheckUtc, bool CanInstall, string? InstallNote);
+    long Received, long Total, string? Error, DateTimeOffset? LastCheckUtc, bool CanInstall, string? InstallNote)
+{
+    /// <summary>The player ticked the test channel (docs/release/TEST-CHANNEL-SPEC.md).</summary>
+    public bool TestChannel { get; init; }
+    /// <summary>The running package is later than the public build of the last successful check.</summary>
+    public bool OnTestBuild { get; init; }
+    /// <summary>The public build of the last successful check; null before one.</summary>
+    public string? PublicLabel { get; init; }
+    /// <summary>What the last check found out about test builds or the way back, for the Settings section.</summary>
+    public string? TestNote { get; init; }
+}
 
 public sealed record UpdateInstallReply(bool Started, string Message);
 
@@ -31,6 +42,8 @@ public sealed record UpdateInstallReply(bool Started, string Message);
 public sealed class UpdateService
 {
     public const string StateFile = "update-check.json", StateFormat = "edo-update-check/1", SetupExe = "EDO-Setup.exe", BundleFolder = "bundle";
+    /// <summary>The test channel tick, beside the profiles: EDO Setup carries that folder into every new package.</summary>
+    public const string ChannelFile = "update-channel.json", ChannelFormat = "edo-update-channel/1", KeptFolder = "test-channel";
     public static readonly TimeSpan AutoInterval = TimeSpan.FromHours(6), ManualInterval = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan FeedTimeout = TimeSpan.FromSeconds(20), StallTimeout = TimeSpan.FromSeconds(60);
     public const long MaxExtractBytes = 64L * 1024 * 1024 * 1024, Reserve = 1L * 1024 * 1024 * 1024;
@@ -57,6 +70,17 @@ public sealed class UpdateService
     private DateTimeOffset? lastCheck;
     // The persisted timestamp is for the UI. A fresh launcher must see updates published since the previous run.
     private DateTimeOffset? lastCheckThisRun;
+    private bool testChannel;
+    /// <summary>This player has used the tick at least once (its file exists). Everybody else never sees the mark or the way back, whatever the
+    /// public address serves: a withdrawn release, an old copy on GitHub, or a Web Setup newer than the feed.</summary>
+    private bool joined;
+    private string? testNote;
+    /// <summary>The public build of the last successful check: later than it means a test build runs.</summary>
+    private (string Label, string Commit, DateTimeOffset ReleaseUtc)? current;
+    private CancellationTokenSource downloadCancel = new();
+
+    /// <summary>One verified feed of a check with the exact signed bytes and the base that served it (null = GitHub).</summary>
+    private sealed record Candidate(UpdateFeed Feed, byte[] Bytes, byte[] Signature, Uri? Base);
 
     /// <summary>Tests replace the free-space probe (the build PC's C: is nearly full).</summary>
     internal Func<string, long> FreeSpace { get; set; } = folder => new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))!).AvailableFreeSpace;
@@ -71,7 +95,7 @@ public sealed class UpdateService
         launcherDirectory = packageDirectory;
         EdoRoot = RootOf(launcherDirectory);
         phase = Enabled ? "idle" : "disabled";
-        if (Enabled) LoadState();
+        if (Enabled) { joined = File.Exists(Path.Combine(profilesDirectory, ChannelFile)); testChannel = ReadChannel(); LoadState(); }
     }
 
     public bool Enabled => config is { Enabled: true };
@@ -104,7 +128,8 @@ public sealed class UpdateService
         {
             var o = offer is null || config is null ? null
                 : new UpdateOffer(offer.Label, offer.Commit, offer.ReleaseUtc, offer.PublishedUtc, offer.Notes.Ru, offer.Notes.En,
-                    offer.Package?.Size ?? 0, offer.LauncherSupported(config));
+                    offer.Package?.Size ?? 0, offer.LauncherSupported(config),
+                    offer.Audience switch { UpdateAudience.Test => "test", UpdateAudience.Return => "return", _ => "update" });
             string? note = null;
             if (offer is not null && config is not null)
             {
@@ -113,33 +138,141 @@ public sealed class UpdateService
                     "The launcher does not run from an EDO Setup folder: install the new version with EDO-Setup by hand.");
                 else if (http is null || starter is null) note = UiText.Tr("Установка обновлений недоступна в этом запуске.", "Installing updates is not available in this run.");
             }
-            return new(phase, Enabled, config?.Channel, config?.ReleaseUtc, o, received, total, error, lastCheck, o is not null && note is null, note);
+            return new(phase, Enabled, config?.Channel, config?.ReleaseUtc, o, received, total, error, lastCheck, o is not null && note is null, note)
+            {
+                TestChannel = testChannel, TestNote = testNote, PublicLabel = current?.Label,
+                OnTestBuild = joined && config is not null && current is { } known && known.ReleaseUtc < config.ReleaseUtc && known.Commit != config.Commit
+            };
         }
+    }
+
+    // ---------------------------------------------------------------- test channel (docs/release/TEST-CHANNEL-SPEC.md)
+
+    /// <summary>The player's tick. It only changes what is offered: an offer of the other side goes at once (its download stops, the part stays for a
+    /// resume) and a check follows. Nothing is installed or removed here.</summary>
+    public async Task<UpdateView> SetTestChannelAsync(bool on, CancellationToken cancellation)
+    {
+        if (!Enabled) throw new HostBusyException(UiText.Tr("Обновления отключены в этой сборке.", "Updates are off in this build."));
+        lock (sync)
+        {
+            if (testChannel != on)
+            {
+                WriteJson(Path.Combine(profilesDirectory, ChannelFile), new JsonObject { ["format"] = ChannelFormat, ["test"] = on });
+                testChannel = on; joined = true; testNote = null;
+                // After a cancelled Setup its build must not stay installable from the other side; a running Setup is left alone.
+                if (offer is { Audience: not UpdateAudience.Public } && phase != "starting" && !(phase == "started" && SetupRunningSafe()))
+                    DropOffer();
+                SaveState();
+            }
+        }
+        return await CheckAsync(true, true, cancellation);
+    }
+
+    private void DropOffer()
+    {
+        downloadCancel.Cancel();
+        offer = null; servedBy = null; offerFeed = offerSignature = null; bundleTop = null; error = null; received = total = 0;
+        if (phase != "checking") phase = "idle";
+    }
+
+    /// <summary>The tick changed while a Setup ran, so its offer was left alone; once that Setup is gone (cancelled) the offer goes too. Under <see cref="sync"/>.</summary>
+    private bool DropCancelledOtherSide()
+    {
+        if (phase != "started" || offer?.Audience != (testChannel ? UpdateAudience.Return : UpdateAudience.Test) || SetupRunningSafe()) return false;
+        DropOffer(); SaveState();
+        return true;
+    }
+
+    private bool ReadChannel()
+    {
+        try
+        {
+            var file = Path.Combine(profilesDirectory, ChannelFile);
+            return File.Exists(file) && new FileInfo(file).Length <= 4096 && JsonNode.Parse(File.ReadAllBytes(file)) is JsonObject node
+                && node["format"]?.GetValue<string>() == ChannelFormat && node["test"]?.GetValue<bool>() == true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or FormatException or InvalidOperationException) { return false; }
+    }
+
+    /// <summary>One signed pair of the test folder, from the configured sites only (owner 2026-12-27: never GitHub).</summary>
+    private async Task<(Candidate? Found, string? Problem)> ReadTestPairAsync(HttpClient client, UpdateAudience audience, CancellationToken cancellation)
+    {
+        var problems = new List<string>();
+        Candidate? best = null;
+        foreach (var feedBase in config!.Feeds)
+        {
+            var folder = config.TestFolderOf(feedBase);
+            if (audience == UpdateAudience.Return) folder = new Uri(folder, "return/");
+            try
+            {
+                var bytes = await ReadBoundedAsync(client, new Uri(folder, UpdateFeed.FeedFile), UpdateFeed.MaximumFeedBytes, cancellation);
+                var signature = await ReadBoundedAsync(client, new Uri(folder, UpdateFeed.SignatureFile), UpdateFeed.MaxSignatureBytes, cancellation);
+                var feed = UpdateFeed.Verify(bytes, signature, config, audience);
+                if (best is null || feed.ReleaseUtc > best.Feed.ReleaseUtc) best = new(feed, bytes, signature, feedBase);
+            }
+            catch (NotPublishedException) { }
+            catch (Exception e) when (e is UpdateRejectedException or HttpRequestException or IOException or OperationCanceledException && !cancellation.IsCancellationRequested)
+            { problems.Add(feedBase.Host + ": " + e.Message); }
+        }
+        return (best, best is null && problems.Count > 0 ? string.Join("; ", problems) : null);
+    }
+
+    /// <summary>Failed: the folder could not be read, so nothing is known about an offer made from it earlier.</summary>
+    private async Task<(Candidate? Offer, string? Note, bool Failed)> FindTestBuildAsync(HttpClient client, CancellationToken cancellation)
+    {
+        var (found, problem) = await ReadTestPairAsync(client, UpdateAudience.Test, cancellation);
+        if (problem is not null) return (null, UiText.Tr("Не удалось проверить тестовую версию: {0}", "Could not check for a test version: {0}", problem), true);
+        if (found?.Feed is { } feed)
+        {
+            if (feed.Commit == config!.Commit) return (null, UiText.Tr("У вас последняя тестовая версия.", "You have the latest test version."), false);
+            if (feed.IsNewerThan(config))
+                return feed.Delta is not null ? (found, null, false)
+                    : (null, UiText.Tr("Тестовая версия {0} ставится только на последнюю обычную версию. Сначала установите обычное обновление.",
+                        "The test version {0} installs only on the latest ordinary version. Install the ordinary update first.", feed.Label), false);
+        }
+        return (null, UiText.Tr("Сейчас тестовой версии нет.", "There is no test version now."), false);
+    }
+
+    private async Task<(Candidate? Offer, string? Note, bool Failed)> FindReturnAsync(HttpClient client, UpdateFeed now, CancellationToken cancellation)
+    {
+        var (found, problem) = await ReadTestPairAsync(client, UpdateAudience.Return, cancellation);
+        if (problem is not null) return (null, UiText.Tr("Не удалось проверить возврат на обычную версию: {0}", "Could not check the return to the ordinary version: {0}", problem), true);
+        return found is not null && found.Feed.IsReturnTo(now, config!) ? (found, null, false)
+            : (null, UiText.Tr("Возврат на обычную версию {0} пока недоступен. Играть можно дальше, попробуйте позже.",
+                "The return to the ordinary version {0} is not available yet. You can go on playing; try again later.", now.Label), false);
     }
 
     // ---------------------------------------------------------------- check
 
     /// <summary>Check on startup, throttle reconnects for 6 h and manual checks for 10 s. Automatic failures are silent.</summary>
-    public async Task<UpdateView> CheckAsync(bool manual, CancellationToken cancellation)
+    public Task<UpdateView> CheckAsync(bool manual, CancellationToken cancellation) => CheckAsync(manual, false, cancellation);
+
+    /// <param name="now">The tick changed: no throttle, and a check that already runs is waited for (it read the old tick).</param>
+    private async Task<UpdateView> CheckAsync(bool manual, bool now, CancellationToken cancellation)
     {
         if (!Enabled || config is null) return View();
-        var now = clock.GetUtcNow();
+        var time = clock.GetUtcNow();
         lock (sync)
         {
-            if (phase is "downloading" or "verifying" or "extracting" or "starting" or "started") return View();
-            if ((manual ? lastCheck : lastCheckThisRun) is { } last && now - last < (manual ? ManualInterval : AutoInterval) && now >= last) return View();
+            DropCancelledOtherSide();
+            if (Installing) return View();
+            if (!now && (manual ? lastCheck : lastCheckThisRun) is { } last && time - last < (manual ? ManualInterval : AutoInterval) && time >= last) return View();
         }
         if (http is null)
         {
             if (manual) lock (sync) error = UiText.Tr("Проверка обновлений недоступна в этом запуске.", "Checking for updates is not available in this run.");
             return View();
         }
-        if (!await checking.WaitAsync(0, cancellation)) return View();
-        string previous;
-        lock (sync) { previous = phase; phase = "checking"; if (manual) error = null; }
+        if (!await checking.WaitAsync(now ? Timeout.Infinite : 0, cancellation)) return View();
+        string previous; bool test;
+        lock (sync)
+        {
+            if (Installing) { checking.Release(); return View(); }
+            previous = phase; phase = "checking"; test = testChannel; if (manual) error = null;
+        }
         try
         {
-            var found = new List<(UpdateFeed Feed, byte[] Bytes, byte[] Signature, Uri? Base)>();
+            var found = new List<Candidate>();
             var problems = new List<string>();
             var rejected = false;
             using var client = new HttpClient(http, false) { Timeout = Timeout.InfiniteTimeSpan };
@@ -150,7 +283,7 @@ public sealed class UpdateService
                 {
                     var bytes = await ReadBoundedAsync(client, new Uri(folder, UpdateFeed.FeedFile), UpdateFeed.MaximumFeedBytes, cancellation);
                     var signature = await ReadBoundedAsync(client, new Uri(folder, UpdateFeed.SignatureFile), UpdateFeed.MaxSignatureBytes, cancellation);
-                    found.Add((UpdateFeed.Verify(bytes, signature, config), bytes, signature, feedBase));
+                    found.Add(new(UpdateFeed.Verify(bytes, signature, config), bytes, signature, feedBase));
                 }
                 catch (NotPublishedException) { }
                 catch (UpdateRejectedException e) { rejected = true; problems.Add(feedBase.Host + ": " + e.Message); }
@@ -168,7 +301,7 @@ public sealed class UpdateService
                     var feed = UpdateFeed.Verify(bytes, signature, config);
                     if (feed.Label != label || label != "alpha-" + feed.Commit[..8])
                         throw new UpdateRejectedException("label", UiText.Tr("Обновление не соответствует тегу GitHub.", "The update does not match the GitHub tag."));
-                    found.Add((feed, bytes, signature, null)); // GitHub is never a base for relative package URLs.
+                    found.Add(new(feed, bytes, signature, null)); // GitHub is never a base for relative package URLs.
                 }
                 catch (NotPublishedException) { }
                 catch (UpdateRejectedException e) { problems.Add(UpdateFeed.GitHubHost + ": " + e.Message); }
@@ -178,27 +311,44 @@ public sealed class UpdateService
                     problems.Add(UpdateFeed.GitHubHost + ": " + GitHubNetworkProblem(e));
                 }
             }
+            var latest = found.OrderByDescending(f => f.Feed.ReleaseUtc).FirstOrDefault();
+            // The running build was already the public one: an older feed now is a withdrawal or an old copy, never a reason to go back.
+            bool stale, away;
+            lock (sync) { stale = latest is not null && latest.Feed.IsOlderThan(config) && current?.Commit == config.Commit; away = joined; }
+            // Ticked: the test build, when it is later than the public one. Not ticked but on a test build: the way back to the public build.
+            var (extra, note, failed) = test ? await FindTestBuildAsync(client, cancellation)
+                : away && !stale && latest is not null && latest.Feed.IsOlderThan(config) ? await FindReturnAsync(client, latest.Feed, cancellation) : (null, null, false);
             lock (sync)
             {
-                lastCheckThisRun = lastCheck = now;
-                if (found.Count > 0)
+                lastCheckThisRun = lastCheck = time;
+                if (test != testChannel) { extra = null; note = null; failed = false; }   // the tick changed meanwhile; its own check follows
+                testNote = note;
+                if (latest is not null && !stale) current = (latest.Feed.Label, latest.Feed.Commit, latest.Feed.ReleaseUtc);
+                var best = latest is not null && latest.Feed.IsNewerThan(config) && !(extra?.Feed.ReleaseUtc > latest.Feed.ReleaseUtc) ? latest : extra;
+                if (best is not null)
                 {
-                    var best = found.OrderByDescending(f => f.Feed.ReleaseUtc).First();
-                    if (best.Feed.IsNewerThan(config))
+                    var same = offer?.Commit == best.Feed.Commit && offer.Audience == best.Feed.Audience && offer.Package?.Sha256 == best.Feed.Package?.Sha256
+                        && offer.Delta == best.Feed.Delta;
+                    offer = best.Feed; servedBy = best.Base; offerFeed = best.Bytes; offerSignature = best.Signature;
+                    if (!same) { received = 0; total = 0; bundleTop = null; error = null; }
+                    bundleTop ??= ReadyBundle(best.Feed);
+                    phase = bundleTop is not null ? "ready" : same && previous == "failed" ? "failed" : "available";
+                    if (!same) log(best.Feed.Audience switch
                     {
-                        var same = offer?.Commit == best.Feed.Commit && offer.Package?.Sha256 == best.Feed.Package?.Sha256
-                            && offer.Delta == best.Feed.Delta;
-                        offer = best.Feed; servedBy = best.Base; offerFeed = best.Bytes; offerSignature = best.Signature;
-                        if (!same) { received = 0; total = 0; bundleTop = null; error = null; }
-                        bundleTop ??= ReadyBundle(best.Feed);
-                        phase = bundleTop is not null ? "ready" : same && previous == "failed" ? "failed" : "available";
-                        if (!same) log(UiText.Tr("Доступна новая версия EDO: {0}", "A new EDO version is available: {0}", best.Feed.Label), "info");
-                    }
-                    else { offer = null; servedBy = null; offerFeed = offerSignature = null; bundleTop = null; phase = "upToDate"; error = null; }
+                        UpdateAudience.Test => UiText.Tr("Доступна тестовая версия EDO: {0}", "An EDO test version is available: {0}", best.Feed.Label),
+                        UpdateAudience.Return => UiText.Tr("Можно вернуться на обычную версию EDO: {0}", "You can return to the ordinary EDO version: {0}", best.Feed.Label),
+                        _ => UiText.Tr("Доступна новая версия EDO: {0}", "A new EDO version is available: {0}", best.Feed.Label)
+                    }, "info");
                 }
-                else if (problems.Count == 0)
+                // The test folder failed for a moment: its offer, perhaps already downloaded, stays (a way back only to the build that is public now).
+                else if (failed && offer is { } kept && (kept.Audience == UpdateAudience.Test || latest is not null && kept.IsReturnTo(latest.Feed, config)))
                 {
-                    // HTTP 404 on every feed = the channel publishes no update (ALPHA-UPDATE-HOST.md): "up to date", silent even when manual.
+                    phase = bundleTop is not null ? "ready" : previous == "failed" ? "failed" : "available";
+                    if (manual && found.Count == 0 && problems.Count > 0) error = UiText.Tr("Не удалось проверить обновления: {0}", "Could not check for updates: {0}", string.Join("; ", problems));
+                }
+                else if (found.Count > 0 || problems.Count == 0)
+                {
+                    // Nothing newer. HTTP 404 on every feed = the channel publishes no update (ALPHA-UPDATE-HOST.md): "up to date", silent even when manual.
                     offer = null; servedBy = null; offerFeed = offerSignature = null; bundleTop = null; phase = "upToDate"; error = null;
                 }
                 else
@@ -218,6 +368,9 @@ public sealed class UpdateService
             checking.Release();
         }
     }
+
+    /// <summary>A download or an installation works on the current offer: no check may replace it. Read under <see cref="sync"/>.</summary>
+    private bool Installing => phase is "downloading" or "verifying" or "extracting" or "starting" or "started";
 
     private static bool IsRedirect(HttpResponseMessage response) => (int)response.StatusCode is 301 or 302 or 303 or 307 or 308;
 
@@ -285,12 +438,14 @@ public sealed class UpdateService
             if (offer.Package is null) throw new HostBusyException(RepairNote());
             phase = "downloading"; error = null; received = 0; total = offer.Package.Size;
             var feed = offer; var bytes = offerFeed!; var signature = offerSignature!; var from = servedBy;
-            Work = Task.Run(() => PrepareAsync(feed, bytes, signature, from));
+            downloadCancel = new();
+            var cancel = downloadCancel.Token;
+            Work = Task.Run(() => PrepareAsync(feed, bytes, signature, from, cancel));
             return View();
         }
     }
 
-    private async Task PrepareAsync(UpdateFeed feed, byte[] feedBytes, byte[] signature, Uri? from)
+    private async Task PrepareAsync(UpdateFeed feed, byte[] feedBytes, byte[] signature, Uri? from, CancellationToken cancel)
     {
         await staging.WaitAsync();
         try
@@ -303,22 +458,22 @@ public sealed class UpdateService
             await File.WriteAllBytesAsync(Path.Combine(folder, UpdateFeed.SignatureFile), signature);
             string top;
             if (!feed.Legacy)
-                top = await RebuildAsync(feed, folder, from);
+                top = await RebuildAsync(feed, folder, from, cancel);
             else
             {
                 // Only explicit legacy verification tools may process a v1 archive.
                 if (config?.MinFeedVersion != 1 || feed.Package is null) throw new InvalidDataException(RepairNote());
-                var zip = await DownloadAsync(feed, folder, from);
-                SetPhase(feed, "verifying");
+                var zip = await DownloadAsync(feed, folder, from, cancel);
+                SetPhase(feed, "verifying", cancel);
                 if (!HashMatches(zip, feed.Package)) { File.Delete(zip); throw new IOException(UiText.Tr("Скачанный пакет изменился на диске (SHA-256 не совпадает).", "The downloaded package changed on disk (SHA-256 mismatch).")); }
-                SetPhase(feed, "extracting");
+                SetPhase(feed, "extracting", cancel);
                 top = Extract(zip, folder, feed);
             }
             // Rebuilding may need the current release's layout or Setup files, including after a retry.
             RemoveOtherStaging(folder);
             lock (sync)
             {
-                if (offer?.Commit != feed.Commit) return;
+                if (cancel.IsCancellationRequested || offer?.Commit != feed.Commit) return;
                 bundleTop = top; phase = "ready"; received = total;
             }
             log(UiText.Tr("Обновление {0} скачано и проверено", "Update {0} downloaded and verified", feed.Label), "info");
@@ -326,8 +481,13 @@ public sealed class UpdateService
         catch (Exception e) when (e is IOException or HttpRequestException or UnauthorizedAccessException or InvalidDataException or UpdateRejectedException
             or OperationCanceledException or JsonException or ArgumentException or NotSupportedException or InvalidOperationException or OverflowException)
         {
-            var failure = feed.Legacy ? e.Message : e.Message + " " + RepairNote();
-            lock (sync) { if (offer?.Commit == feed.Commit) { phase = "failed"; error = failure; } }
+            // A failed test or return download leaves the working build in place: nothing to repair.
+            var failure = feed.Legacy || feed.Audience != UpdateAudience.Public ? e.Message : e.Message + " " + RepairNote();
+            lock (sync)
+            {
+                if (cancel.IsCancellationRequested) return;   // the player left the channel of this offer
+                if (offer?.Commit == feed.Commit) { phase = "failed"; error = failure; }
+            }
             log(UiText.Tr("Обновление {0} не загружено: {1}", "Update {0} was not downloaded: {1}", feed.Label, failure), "err");
         }
         finally { staging.Release(); }
@@ -338,7 +498,7 @@ public sealed class UpdateService
         "Download the current Web Setup and Data ZIP from dangerously-offline.online. In Web Setup, select the ZIP and your existing EDO folder.");
 
     /// <summary>Only the delta for this exact installation can produce a ready bundle.</summary>
-    private async Task<string> RebuildAsync(UpdateFeed feed, string folder, Uri? from)
+    private async Task<string> RebuildAsync(UpdateFeed feed, string folder, Uri? from, CancellationToken cancel)
     {
         if (feed.Delta is not { } delta || feed.Package is not { } transfer || delta.FromCommit != config?.Commit)
             throw new InvalidDataException("Missing delta for this version.");
@@ -352,14 +512,14 @@ public sealed class UpdateService
                 // The rebuilt archive and its extracted bundle must fit at the same time.
                 if (FreeSpace(folder) < transfer.Size + 2 * result.Size + Reserve)
                     throw new IOException(UiText.Tr("Не хватает места на диске для сборки обновления.", "Not enough disk space to rebuild the update."));
-                var recipe = await DownloadAsync(feed, folder, from);
-                SetPhase(feed, "verifying");
+                var recipe = await DownloadAsync(feed, folder, from, cancel);
+                SetPhase(feed, "verifying", cancel);
                 if (!HashMatches(recipe, transfer)) throw new InvalidDataException("Delta digest mismatch.");
                 InstalledDelta.Rebuild(recipe, temporary, launcherDirectory, EdoRoot!, delta, feed.Commit);
                 if (!HashMatches(temporary, result)) throw new InvalidDataException("Rebuilt archive digest mismatch.");
                 File.Move(temporary, rebuilt, true);
             }
-            SetPhase(feed, "extracting");
+            SetPhase(feed, "extracting", cancel);
             return Extract(rebuilt, folder, feed);
         }
         finally
@@ -370,12 +530,20 @@ public sealed class UpdateService
         }
     }
 
-    private void SetPhase(UpdateFeed feed, string value) { lock (sync) if (offer?.Commit == feed.Commit) phase = value; }
+    /// <summary>A cancelled download never touches the phase again: the same offer may already be back after another tick.</summary>
+    private void SetPhase(UpdateFeed feed, string value, CancellationToken cancel)
+    {
+        lock (sync)
+        {
+            cancel.ThrowIfCancellationRequested();
+            if (offer?.Commit == feed.Commit) phase = value;
+        }
+    }
 
     private string StagingFolder(UpdateFeed feed) => Path.Combine(StagingRoot!, config!.Channel + "-" + feed.Commit[..12]);
 
     /// <summary>Downloads to <c>&lt;file&gt;.part</c> (resumed with Range), then renames it after the size and SHA-256 match.</summary>
-    private async Task<string> DownloadAsync(UpdateFeed feed, string folder, Uri? from)
+    private async Task<string> DownloadAsync(UpdateFeed feed, string folder, Uri? from, CancellationToken cancel)
     {
         var package = feed.Package ?? throw new InvalidDataException(RepairNote());
         var final = Path.Combine(folder, package.File);
@@ -391,7 +559,7 @@ public sealed class UpdateService
         {
             try
             {
-                await FetchAsync(client, url, part, feed);
+                await FetchAsync(client, url, part, feed, cancel);
                 if (!HashMatches(part, package))
                 {
                     File.Delete(part);
@@ -403,7 +571,7 @@ public sealed class UpdateService
             }
             // Per source: a failure tries the next url (the message names only the host: a signed CDN query is never logged). A full
             // disk stops the whole operation.
-            catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException && !IsDiskFull(e))
+            catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException && !IsDiskFull(e) && !cancel.IsCancellationRequested)
             { problems.Add(url.Host + ": " + (feed.IsGitHubPackageUrl(url) ? GitHubNetworkProblem(e) : e.Message)); }
         }
         throw new IOException(UiText.Tr("Пакет не скачан ни с одного адреса: {0}", "The package could not be downloaded from any address: {0}", string.Join("; ", problems)));
@@ -415,14 +583,15 @@ public sealed class UpdateService
     /// a 200 restarts from zero; anything else fails this source. A GitHub release url may follow exactly one redirect, to the release CDN
     /// of its own repository (<see cref="UpdateFeed.IsGitHubPackageRedirect"/>); every other redirect is refused. The CDN url is used for
     /// this request only: never stored, never logged. No credentials exist to forward (no cookies, no auth header, a fresh request).</summary>
-    private async Task FetchAsync(HttpClient client, Uri url, string part, UpdateFeed feed)
+    private async Task FetchAsync(HttpClient client, Uri url, string part, UpdateFeed feed, CancellationToken cancel)
     {
         var package = feed.Package ?? throw new InvalidDataException(RepairNote());
         var have = File.Exists(part) ? new FileInfo(part).Length : 0;
         if (have > package.Size) { File.Delete(part); have = 0; }
         lock (sync) received = have;
         if (have == package.Size) return;
-        using var stall = new CancellationTokenSource(StallTimeout);
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        stall.CancelAfter(StallTimeout);
         var target = url;
         HttpResponseMessage response;
         for (var redirects = 0; ; redirects++)
@@ -564,15 +733,18 @@ public sealed class UpdateService
     /// while no EDO-Setup.exe runs. The download stays until the upgraded launcher starts.</summary>
     public UpdateInstallReply StartSetup()
     {
-        string exe, top, root, previous;
+        string exe, top, root, previous; bool test;
         lock (sync)
         {
+            if (DropCancelledOtherSide())
+                throw new HostBusyException(UiText.Tr("Эта версия больше не предлагается: настройка тестовых версий изменилась. Проверьте обновления ещё раз.",
+                    "This version is no longer offered: the test version setting has changed. Check for updates again."));
             if (phase is not ("ready" or "started") || bundleTop is null || offer is null || EdoRoot is null)
                 throw new HostBusyException(UiText.Tr("Обновление ещё не готово к установке.", "The update is not ready to install yet."));
             if (starter is null) throw new HostBusyException(UiText.Tr("Установка обновлений недоступна в этом запуске.", "Installing updates is not available in this run."));
             if (phase == "started" && SetupRunningSafe()) throw new HostBusyException(UiText.Tr("Установщик EDO уже запущен.", "EDO Setup is already running."));
             previous = phase; phase = "starting";
-            top = bundleTop; exe = Path.Combine(top, SetupExe); root = EdoRoot;
+            top = bundleTop; exe = Path.Combine(top, SetupExe); root = EdoRoot; test = offer.Audience == UpdateAudience.Test;
         }
         try
         {
@@ -581,6 +753,10 @@ public sealed class UpdateService
                 lock (sync) { bundleTop = null; previous = "available"; }
                 throw new HostBusyException(UiText.Tr("Распакованное обновление пропало: скачайте его снова.", "The extracted update is gone: download it again."));
             }
+            if (test)
+                try { KeepPlayerFiles(); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                { throw new HostBusyException(UiText.Tr("Не удалось сохранить копию профилей перед тестовой версией: {0}", "Could not keep a copy of the profiles before the test version: {0}", e.Message)); }
             // ArgumentList quotes for the Windows command line (a drive root "D:\" would otherwise end in \" and break the quoting).
             var start = new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = top };
             start.ArgumentList.Add("--root");
@@ -592,6 +768,23 @@ public sealed class UpdateService
         lock (sync) { phase = "started"; label = offer.Label; }
         log(UiText.Tr("Запущен EDO Setup {0}: лаунчер закрывается, чтобы установщик мог его обновить", "EDO Setup {0} started: the launcher closes so the installer can update it", label), "info");
         return new(true, UiText.Tr("Установщик запущен. Лаунчер закроется.", "The installer was started. The launcher will close."));
+    }
+
+    /// <summary>Before a test build: a copy of the launcher's own player files in <c>&lt;root&gt;\Setup\test-channel\&lt;this build&gt;\</c>, for help by hand
+    /// (the server's upgrade keeps its own copy of the save). Never read back by the launcher. A failed copy stops the installation.</summary>
+    private void KeepPlayerFiles()
+    {
+        var folder = Path.Combine(EdoRoot!, "Setup", KeptFolder, config!.Commit[..12]);
+        CheckStagingPath(folder);
+        Directory.CreateDirectory(folder);
+        CheckStagingPath(folder);
+        foreach (var (source, name) in new[]
+        {
+            (Path.Combine(profilesDirectory, ProfileRepository.ProfilesFile), ProfileRepository.ProfilesFile),
+            (Path.Combine(profilesDirectory, ProfileRepository.StateFile), ProfileRepository.StateFile),
+            (Path.Combine(launcherDirectory, "mods", "local.json"), "mods-local.json")
+        })
+            if (File.Exists(source)) File.Copy(source, Path.Combine(folder, name), true);
     }
 
     private bool SetupRunningSafe()
@@ -614,14 +807,27 @@ public sealed class UpdateService
         foreach (var folder in SafeDirectories(stagingRoot))
         {
             UpdateFeed? feed = null;
-            try { feed = UpdateFeed.Verify(File.ReadAllBytes(Path.Combine(folder, UpdateFeed.FeedFile)), File.ReadAllBytes(Path.Combine(folder, UpdateFeed.SignatureFile)), config); }
+            try { feed = UpdateFeed.Verify(File.ReadAllBytes(Path.Combine(folder, UpdateFeed.FeedFile)), File.ReadAllBytes(Path.Combine(folder, UpdateFeed.SignatureFile)), config, null); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or UpdateRejectedException) { }
             if (feed is not null && Path.GetFileName(folder) == config.Channel + "-" + feed.Commit[..12]
-                && (feed.IsNewerThan(config) || KeepUnfinishedSetup(feed, folder) || KeepInstalledBase(feed, folder))) continue;
+                && (StillWanted(feed) || KeepUnfinishedSetup(feed, folder) || KeepInstalledBase(feed, folder))) continue;
             if (TryDelete(folder)) log(UiText.Tr("Удалена загрузка установленного обновления: {0}", "Removed the download of an installed update: {0}", Path.GetFileName(folder)), "info");
         }
         }
         finally { staging.Release(); }
+    }
+
+    /// <summary>A staged download that can still be offered: a newer public build, a test build while the tick is on, the way back while it is off.</summary>
+    private bool StillWanted(UpdateFeed feed)
+    {
+        bool ticked;
+        lock (sync) ticked = testChannel;
+        return feed.Audience switch
+        {
+            UpdateAudience.Test => ticked && feed.IsNewerThan(config!),
+            UpdateAudience.Return => !ticked && feed.Delta?.FromCommit == config!.Commit,
+            _ => feed.IsNewerThan(config!)
+        };
     }
 
     // Setup reads the extracted bundle only: the archives it came from go at once, so the next update has their space.
@@ -746,11 +952,15 @@ public sealed class UpdateService
             var node = JsonNode.Parse(File.ReadAllBytes(StatePath)) as JsonObject;
             if (node?["format"]?.GetValue<string>() != StateFormat) return;
             if (UpdateConfig.Time(node["lastCheckUtc"]?.GetValue<string>()) is { } last) lastCheck = last;
+            // For the mark in the window only; what may be installed is decided by the signed feeds of a check.
+            if (node["publicLabel"]?.GetValue<string>() is { Length: <= 64 } label && node["publicCommit"]?.GetValue<string>() is { Length: 40 } commit
+                && UpdateConfig.Time(node["publicReleaseUtc"]?.GetValue<string>()) is { } release) current = (label, commit, release);
             if (node["feed"]?.GetValue<string>() is { } feedText && node["signature"]?.GetValue<string>() is { } signatureText)
             {
                 var bytes = Convert.FromBase64String(feedText); var signature = Convert.FromBase64String(signatureText);
-                var feed = UpdateFeed.Verify(bytes, signature, config!);
-                if (!feed.IsNewerThan(config!)) return;
+                var feed = UpdateFeed.Verify(bytes, signature, config!, null);
+                // The way back needs the public feed of a fresh check beside it.
+                if (feed.Audience == UpdateAudience.Return || !StillWanted(feed)) return;
                 offer = feed; offerFeed = bytes; offerSignature = signature;
                 servedBy = UpdateConfig.FeedBase(node["servedBy"]?.GetValue<string>()) is { } b && config!.Feeds.Contains(b) ? b : null;
                 bundleTop = ReadyBundle(feed);
@@ -769,12 +979,18 @@ public sealed class UpdateService
             {
                 ["format"] = StateFormat, ["lastCheckUtc"] = lastCheck?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ"),
                 ["feed"] = offerFeed is null ? null : Convert.ToBase64String(offerFeed), ["signature"] = offerSignature is null ? null : Convert.ToBase64String(offerSignature),
-                ["servedBy"] = servedBy?.ToString()
+                ["servedBy"] = servedBy?.ToString(), ["publicLabel"] = current?.Label, ["publicCommit"] = current?.Commit,
+                ["publicReleaseUtc"] = current?.ReleaseUtc.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")
             };
-            var temporary = StatePath + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
-            File.WriteAllText(temporary, node.ToJsonString());
-            File.Move(temporary, StatePath, true);
+            WriteJson(StatePath, node);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    private static void WriteJson(string file, JsonObject node)
+    {
+        var temporary = file + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+        File.WriteAllText(temporary, node.ToJsonString());
+        File.Move(temporary, file, true);
     }
 }

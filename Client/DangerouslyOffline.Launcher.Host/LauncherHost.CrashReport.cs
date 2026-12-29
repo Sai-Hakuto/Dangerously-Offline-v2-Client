@@ -203,7 +203,7 @@ public sealed partial class LauncherHost
         {
             try
             {
-                var save = await PilotSaves.ScanAsync(LaunchProfileFor(run.Profile), options.DefaultJournalsFolder, cancellation);
+                var save = await PilotSaves.ScanAsync(repository.Get(run.Profile), options.DefaultJournalsFolder, cancellation);
                 if (save.Commander is { } name) commanders.Add(name);
             }
             catch (Exception error) when (error is KeyNotFoundException or IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { }

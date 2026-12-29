@@ -49,6 +49,8 @@ public sealed record TerminalSettings
     public const double MinimumOpacity = 0.55, MaximumOpacity = 1.0, MinimumScale = 0.75, MaximumScale = 1.25;
     public const int PresetCount = 6, PaletteGame = 16, PaletteCustom = 17;
     public const string IniSection = "EDO_TERMINAL";
+    /// <summary>The bootstrapper's stdout line when ReShade did not take the launch folder: F10 will not work in this launch.</summary>
+    public const string FolderIgnored = "terminal-folder-ignored";
     /// <summary>The bootstrapper's stdout line after the game exits; the launcher stores the values for the profile.</summary>
     public const string ReportPrefix = "terminal-settings ";
 
@@ -147,9 +149,10 @@ public sealed record TerminalSettings
     /// (<see cref="Language(string?)"/>).</summary>
     public static string Language(string? gameLanguage, string? uiLanguage) => IsUiLanguage(uiLanguage) ? uiLanguage! : Language(gameLanguage);
 
-    /// <summary>Replaces the [EDO_TERMINAL] section of a ReShade.ini text with the data source, these settings and the launch's language
+    /// <summary>Replaces the [EDO_TERMINAL] section of a ReShade.ini text with these settings and the launch's language. The data source is always the server
+    /// (<c>Data=bridge</c>): the terminal has no sample data in the game
     /// (<c>Language=ru|en|lt|et|lv</c>: <see cref="UiLanguage"/> of these settings, else from the profile's game language; launch-only like the key: never read back).</summary>
-    public string WriteIni(string ini, bool bridge, string? gameLanguage = null)
+    public string WriteIni(string ini, string? gameLanguage = null)
     {
         var c = Clamped();
         var kept = new StringBuilder();
@@ -162,7 +165,7 @@ public sealed record TerminalSettings
         }
         var text = kept.ToString().TrimEnd('\r', '\n') + "\r\n\r\n";
         return text + string.Create(CultureInfo.InvariantCulture,
-            $"[{IniSection}]\r\nData={(bridge ? "bridge" : "mock")}\r\nLanguage={Language(gameLanguage, c.UiLanguage)}\r\nMockState=normal\r\nMockBank=active\r\nBridgeDirectory=\r\nHotkey={c.Hotkey}\r\nPalette={c.Palette}\r\nOpacity={c.Opacity:0.00}\r\nScale={c.Scale:0.00}\r\nScanlines={(c.Scanlines ? 1 : 0)}\r\nSummonsMark={(c.SummonsMark ? 1 : 0)}\r\nShortSums={(c.ShortSums ? 1 : 0)}\r\nCustomAccent={c.CustomAccent}\r\nGameAccent={c.GameAccent}\r\nFullscreen={(c.Fullscreen ? 1 : 0)}\r\nMinimised={(c.Minimised ? 1 : 0)}\r\n");
+            $"[{IniSection}]\r\nData=bridge\r\nLanguage={Language(gameLanguage, c.UiLanguage)}\r\nBridgeDirectory=\r\nHotkey={c.Hotkey}\r\nPalette={c.Palette}\r\nOpacity={c.Opacity:0.00}\r\nScale={c.Scale:0.00}\r\nScanlines={(c.Scanlines ? 1 : 0)}\r\nSummonsMark={(c.SummonsMark ? 1 : 0)}\r\nShortSums={(c.ShortSums ? 1 : 0)}\r\nCustomAccent={c.CustomAccent}\r\nGameAccent={c.GameAccent}\r\nFullscreen={(c.Fullscreen ? 1 : 0)}\r\nMinimised={(c.Minimised ? 1 : 0)}\r\n");
     }
 
     /// <summary>Reads the appearance back from a ReShade.ini the game may have rewritten: unknown keys and bad values are ignored, numbers

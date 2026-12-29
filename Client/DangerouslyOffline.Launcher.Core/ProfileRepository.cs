@@ -29,8 +29,8 @@ public sealed class LauncherStateFile
     /// (the launcher in Russian, the terminal following the game's language, as before the setting existed). Global, not per profile: one
     /// window, one pilot, and profiles.json and the profile identities stay unchanged.</summary>
     public string? UiLanguage { get; set; }
-    /// <summary>Per profile name: the official journals folder the player chose for the save gate (absent = the Windows Saved Games
-    /// known folder). Kept here, not in profiles.json, for the same reason as <see cref="Terminals"/>.</summary>
+    /// <summary>Per profile name: the original game's journals folder when it is not the Windows Saved Games known folder
+    /// (<see cref="LaunchProfile.PilotSaveFolder"/>). Kept here, not in profiles.json, for the same reason as <see cref="Terminals"/>.</summary>
     public Dictionary<string, string> PilotSaveFolders { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
@@ -38,6 +38,8 @@ public sealed class ServerRecord
 {
     public string? AccountId { get; set; }
     public CommanderSummary? Summary { get; set; }
+
+    internal ServerRecord Copy() => (ServerRecord)MemberwiseClone();
 }
 
 public sealed record MergeReport(int Added, int Duplicates, int Renamed, int Overflow);
@@ -170,53 +172,8 @@ public sealed class ProfileRepository
         foreach (var name in State.PilotSaveFolders.Keys.Where(k => !names.Contains(k)).ToArray()) State.PilotSaveFolders.Remove(name);
     }
 
-    /// <summary>The journals folder saved for <paramref name="name"/> in a profiles folder's launcher-state.json, read without opening the
-    /// repository (the WPF window, which keeps profiles.json itself). Null when none is saved or the file cannot be read.</summary>
-    public static string? PeekPilotSaveFolder(string directory, string name)
-    {
-        try
-        {
-            var path = Path.Combine(Path.GetFullPath(directory), StateFile);
-            if (!File.Exists(path) || new FileInfo(path).Length > 4 * 1024 * 1024) return null;
-            var folders = JsonSerializer.Deserialize<LauncherStateFile>(File.ReadAllBytes(path), StateJson)?.PilotSaveFolders;
-            return folders is null ? null : new Dictionary<string, string>(folders, StringComparer.OrdinalIgnoreCase).GetValueOrDefault(name.Trim());
-        }
-        catch (Exception error) when (error is JsonException or InvalidDataException or IOException or NotSupportedException or UnauthorizedAccessException or ArgumentException)
-        { return null; }
-    }
-
-    /// <summary>Saves the journals folder of <paramref name="name"/> into a profiles folder's launcher-state.json without opening the repository
-    /// (the WPF window). Every other member of the file is kept; an unreadable file is refused rather than replaced.</summary>
-    public static void WritePilotSaveFolder(string directory, string name, string? folder)
-    {
-        var full = Path.GetFullPath(directory);
-        System.IO.Directory.CreateDirectory(full);
-        var path = Path.Combine(full, StateFile);
-        var state = new LauncherStateFile();
-        if (File.Exists(path))
-        {
-            if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new InvalidDataException("launcher-state.json is too large.");
-            state = JsonSerializer.Deserialize<LauncherStateFile>(File.ReadAllBytes(path), StateJson) ?? throw new InvalidDataException("launcher-state.json is empty.");
-        }
-        var folders = new Dictionary<string, string>(state.PilotSaveFolders ?? [], StringComparer.OrdinalIgnoreCase);
-        if (folder is null) folders.Remove(name.Trim()); else folders[name.Trim()] = folder;
-        state.PilotSaveFolders = folders;
-        WriteAtomic(path, JsonSerializer.SerializeToUtf8Bytes(state, StateJson));
-    }
-
-    /// <summary>Remembers the journals folder for this profile (null = back to the default folder). The caller validates the path.</summary>
-    public void SetPilotSaveFolder(string name, string? folder)
-    {
-        lock (sync)
-        {
-            var key = profiles[IndexOf(name)].Name;
-            if (folder is null) State.PilotSaveFolders.Remove(key); else State.PilotSaveFolders[key] = folder;
-            SaveState();
-        }
-    }
-
     /// <summary>Gives <paramref name="folder"/> to the profile only when it has no journals folder of its own, as one step under the
-    /// repository lock: a folder the player sets at the same moment is never overwritten. False when the profile already has a folder or
+    /// repository lock. False when the profile already has a folder or
     /// no longer exists (deleted meanwhile). The caller validates the path.</summary>
     public bool FillPilotSaveFolder(string name, string folder)
     {
@@ -355,13 +312,18 @@ public sealed class ProfileRepository
         if (State.DeletedIdentities.Count > MaximumTombstones) State.DeletedIdentities.RemoveRange(0, State.DeletedIdentities.Count - MaximumTombstones);
     }
 
-    /// <summary>An edit that changes the server key (a new certificate pin, say) takes the cached card and account id along.</summary>
+    /// <summary>An edit that changes the server key takes the cached card, account id and marks along while it is still the same account: a new
+    /// certificate at the same address, or the same certificate at a new address or port (a server that moved).</summary>
     private void CarryServerRecord(LaunchProfile old, LaunchProfile next)
     {
         if (ServerKey.For(old) is { } from && ServerKey.For(next) is { } to && from != to && !State.Servers.ContainsKey(to)
-            && ServerKey.Legacy(old) == ServerKey.Legacy(next) && State.Servers.TryGetValue(from, out var record))
-            State.Servers[to] = new ServerRecord { AccountId = record.AccountId, Summary = record.Summary };
+            && (ServerKey.Legacy(old) == ServerKey.Legacy(next) || SameMovedAccount(old.RemoteSolo!, next.RemoteSolo!)) && State.Servers.TryGetValue(from, out var record))
+            State.Servers[to] = record.Copy();
     }
+
+    private static bool SameMovedAccount(DangerouslyOffline.OnlineClient.RemoteSoloProfile old, DangerouslyOffline.OnlineClient.RemoteSoloProfile next)
+        => string.Equals(old.Email.Trim(), next.Email.Trim(), StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(old.CertificateSha256) && string.Equals(old.CertificateSha256, next.CertificateSha256, StringComparison.OrdinalIgnoreCase);
 
     private void NoteOverflow(IReadOnlyList<string> dropped, string? backup)
     {
@@ -382,7 +344,8 @@ public sealed class ProfileRepository
         lock (sync)
         {
             var index = IndexOf(name);
-            var next = Normalize(profile);
+            // The window never sees members of a newer build, so its edit cannot carry them: they stay as saved.
+            var next = Normalize(profile with { NewerMembers = profiles[index].NewerMembers });
             if (profiles.Where((_, i) => i != index).Any(p => ProfileMerge.SameName(p.Name, next.Name))) throw new InvalidDataException(UiText.Tr("Профиль с таким именем уже есть.", "A profile with this name already exists."));
             var old = profiles[index];
             var list = profiles.ToList(); list[index] = next;
@@ -469,6 +432,31 @@ public sealed class ProfileRepository
     }
 
     /// <summary>
+    /// Server profiles without a game file, or whose game file is gone (the player removed the original game), start <paramref name="gameExecutable"/>,
+    /// the copy EDO Setup made, from now on. A profile whose file still exists keeps it, unless <paramref name="unusable"/> says that it cannot
+    /// start. The launch check still verifies the file. Returns the names changed.
+    /// </summary>
+    public IReadOnlyList<string> AdoptGameCopy(string gameExecutable, Func<LaunchProfile, bool>? unusable = null)
+    {
+        lock (sync)
+        {
+            if (LoadError is not null || !File.Exists(gameExecutable)) return [];
+            var list = profiles.ToList();
+            var changed = new List<string>();
+            for (var i = 0; i < list.Count; i++)
+            {
+                var p = list[i];
+                if (p.RemoteSolo is null || !string.IsNullOrWhiteSpace(p.GameExecutable) && File.Exists(p.GameExecutable) && unusable?.Invoke(p) != true) continue;
+                var next = p with { GameExecutable = gameExecutable };
+                Tombstone(p, next);
+                list[i] = next; changed.Add(next.Name);
+            }
+            if (changed.Count > 0) Commit(list);
+            return changed;
+        }
+    }
+
+    /// <summary>
     /// The profile created by a registration: replaces the profile of the same server address and e-mail, else appends (a taken name
     /// gets " (2)"), then selects it. Returns the saved profile.
     /// </summary>
@@ -479,6 +467,7 @@ public sealed class ProfileRepository
             var next = Normalize(profile);
             var index = profiles.FindIndex(p => p.RemoteSolo is { } r && next.RemoteSolo is { } n
                 && string.Equals(r.Address, n.Address, StringComparison.OrdinalIgnoreCase) && string.Equals(r.Email, n.Email, StringComparison.OrdinalIgnoreCase));
+            if (index >= 0) next = next with { NewerMembers = profiles[index].NewerMembers };
             var others = profiles.Where((_, i) => i != index).ToList();
             next = next with { Name = ProfileMerge.UniqueName(others, next.Name) };
             var list = profiles.ToList();
@@ -544,7 +533,7 @@ public sealed class ProfileRepository
         foreach (var profile in profiles)
             if (ServerKey.For(profile) is { } key && ServerKey.Legacy(profile) is { } legacy && !State.Servers.ContainsKey(key)
                 && State.Servers.TryGetValue(legacy, out var record))
-                State.Servers[key] = new ServerRecord { AccountId = record.AccountId, Summary = record.Summary };
+                State.Servers[key] = record.Copy();
     }
 
     public static string Identity(LaunchProfile profile) => Sha(System.Text.Encoding.UTF8.GetBytes(ProfileMerge.Canonical(profile)));

@@ -39,6 +39,9 @@ public sealed record UpdateConfig(string Channel, string Commit, DateTimeOffset 
     /// <summary>The channel folder of a feed base: <c>&lt;base&gt;&lt;channel&gt;/</c>.</summary>
     public Uri FolderOf(Uri feedBase) => new(feedBase, Channel + "/");
 
+    /// <summary>The folder of the opt-in test channel beside it: <c>&lt;base&gt;&lt;channel&gt;-test/</c> (docs/release/TEST-CHANNEL-SPEC.md).</summary>
+    public Uri TestFolderOf(Uri feedBase) => new(feedBase, Channel + "-test/");
+
     /// <summary>The <c>update</c> block of <c>&lt;package&gt;\launcher-package.json</c>; null when there is none (updates off).
     /// An invalid block is also null, with the reason in <paramref name="problem"/>: a broken block never turns updates on.</summary>
     public static UpdateConfig? Read(string packageDirectory, out string? problem)
@@ -124,6 +127,11 @@ public sealed record UpdateConfig(string Channel, string Commit, DateTimeOffset 
 
 public sealed record UpdateNotes(string? Ru, string? En);
 
+/// <summary>Who a signed feed is for (its <c>audience</c> member; docs/release/TEST-CHANNEL-SPEC.md). A feed is accepted only from the address of its
+/// own audience. <see cref="Public"/>: no member. <see cref="Test"/> ("test"): a build for players who ticked the test channel.
+/// <see cref="Return"/> ("test-return"): the public build again, with a delta from a test build.</summary>
+public enum UpdateAudience { Public, Test, Return }
+
 public sealed record UpdatePackage(string File, long Size, string Sha256, IReadOnlyList<string> Urls, Uri? GitHubDataUrl = null);
 
 /// <summary>The transfer and the locally rebuilt installer have independent signed sizes and hashes.</summary>
@@ -143,6 +151,7 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
     public const long MaxDeltaResultBytes = 8L << 30;
     public const int MaxDeltas = 64;
     public bool Legacy { get; private init; }
+    public UpdateAudience Audience { get; private init; }
     public IReadOnlyList<UpdateDelta> Deltas { get; private init; } = [];
     public UpdateDelta? Delta { get; private init; }
     private static readonly Regex LabelRule = new(@"^[A-Za-z0-9._()+-]{1,64}$", RegexOptions.CultureInvariant);
@@ -150,8 +159,9 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
     private static readonly Regex Sha256Rule = new("^[0-9a-f]{64}$", RegexOptions.CultureInvariant);
     private static readonly Regex RelativeRule = new(@"^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$", RegexOptions.CultureInvariant);
 
-    /// <summary>The signature check and every content rule of spec 3.4. Throws <see cref="UpdateRejectedException"/>.</summary>
-    public static UpdateFeed Verify(byte[] feed, byte[] signatureFile, UpdateConfig config)
+    /// <summary>The signature check and every content rule of spec 3.4. Throws <see cref="UpdateRejectedException"/>. <paramref name="audience"/>
+    /// is what the address it came from serves; null accepts every audience (a feed read back from this PC: check <see cref="Audience"/>).</summary>
+    public static UpdateFeed Verify(byte[] feed, byte[] signatureFile, UpdateConfig config, UpdateAudience? audience = UpdateAudience.Public)
     {
         ArgumentNullException.ThrowIfNull(feed); ArgumentNullException.ThrowIfNull(signatureFile); ArgumentNullException.ThrowIfNull(config);
         if (feed.Length == 0 || feed.Length > MaximumFeedBytes) throw Bad("size", UiText.Tr("Файл обновления слишком большой или пустой.", "The update file is too large or empty."));
@@ -171,6 +181,12 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
                 throw Bad("format", UiText.Tr("Лента устарела. Используйте актуальные Web Setup и Data.", "This update feed is obsolete. Use the current Web Setup and Data ZIP."));
             var channel = UpdateConfig.Str(root, "channel");
             if (channel != config.Channel) throw Bad("channel", UiText.Tr("Обновление для другого канала ({0}), этот лаунчер — {1}.", "The update is for another channel ({0}); this launcher is {1}.", channel ?? "?", config.Channel));
+            var target = !root.TryGetProperty("audience", out var a) ? UpdateAudience.Public
+                : a.ValueKind == JsonValueKind.String && a.ValueEquals("test") ? UpdateAudience.Test
+                : a.ValueKind == JsonValueKind.String && a.ValueEquals("test-return") ? UpdateAudience.Return
+                : throw Bad("audience", "Unknown update audience.");
+            if (legacy && target != UpdateAudience.Public || audience is { } wanted && wanted != target)
+                throw Bad("audience", UiText.Tr("Обновление предназначено не для этого адреса.", "The update is not meant for this address."));
             var label = UpdateConfig.Str(root, "label") ?? "";
             if (!LabelRule.IsMatch(label)) throw Bad("format", "Invalid label.");
             var commit = UpdateConfig.Str(root, "commit") ?? "";
@@ -205,9 +221,11 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
                 }
                 var selected = deltas.SingleOrDefault(d => d.FromCommit == config.Commit);
                 UpdatePackage? transfer = selected is null ? null : new(selected.File, selected.Size, selected.Sha256,
-                    ["packages/" + selected.File], new Uri($"https://{GitHubHost}/{GitHubDataRepository}/releases/download/{label}/{selected.File}"));
+                    ["packages/" + selected.File],
+                    // Test builds live on our site only: GitHub never holds them.
+                    target == UpdateAudience.Public ? new Uri($"https://{GitHubHost}/{GitHubDataRepository}/releases/download/{label}/{selected.File}") : null);
                 return new(channel, label, commit, release, published, minimum, notes, transfer)
-                { Delta = selected, Deltas = deltas.AsReadOnly() };
+                { Delta = selected, Deltas = deltas.AsReadOnly(), Audience = target };
             }
             if (!root.TryGetProperty("package", out var p) || p.ValueKind != JsonValueKind.Object) throw Bad("format", "Missing package.");
             var file = UpdateConfig.Str(p, "file") ?? "";
@@ -260,6 +278,15 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
     /// <summary>The feed is a later build than the running package (strictly newer release time, another commit): no downgrade, no loop.</summary>
     public bool IsNewerThan(UpdateConfig config) => ReleaseUtc > config.ReleaseUtc && !string.Equals(Commit, config.Commit, StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The running package is later than this feed's build: seen from the public feed, a test build runs.</summary>
+    public bool IsOlderThan(UpdateConfig config) => ReleaseUtc < config.ReleaseUtc && !string.Equals(Commit, config.Commit, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The only way to an older build: this return feed leads from exactly the running package to exactly the build that the verified
+    /// <paramref name="current"/> public feed serves now. An old signed pair can never take a player to any other version.</summary>
+    public bool IsReturnTo(UpdateFeed current, UpdateConfig config)
+        => Audience == UpdateAudience.Return && current.Audience == UpdateAudience.Public && !Legacy && Commit == current.Commit && ReleaseUtc == current.ReleaseUtc
+            && IsOlderThan(config) && Delta?.FromCommit == config.Commit;
+
     /// <summary>False when the feed says this launcher is too old to install it itself (the player installs it by hand).</summary>
     public bool LauncherSupported(UpdateConfig config) => MinLauncherReleaseUtc is not { } minimum || config.ReleaseUtc >= minimum;
 
@@ -274,7 +301,7 @@ public sealed record UpdateFeed(string Channel, string Label, string Commit, Dat
         foreach (var text in Package.Urls)
         {
             if (Uri.TryCreate(text, UriKind.Absolute, out var absolute)) { if (!list.Contains(absolute)) list.Add(absolute); continue; }
-            foreach (var b in bases) { var uri = new Uri(config.FolderOf(b), text); if (!list.Contains(uri)) list.Add(uri); }
+            foreach (var b in bases) { var uri = new Uri(Audience == UpdateAudience.Public ? config.FolderOf(b) : config.TestFolderOf(b), text); if (!list.Contains(uri)) list.Add(uri); }
         }
         return list;
     }

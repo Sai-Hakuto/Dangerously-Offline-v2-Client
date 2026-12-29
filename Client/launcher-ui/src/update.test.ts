@@ -17,12 +17,13 @@ test("uninstall closes only after a successful Setup handoff", async () => {
 });
 
 const offer = (over: Partial<UpdateOffer> = {}): UpdateOffer => ({
-  label: "alpha-22222222", commit: "2".repeat(40), releaseUtc: "2026-12-10T10:00:00+00:00", publishedUtc: "2026-12-10T12:00:00+00:00",
+  kind: "update", label: "alpha-22222222", commit: "2".repeat(40), releaseUtc: "2026-12-10T10:00:00+00:00", publishedUtc: "2026-12-10T12:00:00+00:00",
   notesRu: "Исправлено: одно", notesEn: "Fixed: one", size: 1610612736, launcherSupported: true, ...over,
 });
 const view = (over: Partial<UpdateView> = {}): UpdateView => ({
   phase: "available", configured: true, channel: "alpha", currentReleaseUtc: "2026-12-01T10:00:00+00:00", offer: offer(),
-  received: 0, total: 0, error: null, lastCheckUtc: null, canInstall: true, installNote: null, ...over,
+  received: 0, total: 0, error: null, lastCheckUtc: null, canInstall: true, installNote: null,
+  testChannel: false, onTestBuild: false, publicLabel: null, testNote: null, ...over,
 });
 
 test("no banner when updates are off or nothing is offered", () => {
@@ -71,6 +72,14 @@ test("notes follow the window language with a fallback", () => {
   assert.equal(updateNotes(offer({ notesEn: null }), "en"), "Исправлено: одно");
   assert.equal(updateNotes(offer({ notesRu: "  " }), "ru"), "Fixed: one");
   assert.equal(updateNotes(null, "ru"), null);
+});
+
+test("a test build shows its notes, the way back shows none and stays hidden after Later", () => {
+  assert.equal(updateNotes(offer({ kind: "test" }), "en"), "Fixed: one");
+  const back = offer({ kind: "return" });
+  assert.equal(updateNotes(back, "en"), null);
+  assert.equal(updateBanner(view({ offer: back }), null), "available");
+  assert.equal(updateBanner(view({ offer: back }), back.commit), "none");
 });
 
 test("progress and size", () => {

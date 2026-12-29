@@ -2,7 +2,8 @@ using DangerouslyOffline.OnlineClient;
 
 namespace DangerouslyOffline.Launcher.Host;
 
-// The signed update channel U1 (docs/release/UPDATE-CHANNEL-SPEC.md): GET /api/update, POST /api/update/{check,download,install}.
+// The signed update channel U1 (docs/release/UPDATE-CHANNEL-SPEC.md): GET /api/update, POST /api/update/{check,download,install}, and
+// the opt-in test channel (docs/release/TEST-CHANNEL-SPEC.md): POST /api/update/channel.
 public sealed partial class LauncherHost
 {
     private readonly UpdateService updates;
@@ -19,6 +20,15 @@ public sealed partial class LauncherHost
     public async Task<UpdateView> CheckUpdateAsync(bool manual, CancellationToken cancellation)
     {
         var view = await Updates.CheckAsync(manual, cancellation);
+        PublishState();
+        return view;
+    }
+
+    /// <summary>The player ticks or unticks the test channel. Allowed while a game runs: it only changes what is offered.</summary>
+    public async Task<UpdateView> SetTestChannelAsync(bool on, CancellationToken cancellation)
+    {
+        lock (setupHandoff) RequireLauncher();
+        var view = await Updates.SetTestChannelAsync(on, cancellation);
         PublishState();
         return view;
     }

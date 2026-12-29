@@ -682,13 +682,15 @@ async fn register(
     invite_code: Option<String>,
     remember: bool,
     template_name: Option<String>,
+    administrator: bool,
 ) -> Result<serde_json::Value, String> {
     blocking(move || {
         let state = app.state::<AppState>();
         let (port, token) = connection(&state)?;
         let body = serde_json::json!({
             "address": address, "pin": pin, "email": email, "password": password, "commanderName": commander_name, "gender": gender,
-            "startId": start_id, "shipId": ship_id, "inviteCode": invite_code, "templateName": template_name
+            "startId": start_id, "shipId": ship_id, "inviteCode": invite_code, "templateName": template_name,
+            "administrator": administrator
         });
         let mut reply = sidecar_post(port, &token, "/api/register", body, Duration::from_secs(120))?;
         Ok(save_registered(state.vault.as_ref(), &mut reply, &password, remember))

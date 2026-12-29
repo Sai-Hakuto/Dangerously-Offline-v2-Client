@@ -71,7 +71,9 @@ public static class HostApi
         {
             var body = await JsonNode.ParseAsync(request.Body) as JsonObject ?? throw new InvalidDataException("A JSON object was expected.");
             var node = body["profile"] ?? throw new InvalidDataException("Missing field profile.");
-            return node.Deserialize<LaunchProfile>(ProfileStore.Options) ?? throw new InvalidDataException("Empty profile.");
+            var profile = node.Deserialize<LaunchProfile>(ProfileStore.Options) ?? throw new InvalidDataException("Empty profile.");
+            if (profile.NewerMembers is { Count: > 0 } unknown) throw new InvalidDataException("Unknown profile field " + unknown.Keys.First() + ".");
+            return profile with { NewerMembers = null };
         }
         static async Task<JsonObject> Body(HttpRequest request)
             => request.ContentLength is 0 ? [] : await JsonNode.ParseAsync(request.Body) as JsonObject ?? throw new InvalidDataException("A JSON object was expected.");
@@ -83,6 +85,12 @@ public static class HostApi
             _ => throw new InvalidDataException("Field " + key + " must be a string.")
         };
         static string Required(JsonObject body, string key) => Text(body, key) ?? throw new InvalidDataException("Missing field " + key + ".");
+        static bool Flag(JsonObject body, string key) => body[key] switch
+        {
+            null => false,
+            JsonValue value when value.TryGetValue<bool>(out var flag) => flag,
+            _ => throw new InvalidDataException("Field " + key + " must be true or false.")
+        };
 
         app.MapGet("/api/state", () => Ok(host.State()));
         // The signed update channel (docs/release/UPDATE-CHANNEL-SPEC.md). A refusal (nothing to install, a game running) is a 409.
@@ -95,6 +103,9 @@ public static class HostApi
             };
             return Ok(await host.CheckUpdateAsync(manual, cancel));
         });
+        app.MapPost("/api/update/channel", async (HttpRequest request, CancellationToken cancel) =>
+            (await Body(request))["test"] is JsonValue value && value.TryGetValue<bool>(out var on) ? Ok(await host.SetTestChannelAsync(on, cancel))
+                : throw new InvalidDataException("Field test must be a boolean."));
         app.MapPost("/api/update/download", () => Ok(host.DownloadUpdate()));
         app.MapPost("/api/update/install", () => Ok(host.InstallUpdate()));
         app.MapPost("/api/setup/uninstall", (HttpRequest request) =>
@@ -186,6 +197,12 @@ public static class HostApi
             var (address, pin) = RemoteRegistration.Normalize(Required(body, "address"), Required(body, "pin"));
             return Ok(await RemoteRegistration.GetOptionsAsync(address, pin, cancel));
         });
+        // What the wizard asks for this server: the administrator role.
+        app.MapPost("/api/register/pilot", async (HttpRequest request) =>
+        {
+            var body = await Body(request);
+            return Ok(host.PilotCreation(Required(body, "address"), Required(body, "pin")));
+        });
         // Called by the Tauri shell (it holds the password); a refused registration is a 200 {ok:false, error, code, retryAfter}.
         app.MapPost("/api/register", async (HttpRequest request, CancellationToken cancel) =>
         {
@@ -194,6 +211,7 @@ public static class HostApi
             var (address, pin, email, commander, gender, start, ship, invite, template) = (Required(body, "address"), Required(body, "pin"),
                 Required(body, "email"), Required(body, "commanderName"), Required(body, "gender"), Required(body, "startId"), Required(body, "shipId"),
                 Text(body, "inviteCode"), Text(body, "templateName"));
+            var administrator = Flag(body, "administrator");
             var passwordText = Required(body, "password");
             var password = passwordText.ToCharArray();
             try
@@ -201,7 +219,10 @@ public static class HostApi
                 var registration = new RegistrationRequest
                 { Email = email, Password = password, CommanderName = commander, Gender = gender, StartId = start, ShipId = ship, InviteCode = invite };
                 var (profile, result) = await host.RegisterAsync(address, pin, registration, template, cancellation: cancel);
-                return Ok(new { ok = true, profile, commanderName = result.CommanderName, email = result.Email, serverKey = profile.ServerKey });
+                // The account exists from here on: a role that could not be given is told, never a failed registration.
+                var refused = administrator ? await host.MakeAdministratorAsync(profile.Name, cancel) : null;
+                return Ok(new { ok = true, profile, commanderName = result.CommanderName, email = result.Email, serverKey = profile.ServerKey,
+                    administrator = administrator ? refused is null : (bool?)null, administratorError = refused });
             }
             catch (RegistrationException error)
             { return Ok(new { ok = false, error = error.Message, code = RegistrationCode(error), retryAfter = error.RetryAfterSeconds }); }
@@ -217,7 +238,6 @@ public static class HostApi
         // The setup checklist (RELEASE-ONBOARDING-SPEC.md 2.1, 4.6; P1). A refusal in the current state is a 409 {error, code}.
         app.MapGet("/api/setup", async (CancellationToken cancel) => Ok(await host.SetupViewAsync(cancel)));
         app.MapPost("/api/setup/game", async (HttpRequest request, CancellationToken cancel) => Ok(await host.SetupGameAsync(Text(await Body(request), "folder"), cancel)));
-        app.MapPost("/api/setup/save", async (HttpRequest request, CancellationToken cancel) => Ok(await host.SetupSaveAsync(Text(await Body(request), "folder"), cancel)));
         app.MapPost("/api/setup/server", async (HttpRequest request, CancellationToken cancel) =>
         {
             var body = await Body(request);
@@ -261,9 +281,6 @@ public static class HostApi
         {
             host.Select(Required(await Body(request), "name")); return Ok(new { ok = true });
         });
-        app.MapGet("/api/profiles/{name}/pilot-save", async (string name, CancellationToken cancel) => Ok(await host.PilotSaveAsync(name, cancel)));
-        app.MapPut("/api/profiles/{name}/pilot-save", async (string name, HttpRequest request, CancellationToken cancel) =>
-            Ok(await host.SetPilotSaveFolderAsync(name, Text(await Body(request), "folder"), cancel)));
         app.MapPost("/api/profiles/{name}/check", async (string name, CancellationToken cancel) => Ok(await host.CheckAsync(name, cancel)));
         app.MapGet("/api/profiles/{name}/health", async (string name, CancellationToken cancel) => Ok(await host.HealthAsync(name, cancel)));
         app.MapGet("/api/profiles/{name}/summary", (string name) => host.Summary(name) is { } summary ? Ok(summary) : Results.NoContent());

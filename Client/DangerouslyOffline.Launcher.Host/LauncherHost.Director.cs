@@ -11,7 +11,7 @@ public sealed partial class LauncherHost
         static JsonObject Refused(int status, string message) =>
             new() { ["ok"] = false, ["status"] = status, ["message"] = message };
 
-        var profile = LaunchProfileFor(name);
+        var profile = repository.Get(name);
         RequireVaultKey(profile, serverKey);
         if (profile.RemoteSolo is not { } remote || ConnectionString.TryFromProfile(remote) is null)
             return Refused(403, UiText.Tr("Проверьте адрес и отпечаток сервера в профиле.", "Check the server address and fingerprint in the profile."));

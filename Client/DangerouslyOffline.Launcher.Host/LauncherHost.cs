@@ -16,7 +16,7 @@ public sealed record SidecarOptions
     public string TerminalPackage { get; init; } = Path.Combine(AppContext.BaseDirectory, "reshade-ui");
     /// <summary>The launcher package folder (launcher-package.json, client\): shown in the window so the owner sees which launcher runs.</summary>
     public string PackageDirectory { get; init; } = AppContext.BaseDirectory;
-    /// <summary>The journals folder of a profile without its own choice (the save gate); null = the Windows "Saved Games" known folder.
+    /// <summary>The original game's journals folder of a profile without its own (<see cref="PilotSaves"/>); null = the Windows "Saved Games" known folder.
     /// Tests set a fixture folder so the real one is never read.</summary>
     public Func<string>? DefaultJournalsFolder { get; init; }
     /// <summary>The setup checklist's desktop shortcut writer. Null (the default) = no shortcut can be made: only Program.cs wires the real
@@ -28,6 +28,9 @@ public sealed record SidecarOptions
     /// <summary>The setup checklist's server check (the pinned onboarding call); null = <see cref="RemoteRegistration.GetOptionsAsync"/>. Tests
     /// pass a fake so nothing reaches the network.</summary>
     public Func<string, string, CancellationToken, Task<RegistrationOptions>>? ServerOptions { get; init; }
+    /// <summary>Makes the account with this e-mail administrator of the server installed in this folder; null = <see cref="LauncherHost.GiveAdministratorAsync"/>
+    /// (the owner key on the management port). Tests pass a fake.</summary>
+    public Func<string, string, CancellationToken, Task>? GiveAdministrator { get; init; }
     /// <summary>Default image for a standalone wizard. A packaged client supplies its own exact pin.</summary>
     public string GameHash { get; init; } = DangerouslyOffline.Client.NativeClientBuild.V2Patch2Hash;
     /// <summary>The update channel's HTTP handler (public HTTPS, system trust, no redirects). Null (the default) = no update request is ever
@@ -41,11 +44,6 @@ public sealed record SidecarOptions
     /// only Program.cs wires Documents\EDO\crash-reports, so a test host never writes into the real Documents folder.</summary>
     public Func<string>? CrashReportsFolder { get; init; }
 }
-
-/// <summary>The save gate S1 for one profile (GET/PUT /api/profiles/{name}/pilot-save). <see cref="Commander"/> is for the player's screen
-/// only; the log and the checks carry <see cref="Message"/> (counts and dates, no names).</summary>
-public sealed record PilotSaveView(string Folder, bool DefaultFolder, bool Found, int JournalCount, DateTimeOffset? Newest, string? Commander,
-    string Message, bool DeveloperOverride, bool LocalTestPilot = false);
 
 /// <summary>The profile's personal terminal: its settings, and why it cannot run when it cannot (null when it can).</summary>
 public sealed record TerminalView(TerminalSettings Settings, string? Unavailable, string GameAccent);
@@ -83,7 +81,11 @@ public sealed record SummaryView(string Commander, long? Credits, SummaryShip? S
 }
 /// <summary>An admin call's outcome for the Tauri shell: a refusal by the server is a normal reply, not a failure of the sidecar.</summary>
 public sealed record AdminReply(bool Ok, int Status, System.Text.Json.Nodes.JsonNode? Data, string? Error, string? Code, int? RetryAfter);
-public sealed record HealthView(bool Online, int? Players, int? Protocol, string? Mode, string? Error, bool CanControlLocal = false);
+public sealed record HealthView(bool Online, int? Players, int? Protocol, string? Mode, string? Error, bool CanControlLocal = false)
+{
+    /// <summary>True in the one reply in which the only pilot of the local server became its administrator: the commander card is to be read again.</summary>
+    public bool AdministratorGranted { get; init; }
+}
 /// <summary><see cref="ServerKey"/> is the started profile's own key: the shell saves a password under it, never under a key the WebView named.</summary>
 /// <remarks><see cref="Warning"/> is set when the launch went ahead despite a problem the owner must know about (TEST still paired for mods).</remarks>
 public sealed record StartReply(bool Ok, bool Authenticated, string? Message, string? ServerKey = null, string? Warning = null);
@@ -174,6 +176,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
             if (package.ClientDirectory is { } ownClient)
                 foreach (var name in repository.AdoptPackageClient(ownClient))
                     Append(UiText.Tr("Профиль «{0}» перенесён из прежней версии лаунчера и теперь запускает клиент этой версии", "Profile “{0}” was carried over from the previous launcher version and now runs this version's client", name), "info");
+            AdoptOwnGameCopy();
             // The EDO Setup pre-seed (EDO-SETUP-SPEC.md 3.4): consumed once, fills only empty setup fields; never throws.
             var seed = SetupSeed.Consume(options.PackageDirectory, Store, HasPilotSave);
             foreach (var note in seed.Notes) Append(note, "info");
@@ -225,7 +228,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
         var remote = profile.RemoteSolo is not null;
         var server = ServerPlacement.Of(profile);
         // The server, not the language: two profiles of one pilot differ by server (RU/EN is a setting on the main screen).
-        return new(profile.Name, remote, ServerKey.For(profile), ServerKey.Legacy(profile), Initials(profile.Name), server.Short, JsonSerializer.SerializeToNode(profile, ProfileStore.Options)!)
+        return new(profile.Name, remote, ServerKey.For(profile), ServerKey.Legacy(profile), Initials(profile.Name), server.Short, JsonSerializer.SerializeToNode(profile with { NewerMembers = null }, ProfileStore.Options)!)
             { Server = server, Pilot = PilotKey.For(profile), CoreChance = CoreChanceOf(profile) };
     }
 
@@ -354,8 +357,8 @@ public sealed partial class LauncherHost : IAsyncDisposable
         var profile = repository.Get(name);
         if (profile.RemoteSolo is not { } remote) return new(true, null, null, "local", null);
         var health = await server.HealthAsync(remote, cancellation);
-        var view = new HealthView(health.Online, health.Players, health.Protocol, health.Mode, health.Error,
-            OperatingSystem.IsWindows() && LocalServerFolder(package.Directory, remote) is { } dir && IsLocalAdmin(dir, remote));
+        var (control, granted) = await LocalRightsAsync(profile, remote, health, cancellation);
+        var view = new HealthView(health.Online, health.Players, health.Protocol, health.Mode, health.Error, control) { AdministratorGranted = granted };
         Publish("health", new { name = profile.Name, health = view });
         return view;
     }
@@ -366,7 +369,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
     {
         lock (sync) { if (Busy) throw Locked(); }
         var view = View(repository.Add(profile));
-        // A new profile has no pilot save folder of its own yet: it takes the setup checklist's (EDO Setup's pilotSaveFolder or step 2).
+        // A new profile has no journals folder of its own yet: it takes the one EDO Setup found (its pilotSaveFolder).
         ShareSaveFolder((Volatile.Read(ref setupState) ?? Store.Load(out _)).SaveFolder, view.Name);
         Changed(UiText.Tr("Профиль «{0}» создан", "Profile “{0}” created", view.Name));
         return view;
@@ -454,39 +457,12 @@ public sealed partial class LauncherHost : IAsyncDisposable
         var completed = TemplateFor(template, defaults.GameExecutable);
         var (list, index) = RemoteRegistration.AddProfile([], completed, normalizedAddress, normalizedPin, result, DefaultBuildDirectory());
         var saved = repository.Upsert(list[index]);
-        // The setup checklist's pilot save folder (EDO Setup's pilotSaveFolder or step 2), unless this profile already has its own.
+        // The journals folder EDO Setup found, unless this profile already has its own.
         ShareSaveFolder(defaults.SaveFolder, saved.Name);
         Changed(UiText.Tr("Командир {0} зарегистрирован, профиль «{1}» создан (без пароля)", "Commander {0} registered, profile “{1}” created (no password)", result.CommanderName, saved.Name));
         return (View(saved), result);
     }
     public void Select(string name) { repository.Select(name); PublishState(); }
-
-    // ---------------------------------------------------------------- save gate (RELEASE-ONBOARDING-SPEC.md 2.4, S1)
-
-    /// <summary>Reads the profile's journals folder (read-only). The commander name is returned to the UI only, never logged.</summary>
-    public async Task<PilotSaveView> PilotSaveAsync(string name, CancellationToken cancellation)
-    {
-        var profile = LaunchProfileFor(name);
-        var result = await PilotSaves.ScanAsync(profile, options.DefaultJournalsFolder, cancellation);
-        return new(result.Folder, result.DefaultFolder, result.Found, result.JournalCount, result.Newest, result.Commander, result.Describe(), PilotSaves.DeveloperOverride(), result.LocalTestPilot);
-    }
-
-    /// <summary>Remembers the journals folder for this profile (null or empty = back to the default folder) and re-reads it.</summary>
-    public async Task<PilotSaveView> SetPilotSaveFolderAsync(string name, string? folder, CancellationToken cancellation)
-    {
-        lock (sync) { if (Busy && Owns(name)) throw Locked(); }
-        var profile = repository.Get(name);
-        var chosen = string.IsNullOrWhiteSpace(folder) ? null : PilotSaves.NormalizeChosenFolder(folder);
-        if (!string.Equals(profile.PilotSaveFolder, chosen, StringComparison.OrdinalIgnoreCase))
-        {
-            repository.SetPilotSaveFolder(name, chosen);
-            Changed(chosen is null ? UiText.Tr("«{0}»: папка журналов — по умолчанию", "“{0}”: journals folder is the default one", profile.Name)
-                : UiText.Tr("«{0}»: папка журналов {1}", "“{0}”: journals folder {1}", profile.Name, PilotSaves.Display(chosen)));
-        }
-        var view = await PilotSaveAsync(name, cancellation);
-        Append(UiText.Tr("«{0}»: {1}", "“{0}”: {1}", profile.Name, view.Message), view.Found ? "info" : "err");
-        return view;
-    }
 
     public async Task<JsonNode> ManageMods(string name, JsonObject request, CancellationToken cancellation)
     {
@@ -542,7 +518,8 @@ public sealed partial class LauncherHost : IAsyncDisposable
 
     public async Task<IReadOnlyList<CheckView>> CheckAsync(string name, CancellationToken cancellation)
     {
-        var profile = WithServer(LaunchProfileFor(name));
+        AdoptOwnGameCopy();
+        var profile = WithServer(repository.Get(name));
         await Begin("checking", profile, UiText.Tr("Проверка «{0}»", "Checking “{0}”", profile.Name), cancellation);
         try
         {
@@ -573,14 +550,15 @@ public sealed partial class LauncherHost : IAsyncDisposable
     /// profile's server key, so a saved password is never sent to another server.</param>
     public async Task<StartReply> StartAsync(string name, string? password, CancellationToken cancellation, string? vaultKey = null)
     {
-        var profile = WithServer(LaunchProfileFor(name));
+        AdoptOwnGameCopy();
+        var profile = WithServer(repository.Get(name));
         var key = ServerKey.For(profile);
         RequireVaultKey(profile, vaultKey);
         await Begin("starting", profile, UiText.Tr("Запуск «{0}»", "Starting “{0}”", profile.Name), cancellation);
         WatchRun(profile);
         secret = string.IsNullOrEmpty(password) ? null : password;
         session.Terminal = TerminalFor(profile);
-        string? modWarning = null;
+        string? modWarning = null; terminalIgnored = false;
         try
         {
             // A server that owns a mod set decides the mods (docs/mods/SERVER-MODS-S1.md 6); the P1 selection is not used for this launch.
@@ -610,7 +588,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
                 }
             }
             // Only now is the game folder final: mods can switch the launch to another copy.
-            if (session.Terminal is not null && !ClearPlayerReShade(profile.GameExecutable)) session.Terminal = null;
+            if (session.Terminal is not null && ClearPlayerReShade(profile.GameExecutable) is { } blocked) { session.Terminal = null; modWarning = modWarning is null ? blocked : modWarning + "\n" + blocked; }
             var result = await new LaunchFlow(backendFactory(session)).RunAsync(profile, password, false, repository.Server(key)?.AccountId,
                 StepProgress(), CheckProgress(), running!.Token);
             if (result.Summary is { } summary && key is not null)
@@ -634,7 +612,8 @@ public sealed partial class LauncherHost : IAsyncDisposable
                 }
                 SetSession(new("running", profile.Name, UiText.Tr("Игра запущена", "Game started"), clock.GetUtcNow(), null));
                 Append(UiText.Tr("Игра запущена", "Game started"), "info");
-                if (session.Terminal is not null)
+                if (terminalIgnored) modWarning = modWarning is null ? TerminalIgnoredText : modWarning + "\n" + TerminalIgnoredText;   // the bootstrapper said it before its PID line
+                else if (session.Terminal is not null)
                     Append(session.TerminalPassed ? UiText.Tr("Терминал командира ({0}) включён для этого запуска.", "Commander terminal ({0}) is on for this launch.", session.Terminal.Settings.Hotkey)
                         : UiText.Tr("Терминал не включён: клиентская сборка этого профиля его не поддерживает.", "Terminal not enabled: the client build of this profile does not support it."), session.TerminalPassed ? "info" : "err");
                 // The owner may already have exited between its PID line and this point; OnExited ignored it while "starting".
@@ -666,7 +645,7 @@ public sealed partial class LauncherHost : IAsyncDisposable
 
     // ---------------------------------------------------------------- personal terminal
 
-    /// <summary>Why this profile cannot run the terminal, or null. A profile of the old type has no server data for it (it would show mock data).</summary>
+    /// <summary>Why this profile cannot run the terminal, or null. A profile of the old type has no server data for it (it would have nothing to show).</summary>
     public string? TerminalUnavailable(LaunchProfile profile) => TerminalUnavailable(profile, TerminalPackage.VerifyCached(options.TerminalPackage));
     private static string? TerminalUnavailable(LaunchProfile profile, string? packageProblem) =>
         profile.RemoteSolo is null ? UiText.Tr("У этого профиля нет сервера, а терминал показывает данные сервера.", "This profile has no server, and the terminal shows server data.")
@@ -690,30 +669,30 @@ public sealed partial class LauncherHost : IAsyncDisposable
     }
 
     /// <summary>Makes room for the terminal's ReShade (<see cref="PlayerReShade"/>). In the game copy EDO Setup made, the player's own ReShade is
-    /// renamed; any other game folder is the player's and stays untouched. False: the terminal cannot run in this launch (the game still starts).</summary>
-    private bool ClearPlayerReShade(string executable)
+    /// renamed; any other game folder is the player's and stays untouched. Null: the way is clear. A text: the terminal cannot run in this launch
+    /// (the game still starts), and this is what the player reads.</summary>
+    private string? ClearPlayerReShade(string executable)
     {
-        if (Path.GetDirectoryName(executable) is not { } folder || PlayerReShade.Find(folder) is not { Count: > 0 } found) return true;
+        if (Path.GetDirectoryName(executable) is not { } folder || PlayerReShade.Find(folder) is not { Count: > 0 } found) return null;
         var names = string.Join(", ", found);
         if (!IsSetupCopy(folder))
         {
-            Append(UiText.Tr("F10 в этом запуске не работает: в папке игры стоит свой ReShade ({0}). Уберите его из {1}.",
-                "F10 does not work in this launch: the game folder has its own ReShade ({0}). Remove it from {1}.", names, folder), "err");
-            return false;
+            return Blocked(UiText.Tr("F10 в этом запуске не работает: в папке игры стоит свой ReShade ({0}). Уберите его из {1}.",
+                "F10 does not work in this launch: the game folder has its own ReShade ({0}). Remove it from {1}.", names, folder));
         }
         try
         {
             PlayerReShade.SetAside(folder, found);
             Append(UiText.Tr("В копии игры отключён чужой ReShade: он мешал F10. Файлы переименованы, в конец имени добавлено {1}: {0}.",
                 "Another ReShade in the game copy was switched off because it blocked F10. The files were renamed with {1} at the end: {0}.", names, PlayerReShade.Suffix), "info");
-            return true;
+            return null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Append(UiText.Tr("F10 в этом запуске не работает: чужой ReShade ({0}) не удалось отключить: {1}",
-                "F10 does not work in this launch: the other ReShade ({0}) could not be switched off: {1}", names, error.Message), "err");
-            return false;
+            return Blocked(UiText.Tr("F10 в этом запуске не работает: чужой ReShade ({0}) не удалось отключить: {1}",
+                "F10 does not work in this launch: the other ReShade ({0}) could not be switched off: {1}", names, error.Message));
         }
+        string Blocked(string text) { Append(text, "err"); return text; }
     }
 
     /// <summary>EDO's interface language for the launcher, the terminal (next launch) and the server's terminal texts: auto, en or ru (the offered languages, TerminalSettings.OfferedUiLanguages).</summary>
@@ -735,9 +714,18 @@ public sealed partial class LauncherHost : IAsyncDisposable
         return View(profile) with { Terminal = TerminalOf(profile, TerminalPackage.VerifyCached(options.TerminalPackage), GameAccentOf(profile)) };
     }
 
+    private volatile bool terminalIgnored;   // this launch: ReShade did not take the launch folder
+    private static string TerminalIgnoredText => UiText.Tr("F10 в этом запуске не работает: ReShade взял настройки не из папки лаунчера. Проверьте, нет ли файла ReShade.ini в папке игры, и пришлите нам этот журнал.",
+        "F10 does not work in this launch: ReShade did not take its settings from the launcher folder. Check the game folder for a ReShade.ini file and send us this log.");
+
     /// <summary>The bootstrapper's last line after the game exits: the appearance left in the terminal (clamped); on/off stays the launcher's.</summary>
     internal void RememberTerminal(string line)
     {
+        if (line == TerminalSettings.FolderIgnored)
+        {
+            terminalIgnored = true; Append(TerminalIgnoredText, "err");
+            return;
+        }
         if (TerminalSettings.FromReport(line) is not { } reported) return;
         string? name; lock (sync) name = sessionView.Profile;
         if (name is null) return;

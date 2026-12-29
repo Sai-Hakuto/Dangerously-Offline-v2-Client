@@ -123,8 +123,6 @@
            <ComboBoxItem Tag="de" Content="Deutsch"/><ComboBoxItem Tag="fr" Content="Français"/><ComboBoxItem Tag="es" Content="Español"/><ComboBoxItem Tag="pt-BR" Content="Português (Brasil)"/>
           </ComboBox>
           <TextBlock Text="Исполняемый файл игры" Style="{StaticResource Caption}"/><DockPanel Margin="0,4,0,10"><Button DockPanel.Dock="Right" Content="…" Tag="GameExecutable" Click="BrowseClicked" Style="{StaticResource Icon}"/><TextBox Text="{Binding GameExecutable,UpdateSourceTrigger=PropertyChanged}"/></DockPanel>
-          <TextBlock Text="Сохранение пилота: папка журналов игры (оставьте пустым для автоматического поиска)" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
-          <DockPanel Margin="0,4,0,10"><Button x:Name="PilotSaveCheckButton" DockPanel.Dock="Right" Content="Проверить" Click="PilotSaveCheckClicked" Margin="6,0,0,0" AutomationProperties.Name="Проверить сохранение пилота"/><TextBox x:Name="PilotSaveFolderBox" AutomationProperties.Name="Папка журналов игры"/></DockPanel>
           <TextBlock x:Name="DataHint" Text="Данные заранее размещаются внутри рабочей папки. Сохранения не импортируются и не восстанавливаются." TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,12"/>
          </StackPanel>
         </Expander>

@@ -90,39 +90,21 @@ public sealed record LaunchCheckItem(string Id, string Title, LaunchCheckState S
 {
     public static LaunchCheckItem[] Pending() => new[]
     {
-        ("identity", UiText.Tr("Профиль и аккаунт", "Profile and account")), (PilotSave, UiText.Tr("Сохранение пилота", "Pilot save")), ("policy", UiText.Tr("Режим инженеров", "Engineer mode")), ("paths", UiText.Tr("Локальные папки и файлы", "Local folders and files")),
+        ("identity", UiText.Tr("Профиль и аккаунт", "Profile and account")), ("policy", UiText.Tr("Режим инженеров", "Engineer mode")), ("paths", UiText.Tr("Локальные папки и файлы", "Local folders and files")),
         ("staging", UiText.Tr("Данные внутри рабочей папки", "Data inside the workspace")), ("game", UiText.Tr("Версия игры", "Game version")), ("artifacts", UiText.Tr("Хеши сборки", "Build hashes")),
         ("account", UiText.Tr("Аккаунт и сохранение", "Account and save")), ("hot", UiText.Tr("Модуль рабочей папки", "Workspace module")), ("data", UiText.Tr("Наборы данных", "Data sets")),
         ("pins", UiText.Tr("Закреплённые системы", "Pinned systems")), ("contract", UiText.Tr("Контракт загрузчика", "Bootstrapper contract"))
     }.Select(x => new LaunchCheckItem(x.Item1, x.Item2, LaunchCheckState.Pending, UiText.Tr("Не проверено", "Not checked"))).ToArray();
 
-    /// <summary>The save gate S1 (RELEASE-ONBOARDING-SPEC.md 2.4): runs for every profile, local and remote.</summary>
-    public const string PilotSave = "pilotSave";
     /// <summary>The checks a profile runs: a remote-solo profile skips the local workspace checks (its save and data live on the server).</summary>
-    public static LaunchCheckItem[] Pending(bool remote) => Pending().Where(c => !remote || c.Id is "identity" or PilotSave or "paths" or "game" or "artifacts" or "contract").ToArray();
+    public static LaunchCheckItem[] Pending(bool remote) => Pending().Where(c => !remote || c.Id is "identity" or "paths" or "game" or "artifacts" or "contract").ToArray();
 }
 
 public sealed class LaunchVerifier
 {
     private readonly string gameHash;
-    private readonly Func<string> defaultJournals;
-#if DEV_BUILD
-    private readonly Func<bool> skipPilotSave;
-#endif
     public LaunchVerifier() : this(NativeClientBuild.CurrentHash) { }
-    /// <param name="defaultJournalsFolder">The journals folder of a profile without its own choice; tests pass a fixture so the real
-    /// Saved Games folder is never read.</param>
-    /// <param name="developerOverride">The developer override of a developer build (default: the sidecar's environment switch,
-    /// <see cref="PilotSaves.DeveloperOverride"/>). A release build ignores it: the save gate is always closed there.</param>
-    internal LaunchVerifier(string expectedGameHash, Func<string>? defaultJournalsFolder = null, Func<bool>? developerOverride = null)
-    {
-        gameHash = expectedGameHash; defaultJournals = defaultJournalsFolder ?? PilotSaves.DefaultFolder;
-#if DEV_BUILD
-        skipPilotSave = developerOverride ?? PilotSaves.DeveloperOverride;
-#else
-        _ = developerOverride;   // a release build has no override: the save gate always runs
-#endif
-    }
+    internal LaunchVerifier(string expectedGameHash) => gameHash = expectedGameHash;
 
     /// <summary>The D5 text (RELEASE-ONBOARDING-SPEC.md 3.5.1): the configured game copy is missing or is not the supported build.</summary>
     public static string WrongGameCopyText(string? hash = null)
@@ -173,25 +155,6 @@ public sealed class LaunchVerifier
             catch(Exception e) when(e is ArgumentException or InvalidDataException) { errors.Add(e.Message); }
         }
         else if (string.IsNullOrWhiteSpace(p.Account) || p.Account.Length > 128 || p.Account.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not '-' and not '_')) errors.Add("An exact local account identifier is required.");
-        if (errors.Count > 0) return Result();
-        Enter(LaunchCheckItem.PilotSave);
-#if DEV_BUILD
-        if (skipPilotSave())
-        {
-            // Developer override (developer builds only, off by default; the sidecar's own environment, never a profile or API value):
-            // reported as skipped, never as passed.
-            checks[current] = checks[current] with { Status = LaunchCheckState.Skipped,
-                Detail = UiText.Tr("Пропущено: включён режим разработчика ({0}=1)", "Skipped: developer override is on ({0}=1)", PilotSaves.DeveloperOverrideVariable) };
-            progress?.Report(checks[current]); current = -1;
-            facts.Add("Pilot save gate skipped by the developer override.");
-        }
-        else
-#endif
-        {
-            var save = await PilotSaves.ScanAsync(p, defaultJournals, cancellation);
-            if (!save.Found) errors.Add(save.Describe());
-            else facts.Add(save.Describe());
-        }
         if (errors.Count > 0) return Result();
         if (!remote)
         {
