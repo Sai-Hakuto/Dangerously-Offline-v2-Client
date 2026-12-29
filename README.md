@@ -10,11 +10,11 @@ An offline launcher for a certain space game.
 
 </div>
 
-## Windows x64 · Alpha f8169520
+## Windows x64 · Alpha a9fc7577
 
 **Game 4.5.0.2 (337764)**
 
-Run [Web Setup](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases/download/alpha-f8169520/EDO-Web-Setup.exe). It includes the launcher and downloads the world data automatically.
+Run [Web Setup](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases/download/alpha-a9fc7577/EDO-Web-Setup.exe). It includes the launcher and downloads the world data automatically.
 
 For offline installation, select the [Data ZIP](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data/releases/download/edo-web-06c6d6ea/EDO-Data-06c6d6ea.zip) in Web Setup without extracting it.
 
