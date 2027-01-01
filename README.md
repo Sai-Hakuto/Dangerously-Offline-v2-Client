@@ -6,7 +6,7 @@
 
 An offline launcher for a certain space game.
 
-[Releases](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases) · [Server](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Server) · [World data](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data)
+[Releases](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases) · [Server](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Server) · [World data](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data) · [Join Discord](https://discord.gg/GyyhRHtYd)
 
 </div>
 
