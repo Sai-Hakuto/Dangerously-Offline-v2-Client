@@ -6,6 +6,8 @@
 
 An offline launcher for a certain space game.
 
+**Licensed version of the Game with the Odyssey DLC required.**
+
 [Releases](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Client/releases) · [Server](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Server) · [World data](https://github.com/Sai-Hakuto/Dangerously-Offline-v2-Data) · [Join Discord](https://discord.gg/GyyhRHtYd)
 
 </div>
